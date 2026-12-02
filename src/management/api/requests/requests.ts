@@ -313,6 +313,7 @@ export interface UpdateClientProfileRequestContent {
  *         app_type: "app_type",
  *         external_client_id: "external_client_id",
  *         agent_id: "agent_id",
+ *         workload_identity_issuer_id: "workload_identity_issuer_id",
  *         q: "q"
  *     }
  */
@@ -337,6 +338,8 @@ export interface ListClientsRequestParameters {
     external_client_id?: string | null;
     /** Optional filter by the agent associated with the client.<br /><b>Additional Restrictions</b>:<br /><ul><li>Cannot be used in combination with other filters</li><li>Only <i>fields</i>, <i>include_fields</i>, <i>page</i>, <i>per_page</i>, and <i>include_totals</i> are supported alongside it</li><li>Checkpoint pagination (<i>from</i>, <i>take</i>) is not supported</li></ul> */
     agent_id?: string | null;
+    /** Optional filter by the workload identity issuer associated with the client. */
+    workload_identity_issuer_id?: string | null;
     /** Advanced Query in <a href="https://lucene.apache.org/core/2_9_4/queryparsersyntax.html">Lucene</a> syntax.<br /><b>Permitted Queries</b>:<br /><ul><li><i>client_grant.organization_id:{organization_id}</i></li><li><i>client_grant.allow_any_organization:true</i></li></ul><b>Additional Restrictions</b>:<br /><ul><li>Cannot be used in combination with other filters</li><li>Requires use of the <i>from</i> and <i>take</i> paging parameters (checkpoint paginatinon)</li><li>Reduced rate limits apply. See <a href="https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy/rate-limit-configurations/enterprise-public">Rate Limit Configurations</a></li></ul><i><b>Note</b>: Recent updates may not be immediately reflected in query results</i> */
     q?: string | null;
 }
@@ -2368,6 +2371,45 @@ export interface RevokeUserAccessRequestContent {
 /**
  * @example
  *     {
+ *         from: "from",
+ *         take: 1
+ *     }
+ */
+export interface ListWorkloadIdentityIssuersRequestParameters {
+    /** Optional Id from which to start selection. */
+    from?: string | null;
+    /** Number of results per page. Defaults to 50; values that are not a positive integer fall back to 50 and values above 100 are capped at 100. */
+    take?: number | null;
+}
+
+/**
+ * @example
+ *     {
+ *         issuer: "issuer",
+ *         jwks_uri: "jwks_uri"
+ *     }
+ */
+export interface CreateWorkloadIdentityIssuerRequestContent {
+    display_name?: Management.WorkloadIdentityIssuerDisplayName;
+    issuer: Management.WorkloadIdentityIssuerUrl;
+    jwks_uri: Management.WorkloadIdentityIssuerJwksUri;
+    mappings?: Management.WorkloadIdentityIssuerRequestMappings;
+}
+
+/**
+ * @example
+ *     {}
+ */
+export interface UpdateWorkloadIdentityIssuerRequestContent {
+    display_name?: (Management.WorkloadIdentityIssuerDisplayNameNullable | undefined) | null;
+    issuer?: Management.WorkloadIdentityIssuerUrl;
+    jwks_uri?: Management.WorkloadIdentityIssuerJwksUri;
+    mappings?: (Management.WorkloadIdentityIssuerRequestMappingsNullable | undefined) | null;
+}
+
+/**
+ * @example
+ *     {
  *         page: 1,
  *         per_page: 1
  *     }
@@ -2840,6 +2882,12 @@ export interface UpdatePhoneTemplateRequestContent {
     /** Whether the template is enabled (false) or disabled (true). */
     disabled?: boolean;
 }
+
+/**
+ * @example
+ *     {}
+ */
+export interface ResetPhoneTemplateRequestContent {}
 
 /**
  * @example
