@@ -748,6 +748,18 @@ export const OauthScope = {
      * Delete Client Profiles */
     DeleteClientProfiles: "delete:client_profiles",
     /**
+     * Create Workload Identity Issuers */
+    CreateWorkloadIdentityIssuers: "create:workload_identity_issuers",
+    /**
+     * Read Workload Identity Issuers */
+    ReadWorkloadIdentityIssuers: "read:workload_identity_issuers",
+    /**
+     * Update Workload Identity Issuers */
+    UpdateWorkloadIdentityIssuers: "update:workload_identity_issuers",
+    /**
+     * Delete Workload Identity Issuers */
+    DeleteWorkloadIdentityIssuers: "delete:workload_identity_issuers",
+    /**
      * Create Organization Client Associations */
     CreateOrganizationClients: "create:organization_clients",
     /**
@@ -1506,7 +1518,7 @@ export type AssessorsTypeEnum = (typeof AssessorsTypeEnum)[keyof typeof Assessor
 
 export interface AssociateOrganizationClientGrantResponseContent {
     /** ID of the client grant. */
-    id?: string | undefined;
+    grant_id?: string | undefined;
     /** ID of the client. */
     client_id?: string | undefined;
     /** The audience (API identifier) of this client grant */
@@ -2882,6 +2894,7 @@ export interface ClientAuthenticationMethod {
     private_key_jwt?: Management.ClientAuthenticationMethodPrivateKeyJwt | undefined;
     tls_client_auth?: Management.ClientAuthenticationMethodTlsClientAuth | undefined;
     self_signed_tls_client_auth?: Management.ClientAuthenticationMethodSelfSignedTlsClientAuth | undefined;
+    workload_federation?: Management.ClientAuthenticationMethodWorkloadFederation | undefined;
 }
 
 /**
@@ -2920,6 +2933,28 @@ export interface ClientAuthenticationMethodTlsClientAuth {
  */
 export type ClientAuthenticationMethodTlsClientAuthCredentials = Management.CredentialId[];
 
+/**
+ * Defines the workload_federation client authentication method. If this property is defined, the client is enabled to use the Workload Federation authentication method. It can only be set when the client is created, and the authentication method cannot be changed afterwards. Its issuer_id and rules can be updated, provided that rules are not set without an issuer_id and all rule claims are mapped by the referenced issuer
+ */
+export interface ClientAuthenticationMethodWorkloadFederation {
+    /** The ID of the workload identity issuer this client trusts. Must reference an existing workload identity issuer in the tenant. */
+    issuer_id?: string | undefined;
+    rules?: Management.ClientAuthenticationMethodWorkloadFederationRules | undefined;
+}
+
+export interface ClientAuthenticationMethodWorkloadFederationRule {
+    /** The claim this rule checks. Must be a claim the referenced issuer maps. */
+    claim: string;
+    /** The value the claim must match. An exact value, or a prefix ending in `*`. */
+    pattern: string;
+}
+
+/**
+ * The rules an incoming token must match to authenticate as this client. Every rule must match. A claim may be used by at most one rule. Requires `issuer_id`.
+ */
+export type ClientAuthenticationMethodWorkloadFederationRules =
+    Management.ClientAuthenticationMethodWorkloadFederationRule[];
+
 /** Defines the compliance level for this client, which may restrict it's capabilities */
 export const ClientComplianceLevelEnum = {
     None: "none",
@@ -2937,6 +2972,7 @@ export interface ClientCreateAuthenticationMethod {
     private_key_jwt?: Management.ClientCreateAuthenticationMethodPrivateKeyJwt | undefined;
     tls_client_auth?: Management.ClientCreateAuthenticationMethodTlsClientAuth | undefined;
     self_signed_tls_client_auth?: Management.CreateClientAuthenticationMethodSelfSignedTlsClientAuth | undefined;
+    workload_federation?: Management.ClientCreateAuthenticationMethodWorkloadFederation | undefined;
 }
 
 /**
@@ -2962,6 +2998,28 @@ export interface ClientCreateAuthenticationMethodTlsClientAuth {
  * Fully defined credentials that will be enabled on the client for CA-based mTLS authentication.
  */
 export type ClientCreateAuthenticationMethodTlsClientAuthCredentials = Management.CertificateSubjectDnCredential[];
+
+/**
+ * Defines the workload_federation client authentication method. If this property is defined, the client is enabled to use the Workload Federation authentication method. It can only be set when the client is created, and the authentication method cannot be changed afterwards. Its issuer_id and rules can be updated, provided that rules are not set without an issuer_id and all rule claims are mapped by the referenced issuer
+ */
+export interface ClientCreateAuthenticationMethodWorkloadFederation {
+    /** The ID of the workload identity issuer this client trusts. Must reference an existing workload identity issuer in the tenant. */
+    issuer_id?: string | undefined;
+    rules?: Management.ClientCreateAuthenticationMethodWorkloadFederationRules | undefined;
+}
+
+export interface ClientCreateAuthenticationMethodWorkloadFederationRule {
+    /** The claim this rule checks. Must be a claim the referenced issuer maps. */
+    claim: string;
+    /** The value the claim must match. An exact value, or a prefix ending in `*`. */
+    pattern: string;
+}
+
+/**
+ * The rules an incoming token must match to authenticate as this client. Every rule must match. A claim may be used by at most one rule. Requires `issuer_id`.
+ */
+export type ClientCreateAuthenticationMethodWorkloadFederationRules =
+    Management.ClientCreateAuthenticationMethodWorkloadFederationRule[];
 
 export interface ClientCredential {
     /** ID of the credential. Generated on creation. */
@@ -8928,7 +8986,7 @@ export interface CreateBrandingThemeResponseContent {
     borders: Management.BrandingThemeBorders;
     colors: Management.BrandingThemeColors;
     /** Display Name */
-    displayName: string;
+    displayName?: string | undefined;
     fonts: Management.BrandingThemeFonts;
     identifiers?: Management.BrandingThemeIdentifiers | undefined;
     page_background: Management.BrandingThemePageBackground;
@@ -11044,6 +11102,10 @@ export interface CreatePhoneTemplateResponseContent {
     type: Management.PhoneTemplateNotificationTypeEnum;
     /** Whether the template is enabled (false) or disabled (true). */
     disabled: boolean;
+    /** The date and time the template was created, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    created_at: string;
+    /** The date and time the template was last updated, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    updated_at: string;
 }
 
 export interface CreatePhoneTemplateTestNotificationResponseContent {
@@ -24311,6 +24373,320 @@ export type EventStreamCloudEventOffsetOnlyMessageTypeEnum =
     (typeof EventStreamCloudEventOffsetOnlyMessageTypeEnum)[keyof typeof EventStreamCloudEventOffsetOnlyMessageTypeEnum];
 
 /**
+ * SSE message for organization.client.added.
+ */
+export interface EventStreamCloudEventOrgClientAdded {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventOrgClientAddedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a client is added to an organization.
+ */
+export interface EventStreamCloudEventOrgClientAddedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventOrgClientAddedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventOrgClientAddedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventOrgClientAddedCloudEventTypeEnum = {
+    OrganizationClientAdded: "organization.client.added",
+} as const;
+export type EventStreamCloudEventOrgClientAddedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventOrgClientAddedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventOrgClientAddedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventOrgClientAddedData {
+    object: Management.EventStreamCloudEventOrgClientAddedObject;
+    previous_object?: Management.EventStreamCloudEventOrgClientAddedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventOrgClientAddedObject {
+    organization: Management.EventStreamCloudEventOrgClientAddedObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientAddedObjectClient;
+    /** When true, this client is used for member access to the organization. */
+    use_for_member_access?: boolean | undefined;
+}
+
+export interface EventStreamCloudEventOrgClientAddedObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientAddedObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventOrgClientAddedPreviousObject {
+    organization: Management.EventStreamCloudEventOrgClientAddedPreviousObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientAddedPreviousObjectClient;
+    /** When true, this client is used for member access to the organization. */
+    use_for_member_access?: boolean | undefined;
+}
+
+export interface EventStreamCloudEventOrgClientAddedPreviousObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientAddedPreviousObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventOrgClientAddedTypeEnum = {
+    OrganizationClientAdded: "organization.client.added",
+} as const;
+export type EventStreamCloudEventOrgClientAddedTypeEnum =
+    (typeof EventStreamCloudEventOrgClientAddedTypeEnum)[keyof typeof EventStreamCloudEventOrgClientAddedTypeEnum];
+
+/**
+ * SSE message for organization.client.removed.
+ */
+export interface EventStreamCloudEventOrgClientRemoved {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventOrgClientRemovedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a client is removed from an organization.
+ */
+export interface EventStreamCloudEventOrgClientRemovedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventOrgClientRemovedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventOrgClientRemovedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventOrgClientRemovedCloudEventTypeEnum = {
+    OrganizationClientRemoved: "organization.client.removed",
+} as const;
+export type EventStreamCloudEventOrgClientRemovedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventOrgClientRemovedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventOrgClientRemovedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventOrgClientRemovedData {
+    object: Management.EventStreamCloudEventOrgClientRemovedObject;
+    previous_object?: Management.EventStreamCloudEventOrgClientRemovedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventOrgClientRemovedObject {
+    organization: Management.EventStreamCloudEventOrgClientRemovedObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientRemovedObjectClient;
+}
+
+export interface EventStreamCloudEventOrgClientRemovedObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientRemovedObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventOrgClientRemovedPreviousObject {
+    organization: Management.EventStreamCloudEventOrgClientRemovedPreviousObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientRemovedPreviousObjectClient;
+}
+
+export interface EventStreamCloudEventOrgClientRemovedPreviousObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientRemovedPreviousObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventOrgClientRemovedTypeEnum = {
+    OrganizationClientRemoved: "organization.client.removed",
+} as const;
+export type EventStreamCloudEventOrgClientRemovedTypeEnum =
+    (typeof EventStreamCloudEventOrgClientRemovedTypeEnum)[keyof typeof EventStreamCloudEventOrgClientRemovedTypeEnum];
+
+/**
+ * SSE message for organization.client.updated.
+ */
+export interface EventStreamCloudEventOrgClientUpdated {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventOrgClientUpdatedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when an organization client is updated.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventOrgClientUpdatedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventOrgClientUpdatedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventOrgClientUpdatedCloudEventTypeEnum = {
+    OrganizationClientUpdated: "organization.client.updated",
+} as const;
+export type EventStreamCloudEventOrgClientUpdatedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventOrgClientUpdatedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventOrgClientUpdatedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedData {
+    object: Management.EventStreamCloudEventOrgClientUpdatedObject;
+    previous_object?: Management.EventStreamCloudEventOrgClientUpdatedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedObject {
+    organization: Management.EventStreamCloudEventOrgClientUpdatedObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientUpdatedObjectClient;
+    /** When true, this client is used for member access to the organization. */
+    use_for_member_access?: boolean | undefined;
+}
+
+export interface EventStreamCloudEventOrgClientUpdatedObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedPreviousObject {
+    organization: Management.EventStreamCloudEventOrgClientUpdatedPreviousObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientUpdatedPreviousObjectClient;
+    /** When true, this client is used for member access to the organization. */
+    use_for_member_access?: boolean | undefined;
+}
+
+export interface EventStreamCloudEventOrgClientUpdatedPreviousObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedPreviousObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventOrgClientUpdatedTypeEnum = {
+    OrganizationClientUpdated: "organization.client.updated",
+} as const;
+export type EventStreamCloudEventOrgClientUpdatedTypeEnum =
+    (typeof EventStreamCloudEventOrgClientUpdatedTypeEnum)[keyof typeof EventStreamCloudEventOrgClientUpdatedTypeEnum];
+
+/**
  * SSE message for organization.connection.added.
  */
 export interface EventStreamCloudEventOrgConnectionAdded {
@@ -25037,6 +25413,8 @@ export interface EventStreamCloudEventOrgCreatedObject {
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgCreatedObjectMetadata | undefined;
     branding?: Management.EventStreamCloudEventOrgCreatedObjectBranding | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
@@ -25077,6 +25455,8 @@ export interface EventStreamCloudEventOrgCreatedPreviousObject {
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgCreatedPreviousObjectMetadata | undefined;
     branding?: Management.EventStreamCloudEventOrgCreatedPreviousObjectBranding | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
@@ -25172,6 +25552,8 @@ export interface EventStreamCloudEventOrgDeletedObject {
     /** If set, the name that will be displayed to end-users for this organization in any interaction with them. */
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgDeletedObjectMetadata | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
@@ -25192,6 +25574,8 @@ export interface EventStreamCloudEventOrgDeletedPreviousObject {
     /** If set, the name that will be displayed to end-users for this organization in any interaction with them. */
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgDeletedPreviousObjectMetadata | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
@@ -26243,6 +26627,8 @@ export interface EventStreamCloudEventOrgUpdatedObject {
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgUpdatedObjectMetadata | undefined;
     branding?: Management.EventStreamCloudEventOrgUpdatedObjectBranding | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
@@ -26283,6 +26669,8 @@ export interface EventStreamCloudEventOrgUpdatedPreviousObject {
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgUpdatedPreviousObjectMetadata | undefined;
     branding?: Management.EventStreamCloudEventOrgUpdatedPreviousObjectBranding | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
@@ -26317,6 +26705,462 @@ export const EventStreamCloudEventOrgUpdatedTypeEnum = {
 } as const;
 export type EventStreamCloudEventOrgUpdatedTypeEnum =
     (typeof EventStreamCloudEventOrgUpdatedTypeEnum)[keyof typeof EventStreamCloudEventOrgUpdatedTypeEnum];
+
+/**
+ * SSE message for role.created.
+ */
+export interface EventStreamCloudEventRoleCreated {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventRoleCreatedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a role is created.
+ */
+export interface EventStreamCloudEventRoleCreatedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventRoleCreatedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventRoleCreatedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventRoleCreatedCloudEventTypeEnum = {
+    RoleCreated: "role.created",
+} as const;
+export type EventStreamCloudEventRoleCreatedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventRoleCreatedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventRoleCreatedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventRoleCreatedData {
+    object: Management.EventStreamCloudEventRoleCreatedObject;
+    previous_object?: Management.EventStreamCloudEventRoleCreatedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventRoleCreatedObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleCreatedObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleCreatedObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleCreatedObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleCreatedObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleCreatedObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleCreatedObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleCreatedObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleCreatedObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleCreatedObjectType =
+    | Management.EventStreamCloudEventRoleCreatedObjectType0Enum
+    | Management.EventStreamCloudEventRoleCreatedObjectType1Enum;
+
+export const EventStreamCloudEventRoleCreatedObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleCreatedObjectType0Enum =
+    (typeof EventStreamCloudEventRoleCreatedObjectType0Enum)[keyof typeof EventStreamCloudEventRoleCreatedObjectType0Enum];
+
+export const EventStreamCloudEventRoleCreatedObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleCreatedObjectType1Enum =
+    (typeof EventStreamCloudEventRoleCreatedObjectType1Enum)[keyof typeof EventStreamCloudEventRoleCreatedObjectType1Enum];
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventRoleCreatedPreviousObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleCreatedPreviousObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleCreatedPreviousObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleCreatedPreviousObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleCreatedPreviousObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleCreatedPreviousObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleCreatedPreviousObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleCreatedPreviousObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleCreatedPreviousObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleCreatedPreviousObjectType =
+    | Management.EventStreamCloudEventRoleCreatedPreviousObjectType0Enum
+    | Management.EventStreamCloudEventRoleCreatedPreviousObjectType1Enum;
+
+export const EventStreamCloudEventRoleCreatedPreviousObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleCreatedPreviousObjectType0Enum =
+    (typeof EventStreamCloudEventRoleCreatedPreviousObjectType0Enum)[keyof typeof EventStreamCloudEventRoleCreatedPreviousObjectType0Enum];
+
+export const EventStreamCloudEventRoleCreatedPreviousObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleCreatedPreviousObjectType1Enum =
+    (typeof EventStreamCloudEventRoleCreatedPreviousObjectType1Enum)[keyof typeof EventStreamCloudEventRoleCreatedPreviousObjectType1Enum];
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventRoleCreatedTypeEnum = {
+    RoleCreated: "role.created",
+} as const;
+export type EventStreamCloudEventRoleCreatedTypeEnum =
+    (typeof EventStreamCloudEventRoleCreatedTypeEnum)[keyof typeof EventStreamCloudEventRoleCreatedTypeEnum];
+
+/**
+ * SSE message for role.deleted.
+ */
+export interface EventStreamCloudEventRoleDeleted {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventRoleDeletedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a role is deleted.
+ */
+export interface EventStreamCloudEventRoleDeletedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventRoleDeletedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventRoleDeletedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventRoleDeletedCloudEventTypeEnum = {
+    RoleDeleted: "role.deleted",
+} as const;
+export type EventStreamCloudEventRoleDeletedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventRoleDeletedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventRoleDeletedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventRoleDeletedData {
+    object: Management.EventStreamCloudEventRoleDeletedObject;
+    previous_object?: Management.EventStreamCloudEventRoleDeletedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventRoleDeletedObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleDeletedObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleDeletedObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleDeletedObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleDeletedObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleDeletedObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleDeletedObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleDeletedObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleDeletedObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleDeletedObjectType =
+    | Management.EventStreamCloudEventRoleDeletedObjectType0Enum
+    | Management.EventStreamCloudEventRoleDeletedObjectType1Enum;
+
+export const EventStreamCloudEventRoleDeletedObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleDeletedObjectType0Enum =
+    (typeof EventStreamCloudEventRoleDeletedObjectType0Enum)[keyof typeof EventStreamCloudEventRoleDeletedObjectType0Enum];
+
+export const EventStreamCloudEventRoleDeletedObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleDeletedObjectType1Enum =
+    (typeof EventStreamCloudEventRoleDeletedObjectType1Enum)[keyof typeof EventStreamCloudEventRoleDeletedObjectType1Enum];
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventRoleDeletedPreviousObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleDeletedPreviousObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleDeletedPreviousObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleDeletedPreviousObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleDeletedPreviousObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleDeletedPreviousObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleDeletedPreviousObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleDeletedPreviousObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleDeletedPreviousObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleDeletedPreviousObjectType =
+    | Management.EventStreamCloudEventRoleDeletedPreviousObjectType0Enum
+    | Management.EventStreamCloudEventRoleDeletedPreviousObjectType1Enum;
+
+export const EventStreamCloudEventRoleDeletedPreviousObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleDeletedPreviousObjectType0Enum =
+    (typeof EventStreamCloudEventRoleDeletedPreviousObjectType0Enum)[keyof typeof EventStreamCloudEventRoleDeletedPreviousObjectType0Enum];
+
+export const EventStreamCloudEventRoleDeletedPreviousObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleDeletedPreviousObjectType1Enum =
+    (typeof EventStreamCloudEventRoleDeletedPreviousObjectType1Enum)[keyof typeof EventStreamCloudEventRoleDeletedPreviousObjectType1Enum];
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventRoleDeletedTypeEnum = {
+    RoleDeleted: "role.deleted",
+} as const;
+export type EventStreamCloudEventRoleDeletedTypeEnum =
+    (typeof EventStreamCloudEventRoleDeletedTypeEnum)[keyof typeof EventStreamCloudEventRoleDeletedTypeEnum];
+
+/**
+ * SSE message for role.updated.
+ */
+export interface EventStreamCloudEventRoleUpdated {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventRoleUpdatedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a role is updated.
+ */
+export interface EventStreamCloudEventRoleUpdatedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventRoleUpdatedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventRoleUpdatedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventRoleUpdatedCloudEventTypeEnum = {
+    RoleUpdated: "role.updated",
+} as const;
+export type EventStreamCloudEventRoleUpdatedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventRoleUpdatedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventRoleUpdatedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventRoleUpdatedData {
+    object: Management.EventStreamCloudEventRoleUpdatedObject;
+    previous_object?: Management.EventStreamCloudEventRoleUpdatedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventRoleUpdatedObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleUpdatedObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleUpdatedObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleUpdatedObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleUpdatedObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleUpdatedObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleUpdatedObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleUpdatedObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleUpdatedObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleUpdatedObjectType =
+    | Management.EventStreamCloudEventRoleUpdatedObjectType0Enum
+    | Management.EventStreamCloudEventRoleUpdatedObjectType1Enum;
+
+export const EventStreamCloudEventRoleUpdatedObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleUpdatedObjectType0Enum =
+    (typeof EventStreamCloudEventRoleUpdatedObjectType0Enum)[keyof typeof EventStreamCloudEventRoleUpdatedObjectType0Enum];
+
+export const EventStreamCloudEventRoleUpdatedObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleUpdatedObjectType1Enum =
+    (typeof EventStreamCloudEventRoleUpdatedObjectType1Enum)[keyof typeof EventStreamCloudEventRoleUpdatedObjectType1Enum];
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventRoleUpdatedPreviousObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleUpdatedPreviousObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleUpdatedPreviousObjectType =
+    | Management.EventStreamCloudEventRoleUpdatedPreviousObjectType0Enum
+    | Management.EventStreamCloudEventRoleUpdatedPreviousObjectType1Enum;
+
+export const EventStreamCloudEventRoleUpdatedPreviousObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleUpdatedPreviousObjectType0Enum =
+    (typeof EventStreamCloudEventRoleUpdatedPreviousObjectType0Enum)[keyof typeof EventStreamCloudEventRoleUpdatedPreviousObjectType0Enum];
+
+export const EventStreamCloudEventRoleUpdatedPreviousObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleUpdatedPreviousObjectType1Enum =
+    (typeof EventStreamCloudEventRoleUpdatedPreviousObjectType1Enum)[keyof typeof EventStreamCloudEventRoleUpdatedPreviousObjectType1Enum];
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventRoleUpdatedTypeEnum = {
+    RoleUpdated: "role.updated",
+} as const;
+export type EventStreamCloudEventRoleUpdatedTypeEnum =
+    (typeof EventStreamCloudEventRoleUpdatedTypeEnum)[keyof typeof EventStreamCloudEventRoleUpdatedTypeEnum];
 
 /** The version of the CloudEvents specification which the event uses. */
 export const EventStreamCloudEventSpecVersionEnum = {
@@ -27936,6 +28780,230 @@ export type EventStreamCloudEventUserDeletedTypeEnum =
     (typeof EventStreamCloudEventUserDeletedTypeEnum)[keyof typeof EventStreamCloudEventUserDeletedTypeEnum];
 
 /**
+ * SSE message for user.role.assigned.
+ */
+export interface EventStreamCloudEventUserRoleAssigned {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventUserRoleAssignedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a role is assigned to a user at tenant level.
+ */
+export interface EventStreamCloudEventUserRoleAssignedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventUserRoleAssignedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventUserRoleAssignedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventUserRoleAssignedCloudEventTypeEnum = {
+    UserRoleAssigned: "user.role.assigned",
+} as const;
+export type EventStreamCloudEventUserRoleAssignedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventUserRoleAssignedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventUserRoleAssignedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventUserRoleAssignedData {
+    object: Management.EventStreamCloudEventUserRoleAssignedObject;
+    previous_object?: Management.EventStreamCloudEventUserRoleAssignedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventUserRoleAssignedObject {
+    user: Management.EventStreamCloudEventUserRoleAssignedObjectUser;
+    role: Management.EventStreamCloudEventUserRoleAssignedObjectRole;
+}
+
+/**
+ * The role that was assigned or removed.
+ */
+export interface EventStreamCloudEventUserRoleAssignedObjectRole {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+}
+
+/**
+ * The user to whom the role is assigned or from whom it was removed.
+ */
+export interface EventStreamCloudEventUserRoleAssignedObjectUser {
+    /** ID of the user which can be used when interacting with other APIs. */
+    user_id: string;
+    /** Accepts any additional properties */
+    [key: string]: any;
+}
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventUserRoleAssignedPreviousObject {
+    user: Management.EventStreamCloudEventUserRoleAssignedPreviousObjectUser;
+    role: Management.EventStreamCloudEventUserRoleAssignedPreviousObjectRole;
+}
+
+/**
+ * The role that was assigned or removed.
+ */
+export interface EventStreamCloudEventUserRoleAssignedPreviousObjectRole {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+}
+
+/**
+ * The user to whom the role is assigned or from whom it was removed.
+ */
+export interface EventStreamCloudEventUserRoleAssignedPreviousObjectUser {
+    /** ID of the user which can be used when interacting with other APIs. */
+    user_id: string;
+    /** Accepts any additional properties */
+    [key: string]: any;
+}
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventUserRoleAssignedTypeEnum = {
+    UserRoleAssigned: "user.role.assigned",
+} as const;
+export type EventStreamCloudEventUserRoleAssignedTypeEnum =
+    (typeof EventStreamCloudEventUserRoleAssignedTypeEnum)[keyof typeof EventStreamCloudEventUserRoleAssignedTypeEnum];
+
+/**
+ * SSE message for user.role.deleted.
+ */
+export interface EventStreamCloudEventUserRoleDeleted {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventUserRoleDeletedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a role is removed from a user at tenant level.
+ */
+export interface EventStreamCloudEventUserRoleDeletedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventUserRoleDeletedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventUserRoleDeletedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventUserRoleDeletedCloudEventTypeEnum = {
+    UserRoleDeleted: "user.role.deleted",
+} as const;
+export type EventStreamCloudEventUserRoleDeletedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventUserRoleDeletedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventUserRoleDeletedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventUserRoleDeletedData {
+    object: Management.EventStreamCloudEventUserRoleDeletedObject;
+    previous_object?: Management.EventStreamCloudEventUserRoleDeletedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventUserRoleDeletedObject {
+    user: Management.EventStreamCloudEventUserRoleDeletedObjectUser;
+    role: Management.EventStreamCloudEventUserRoleDeletedObjectRole;
+}
+
+/**
+ * The role that was assigned or removed.
+ */
+export interface EventStreamCloudEventUserRoleDeletedObjectRole {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+}
+
+/**
+ * The user to whom the role is assigned or from whom it was removed.
+ */
+export interface EventStreamCloudEventUserRoleDeletedObjectUser {
+    /** ID of the user which can be used when interacting with other APIs. */
+    user_id: string;
+    /** Accepts any additional properties */
+    [key: string]: any;
+}
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventUserRoleDeletedPreviousObject {
+    user: Management.EventStreamCloudEventUserRoleDeletedPreviousObjectUser;
+    role: Management.EventStreamCloudEventUserRoleDeletedPreviousObjectRole;
+}
+
+/**
+ * The role that was assigned or removed.
+ */
+export interface EventStreamCloudEventUserRoleDeletedPreviousObjectRole {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+}
+
+/**
+ * The user to whom the role is assigned or from whom it was removed.
+ */
+export interface EventStreamCloudEventUserRoleDeletedPreviousObjectUser {
+    /** ID of the user which can be used when interacting with other APIs. */
+    user_id: string;
+    /** Accepts any additional properties */
+    [key: string]: any;
+}
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventUserRoleDeletedTypeEnum = {
+    UserRoleDeleted: "user.role.deleted",
+} as const;
+export type EventStreamCloudEventUserRoleDeletedTypeEnum =
+    (typeof EventStreamCloudEventUserRoleDeletedTypeEnum)[keyof typeof EventStreamCloudEventUserRoleDeletedTypeEnum];
+
+/**
  * SSE message for user.updated.
  */
 export interface EventStreamCloudEventUserUpdated {
@@ -28776,6 +29844,9 @@ export const EventStreamDeliveryEventTypeEnum = {
     GroupRoleAssigned: "group.role.assigned",
     GroupRoleDeleted: "group.role.deleted",
     GroupUpdated: "group.updated",
+    OrganizationClientAdded: "organization.client.added",
+    OrganizationClientRemoved: "organization.client.removed",
+    OrganizationClientUpdated: "organization.client.updated",
     OrganizationConnectionAdded: "organization.connection.added",
     OrganizationConnectionRemoved: "organization.connection.removed",
     OrganizationConnectionUpdated: "organization.connection.updated",
@@ -28788,8 +29859,13 @@ export const EventStreamDeliveryEventTypeEnum = {
     OrganizationMemberRoleAssigned: "organization.member.role.assigned",
     OrganizationMemberRoleDeleted: "organization.member.role.deleted",
     OrganizationUpdated: "organization.updated",
+    RoleCreated: "role.created",
+    RoleDeleted: "role.deleted",
+    RoleUpdated: "role.updated",
     UserCreated: "user.created",
     UserDeleted: "user.deleted",
+    UserRoleAssigned: "user.role.assigned",
+    UserRoleDeleted: "user.role.deleted",
     UserUpdated: "user.updated",
 } as const;
 export type EventStreamDeliveryEventTypeEnum =
@@ -28896,6 +29972,9 @@ export const EventStreamEventTypeEnum = {
     GroupRoleAssigned: "group.role.assigned",
     GroupRoleDeleted: "group.role.deleted",
     GroupUpdated: "group.updated",
+    OrganizationClientAdded: "organization.client.added",
+    OrganizationClientRemoved: "organization.client.removed",
+    OrganizationClientUpdated: "organization.client.updated",
     OrganizationConnectionAdded: "organization.connection.added",
     OrganizationConnectionRemoved: "organization.connection.removed",
     OrganizationConnectionUpdated: "organization.connection.updated",
@@ -28908,8 +29987,13 @@ export const EventStreamEventTypeEnum = {
     OrganizationMemberRoleAssigned: "organization.member.role.assigned",
     OrganizationMemberRoleDeleted: "organization.member.role.deleted",
     OrganizationUpdated: "organization.updated",
+    RoleCreated: "role.created",
+    RoleDeleted: "role.deleted",
+    RoleUpdated: "role.updated",
     UserCreated: "user.created",
     UserDeleted: "user.deleted",
+    UserRoleAssigned: "user.role.assigned",
+    UserRoleDeleted: "user.role.deleted",
     UserUpdated: "user.updated",
 } as const;
 export type EventStreamEventTypeEnum = (typeof EventStreamEventTypeEnum)[keyof typeof EventStreamEventTypeEnum];
@@ -28937,6 +30021,9 @@ export const EventStreamSubscribeEventsEventTypeEnum = {
     GroupRoleAssigned: "group.role.assigned",
     GroupRoleDeleted: "group.role.deleted",
     GroupUpdated: "group.updated",
+    OrganizationClientAdded: "organization.client.added",
+    OrganizationClientRemoved: "organization.client.removed",
+    OrganizationClientUpdated: "organization.client.updated",
     OrganizationConnectionAdded: "organization.connection.added",
     OrganizationConnectionRemoved: "organization.connection.removed",
     OrganizationConnectionUpdated: "organization.connection.updated",
@@ -28949,8 +30036,13 @@ export const EventStreamSubscribeEventsEventTypeEnum = {
     OrganizationMemberRoleAssigned: "organization.member.role.assigned",
     OrganizationMemberRoleDeleted: "organization.member.role.deleted",
     OrganizationUpdated: "organization.updated",
+    RoleCreated: "role.created",
+    RoleDeleted: "role.deleted",
+    RoleUpdated: "role.updated",
     UserCreated: "user.created",
     UserDeleted: "user.deleted",
+    UserRoleAssigned: "user.role.assigned",
+    UserRoleDeleted: "user.role.deleted",
     UserUpdated: "user.updated",
 } as const;
 export type EventStreamSubscribeEventsEventTypeEnum =
@@ -28975,6 +30067,9 @@ export type EventStreamSubscribeEventsResponseContent =
     | Management.EventStreamSubscribeEventsResponseContent.GroupRoleAssigned
     | Management.EventStreamSubscribeEventsResponseContent.GroupRoleDeleted
     | Management.EventStreamSubscribeEventsResponseContent.GroupUpdated
+    | Management.EventStreamSubscribeEventsResponseContent.OrganizationClientAdded
+    | Management.EventStreamSubscribeEventsResponseContent.OrganizationClientRemoved
+    | Management.EventStreamSubscribeEventsResponseContent.OrganizationClientUpdated
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationConnectionAdded
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationConnectionRemoved
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationConnectionUpdated
@@ -28987,8 +30082,13 @@ export type EventStreamSubscribeEventsResponseContent =
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationMemberRoleAssigned
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationMemberRoleDeleted
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationUpdated
+    | Management.EventStreamSubscribeEventsResponseContent.RoleCreated
+    | Management.EventStreamSubscribeEventsResponseContent.RoleDeleted
+    | Management.EventStreamSubscribeEventsResponseContent.RoleUpdated
     | Management.EventStreamSubscribeEventsResponseContent.UserCreated
     | Management.EventStreamSubscribeEventsResponseContent.UserDeleted
+    | Management.EventStreamSubscribeEventsResponseContent.UserRoleAssigned
+    | Management.EventStreamSubscribeEventsResponseContent.UserRoleDeleted
     | Management.EventStreamSubscribeEventsResponseContent.UserUpdated
     | Management.EventStreamSubscribeEventsResponseContent.Error
     | Management.EventStreamSubscribeEventsResponseContent.OffsetOnly;
@@ -29032,6 +30132,18 @@ export namespace EventStreamSubscribeEventsResponseContent {
 
     export interface GroupUpdated extends Management.EventStreamCloudEventGroupUpdated {
         type: "group.updated";
+    }
+
+    export interface OrganizationClientAdded extends Management.EventStreamCloudEventOrgClientAdded {
+        type: "organization.client.added";
+    }
+
+    export interface OrganizationClientRemoved extends Management.EventStreamCloudEventOrgClientRemoved {
+        type: "organization.client.removed";
+    }
+
+    export interface OrganizationClientUpdated extends Management.EventStreamCloudEventOrgClientUpdated {
+        type: "organization.client.updated";
     }
 
     export interface OrganizationConnectionAdded extends Management.EventStreamCloudEventOrgConnectionAdded {
@@ -29082,12 +30194,32 @@ export namespace EventStreamSubscribeEventsResponseContent {
         type: "organization.updated";
     }
 
+    export interface RoleCreated extends Management.EventStreamCloudEventRoleCreated {
+        type: "role.created";
+    }
+
+    export interface RoleDeleted extends Management.EventStreamCloudEventRoleDeleted {
+        type: "role.deleted";
+    }
+
+    export interface RoleUpdated extends Management.EventStreamCloudEventRoleUpdated {
+        type: "role.updated";
+    }
+
     export interface UserCreated extends Management.EventStreamCloudEventUserCreated {
         type: "user.created";
     }
 
     export interface UserDeleted extends Management.EventStreamCloudEventUserDeleted {
         type: "user.deleted";
+    }
+
+    export interface UserRoleAssigned extends Management.EventStreamCloudEventUserRoleAssigned {
+        type: "user.role.assigned";
+    }
+
+    export interface UserRoleDeleted extends Management.EventStreamCloudEventUserRoleDeleted {
+        type: "user.role.deleted";
     }
 
     export interface UserUpdated extends Management.EventStreamCloudEventUserUpdated {
@@ -29122,6 +30254,9 @@ export const EventStreamTestEventTypeEnum = {
     GroupRoleAssigned: "group.role.assigned",
     GroupRoleDeleted: "group.role.deleted",
     GroupUpdated: "group.updated",
+    OrganizationClientAdded: "organization.client.added",
+    OrganizationClientRemoved: "organization.client.removed",
+    OrganizationClientUpdated: "organization.client.updated",
     OrganizationConnectionAdded: "organization.connection.added",
     OrganizationConnectionRemoved: "organization.connection.removed",
     OrganizationConnectionUpdated: "organization.connection.updated",
@@ -29134,8 +30269,13 @@ export const EventStreamTestEventTypeEnum = {
     OrganizationMemberRoleAssigned: "organization.member.role.assigned",
     OrganizationMemberRoleDeleted: "organization.member.role.deleted",
     OrganizationUpdated: "organization.updated",
+    RoleCreated: "role.created",
+    RoleDeleted: "role.deleted",
+    RoleUpdated: "role.updated",
     UserCreated: "user.created",
     UserDeleted: "user.deleted",
+    UserRoleAssigned: "user.role.assigned",
+    UserRoleDeleted: "user.role.deleted",
     UserUpdated: "user.updated",
 } as const;
 export type EventStreamTestEventTypeEnum =
@@ -33135,7 +34275,7 @@ export interface GetBrandingDefaultThemeResponseContent {
     borders: Management.BrandingThemeBorders;
     colors: Management.BrandingThemeColors;
     /** Display Name */
-    displayName: string;
+    displayName?: string | undefined;
     fonts: Management.BrandingThemeFonts;
     identifiers?: Management.BrandingThemeIdentifiers | undefined;
     page_background: Management.BrandingThemePageBackground;
@@ -33177,7 +34317,7 @@ export interface GetBrandingThemeResponseContent {
     borders: Management.BrandingThemeBorders;
     colors: Management.BrandingThemeColors;
     /** Display Name */
-    displayName: string;
+    displayName?: string | undefined;
     fonts: Management.BrandingThemeFonts;
     identifiers?: Management.BrandingThemeIdentifiers | undefined;
     page_background: Management.BrandingThemePageBackground;
@@ -34187,6 +35327,10 @@ export interface GetPhoneTemplateResponseContent {
     type: Management.PhoneTemplateNotificationTypeEnum;
     /** Whether the template is enabled (false) or disabled (true). */
     disabled: boolean;
+    /** The date and time the template was created, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    created_at: string;
+    /** The date and time the template was last updated, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    updated_at: string;
 }
 
 export interface GetRateLimitPolicyResponseContent {
@@ -34706,6 +35850,15 @@ export interface GetVerifiableCredentialTemplateResponseContent {
     updated_at?: string | undefined;
     /** Accepts any additional properties */
     [key: string]: any;
+}
+
+/**
+ * A webtask in the tenant's container. Code and decrypted secrets are only included when requested.
+ */
+export interface GetWebtaskResponseContent extends Management.Webtask {
+    /** JavaScript code of the webtask. Only returned with <code>fetch_code=true</code>. */
+    code?: string | undefined;
+    secrets?: Management.WebtaskResponseSecrets | undefined;
 }
 
 /**
@@ -35732,6 +36885,15 @@ export interface ListVerifiableCredentialTemplatesPaginatedResponseContent {
     templates?: Management.VerifiableCredentialTemplateResponse[] | undefined;
 }
 
+/**
+ * Checkpoint paginated list of workload identity issuers, newest first.
+ */
+export interface ListWorkloadIdentityIssuersPaginatedResponseContent {
+    /** A cursor to be used as the "from" query parameter for the next page of results. */
+    next?: string | undefined;
+    workload_identity_issuers: Management.WorkloadIdentityIssuer[];
+}
+
 export interface Log {
     date?: Management.LogDate | undefined;
     /** Type of event. */
@@ -36667,6 +37829,9 @@ export interface OrganizationClientGrant {
     organization_usage?: Management.OrganizationUsageEnum | undefined;
     /** If enabled, any organization can be used with this grant. If disabled (default), the grant must be explicitly assigned to the desired organizations. */
     allow_any_organization?: boolean | undefined;
+    subject_type: Management.ClientGrantSubjectTypeEnum;
+    /** If enabled, all scopes configured on the resource server are allowed for this grant. */
+    allow_all_scopes?: boolean | undefined;
 }
 
 /**
@@ -36885,6 +38050,7 @@ export type PageComponent =
     | Management.PageComponent.PageComponentAuth0MyOrganizationDomainTable
     | Management.PageComponent.PageComponentAuth0MyOrganizationMemberManagement
     | Management.PageComponent.PageComponentAuth0MyOrganizationDetailsEdit
+    | Management.PageComponent.PageComponentAuth0MyOrganizationSsoProviderManagement
     | Management.PageComponent.PageComponentAuth0MyAccountPasskeyManagement
     | Management.PageComponent.PageComponentAuth0MyAccountMfaManagement;
 
@@ -36926,6 +38092,11 @@ export namespace PageComponent {
     export interface PageComponentAuth0MyOrganizationDetailsEdit
         extends Management.PageComponentAuth0MyOrganizationDetailsEdit {
         type: "page:component:auth0:my_organization:details_edit";
+    }
+
+    export interface PageComponentAuth0MyOrganizationSsoProviderManagement
+        extends Management.PageComponentAuth0MyOrganizationSsoProviderManagement {
+        type: "page:component:auth0:my_organization:sso_provider_management";
     }
 
     export interface PageComponentAuth0MyAccountPasskeyManagement
@@ -37000,6 +38171,12 @@ export interface PageComponentAuth0MyOrganizationMemberManagement {
 
 export interface PageComponentAuth0MyOrganizationMemberManagementConfig {}
 
+export interface PageComponentAuth0MyOrganizationSsoProviderManagement {
+    config?: Management.PageComponentAuth0MyOrganizationSsoProviderManagementConfig | undefined;
+}
+
+export interface PageComponentAuth0MyOrganizationSsoProviderManagementConfig {}
+
 export interface PageComponentAuth0StructureSection {
     config: Management.PageComponentAuth0StructureSectionConfig;
 }
@@ -37070,6 +38247,7 @@ export type PageComponentNoChildren =
     | Management.PageComponentNoChildren.PageComponentAuth0MyOrganizationDomainTable
     | Management.PageComponentNoChildren.PageComponentAuth0MyOrganizationMemberManagement
     | Management.PageComponentNoChildren.PageComponentAuth0MyOrganizationDetailsEdit
+    | Management.PageComponentNoChildren.PageComponentAuth0MyOrganizationSsoProviderManagement
     | Management.PageComponentNoChildren.PageComponentAuth0MyAccountPasskeyManagement
     | Management.PageComponentNoChildren.PageComponentAuth0MyAccountMfaManagement;
 
@@ -37107,6 +38285,11 @@ export namespace PageComponentNoChildren {
     export interface PageComponentAuth0MyOrganizationDetailsEdit
         extends Management.PageComponentAuth0MyOrganizationDetailsEdit {
         type: "page:component:auth0:my_organization:details_edit";
+    }
+
+    export interface PageComponentAuth0MyOrganizationSsoProviderManagement
+        extends Management.PageComponentAuth0MyOrganizationSsoProviderManagement {
+        type: "page:component:auth0:my_organization:sso_provider_management";
     }
 
     export interface PageComponentAuth0MyAccountPasskeyManagement
@@ -37348,6 +38531,10 @@ export interface PhoneTemplate {
     type: Management.PhoneTemplateNotificationTypeEnum;
     /** Whether the template is enabled (false) or disabled (true). */
     disabled: boolean;
+    /** The date and time the template was created, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    created_at: string;
+    /** The date and time the template was last updated, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    updated_at: string;
 }
 
 export interface PhoneTemplateBody {
@@ -37854,8 +39041,6 @@ export interface RegisterCimdClientResponseContent {
     [key: string]: any;
 }
 
-export type ResetPhoneTemplateRequestContent = unknown;
-
 export interface ResetPhoneTemplateResponseContent {
     id?: string | undefined;
     channel?: string | undefined;
@@ -37865,6 +39050,10 @@ export interface ResetPhoneTemplateResponseContent {
     type: Management.PhoneTemplateNotificationTypeEnum;
     /** Whether the template is enabled (false) or disabled (true). */
     disabled: boolean;
+    /** The date and time the template was created, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    created_at: string;
+    /** The date and time the template was last updated, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    updated_at: string;
 }
 
 export interface ResourceServer {
@@ -39773,7 +40962,7 @@ export interface TenantSettingsFlags {
     enable_client_connections?: boolean | undefined;
     /** Whether advanced API Authorization scenarios are enabled (true) or disabled (false). */
     enable_pipeline2?: boolean | undefined;
-    /** If enabled, clients are able to add legacy delegation grants. */
+    /** DEPRECATED property. If enabled, first-party applications can add the legacy delegation grant types. It does not enable the /delegation endpoint. */
     allow_legacy_delegation_grant_types?: boolean | undefined;
     /** If enabled, clients are able to add legacy RO grants. */
     allow_legacy_ro_grant_types?: boolean | undefined;
@@ -40297,7 +41486,7 @@ export interface UpdateBrandingThemeResponseContent {
     borders: Management.BrandingThemeBorders;
     colors: Management.BrandingThemeColors;
     /** Display Name */
-    displayName: string;
+    displayName?: string | undefined;
     fonts: Management.BrandingThemeFonts;
     identifiers?: Management.BrandingThemeIdentifiers | undefined;
     page_background: Management.BrandingThemePageBackground;
@@ -41402,6 +42591,10 @@ export interface UpdatePhoneTemplateResponseContent {
     type: Management.PhoneTemplateNotificationTypeEnum;
     /** Whether the template is enabled (false) or disabled (true). */
     disabled: boolean;
+    /** The date and time the template was created, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    created_at: string;
+    /** The date and time the template was last updated, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    updated_at: string;
 }
 
 export interface UpdateRateLimitPolicyResponseContent {
@@ -42495,6 +43688,125 @@ export interface VerifyEmailTicketResponseContent {
     /** Accepts any additional properties */
     [key: string]: any;
 }
+
+/**
+ * A webtask in the tenant's container.
+ */
+export interface Webtask {
+    container: Management.WebtaskContainer;
+    name: Management.WebtaskName;
+    token?: Management.WebtaskToken | undefined;
+    meta: Management.WebtaskResponseMeta;
+    webtask_url?: Management.WebtaskUrl | undefined;
+    /** Accepts any additional properties */
+    [key: string]: any;
+}
+
+/**
+ * Webtask container of the tenant. Hooks run in the same container.
+ */
+export type WebtaskContainer = string;
+
+/**
+ * Name of the webtask. It is part of the webtask URL.
+ */
+export type WebtaskName = string;
+
+/**
+ * Metadata of the webtask. Values have no length limit, since webtasks written by other tools, such as hooks, are returned too.
+ */
+export type WebtaskResponseMeta = {
+    [key: string]: string;
+};
+
+/**
+ * Secrets of the webtask, decrypted. Only returned by <code>GET /api/v2/webtasks/{name}</code> with <code>decrypt=true</code>. Values have no length limit, since webtasks written by other tools are returned too.
+ */
+export type WebtaskResponseSecrets = {
+    [key: string]: string;
+};
+
+/**
+ * Webtask token issued for this webtask.
+ */
+export type WebtaskToken = string;
+
+/**
+ * URL the webtask runs at.
+ */
+export type WebtaskUrl = string;
+
+export interface WorkloadIdentityIssuer {
+    id?: Management.WorkloadIdentityIssuerId | undefined;
+    display_name?: Management.WorkloadIdentityIssuerDisplayName | undefined;
+    issuer: Management.WorkloadIdentityIssuerUrl;
+    jwks_uri: Management.WorkloadIdentityIssuerJwksUri;
+    mappings: Management.WorkloadIdentityIssuerMappings;
+    /** Timestamp of creation. */
+    created_at?: string | undefined;
+    /** Timestamp of last update. */
+    updated_at?: string | undefined;
+}
+
+/**
+ * A claim name.
+ */
+export type WorkloadIdentityIssuerClaim = string;
+
+/**
+ * Human-readable name for the issuer. Rejects control characters (C0, DEL, C1).
+ */
+export type WorkloadIdentityIssuerDisplayName = string;
+
+export type WorkloadIdentityIssuerDisplayNameNullable =
+    | (Management.WorkloadIdentityIssuerDisplayName | null)
+    | undefined;
+
+/**
+ * Read-only, opaque identifier of the workload identity issuer. Do not parse or rely on how it is derived.
+ */
+export type WorkloadIdentityIssuerId = string;
+
+/**
+ * HTTPS URL of the issuer's JWKS. Must resolve to a valid JWKS.
+ */
+export type WorkloadIdentityIssuerJwksUri = string;
+
+export interface WorkloadIdentityIssuerMapping {
+    /** The name of the claim in the token that the workload presents. */
+    source_claim: Management.WorkloadIdentityIssuerClaim;
+    /** The name the claim takes in Auth0. The rules of a client refer to this name. */
+    target_claim: Management.WorkloadIdentityIssuerClaim;
+}
+
+/**
+ * The issuer's claim mappings.
+ */
+export type WorkloadIdentityIssuerMappings = Management.WorkloadIdentityIssuerMapping[];
+
+/**
+ * A claim mapping in a request body. Unknown properties are ignored.
+ */
+export interface WorkloadIdentityIssuerRequestMapping {
+    /** The name of the claim in the token that the workload presents. */
+    source_claim: Management.WorkloadIdentityIssuerClaim;
+    /** The name the claim takes in Auth0. The rules of a client refer to this name. */
+    target_claim: Management.WorkloadIdentityIssuerClaim;
+}
+
+/**
+ * Claim mappings. target_claim is unique across mappings. When no mapping has target_claim set to subject, a mapping from sub to subject is added automatically, and it counts toward the 10-mapping limit.
+ */
+export type WorkloadIdentityIssuerRequestMappings = Management.WorkloadIdentityIssuerRequestMapping[];
+
+export type WorkloadIdentityIssuerRequestMappingsNullable =
+    | (Management.WorkloadIdentityIssuerRequestMappings | null)
+    | undefined;
+
+/**
+ * HTTPS URL that identifies the issuer. Unique per tenant.
+ */
+export type WorkloadIdentityIssuerUrl = string;
 
 export interface X509CertificateCredential {
     credential_type: Management.X509CertificateCredentialTypeEnum;
