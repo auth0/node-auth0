@@ -48,3 +48,4 @@ export * as userBlocks from "./userBlocks/index.js";
 export * as userGrants from "./userGrants/index.js";
 export * as users from "./users/index.js";
 export * as verifiableCredentials from "./verifiableCredentials/index.js";
+export * as workloadIdentityIssuers from "./workloadIdentityIssuers/index.js";

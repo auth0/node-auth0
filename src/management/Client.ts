@@ -49,6 +49,7 @@ import { UserBlocksClient } from "./api/resources/userBlocks/client/Client.js";
 import { UserGrantsClient } from "./api/resources/userGrants/client/Client.js";
 import { UsersClient } from "./api/resources/users/client/Client.js";
 import { VerifiableCredentialsClient } from "./api/resources/verifiableCredentials/client/Client.js";
+import { WorkloadIdentityIssuersClient } from "./api/resources/workloadIdentityIssuers/client/Client.js";
 import type { BaseClientOptions, BaseRequestOptions } from "./BaseClient.js";
 import { normalizeClientOptionsWithAuth, type NormalizedClientOptionsWithAuth } from "./BaseClient.js";
 import * as core from "./core/index.js";
@@ -103,6 +104,7 @@ export class ManagementClient {
     protected _userAttributeProfiles: UserAttributeProfilesClient | undefined;
     protected _userBlocks: UserBlocksClient | undefined;
     protected _users: UsersClient | undefined;
+    protected _workloadIdentityIssuers: WorkloadIdentityIssuersClient | undefined;
     protected _anomaly: AnomalyClient | undefined;
     protected _attackProtection: AttackProtectionClient | undefined;
     protected _emails: EmailsClient | undefined;
@@ -278,6 +280,10 @@ export class ManagementClient {
 
     public get users(): UsersClient {
         return (this._users ??= new UsersClient(this._options));
+    }
+
+    public get workloadIdentityIssuers(): WorkloadIdentityIssuersClient {
+        return (this._workloadIdentityIssuers ??= new WorkloadIdentityIssuersClient(this._options));
     }
 
     public get anomaly(): AnomalyClient {

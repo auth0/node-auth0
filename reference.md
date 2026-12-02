@@ -1835,6 +1835,7 @@ const pageableResponse = await client.clients.list({
     app_type: "app_type",
     external_client_id: "external_client_id",
     agent_id: "agent_id",
+    workload_identity_issuer_id: "workload_identity_issuer_id",
     q: "q",
 });
 for await (const item of pageableResponse) {
@@ -1853,6 +1854,7 @@ let page = await client.clients.list({
     app_type: "app_type",
     external_client_id: "external_client_id",
     agent_id: "agent_id",
+    workload_identity_issuer_id: "workload_identity_issuer_id",
     q: "q",
 });
 while (page.hasNextPage()) {
@@ -13876,6 +13878,352 @@ await client.users.revokeAccess("id");
 </dl>
 </details>
 
+## WorkloadIdentityIssuers
+
+<details><summary><code>client.workloadIdentityIssuers.<a href="/src/management/api/resources/workloadIdentityIssuers/client/Client.ts">list</a>({ ...params }) -> core.Page&lt;Management.WorkloadIdentityIssuer, Management.ListWorkloadIdentityIssuersPaginatedResponseContent&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List the tenant's workload identity issuers, newest first by <code>created_at</code>. Uses checkpoint pagination: pass the <code>next</code> cursor from a previous response as the <code>from</code> query parameter to retrieve the following page.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+const pageableResponse = await client.workloadIdentityIssuers.list({
+    from: "from",
+    take: 1,
+});
+for await (const item of pageableResponse) {
+    console.log(item);
+}
+
+// Or you can manually iterate page-by-page
+let page = await client.workloadIdentityIssuers.list({
+    from: "from",
+    take: 1,
+});
+while (page.hasNextPage()) {
+    page = await page.getNextPage();
+}
+
+// You can also access the underlying response
+const response = page.response;
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Management.ListWorkloadIdentityIssuersRequestParameters`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WorkloadIdentityIssuersClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.workloadIdentityIssuers.<a href="/src/management/api/resources/workloadIdentityIssuers/client/Client.ts">create</a>({ ...params }) -> Management.WorkloadIdentityIssuer</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a workload identity issuer for the tenant. A tenant may hold at most 10 issuers, and the <code>issuer</code> URL is unique per tenant, so a duplicate returns <code>409 Conflict</code>.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.workloadIdentityIssuers.create({
+    issuer: "issuer",
+    jwks_uri: "jwks_uri",
+});
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Management.CreateWorkloadIdentityIssuerRequestContent`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WorkloadIdentityIssuersClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.workloadIdentityIssuers.<a href="/src/management/api/resources/workloadIdentityIssuers/client/Client.ts">get</a>(issuer_id) -> Management.WorkloadIdentityIssuer</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a single workload identity issuer by its identifier. Returns <code>404</code> if no issuer with the given ID exists for the tenant.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.workloadIdentityIssuers.get("issuer_id");
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issuer_id:** `Management.WorkloadIdentityIssuerId` — ID of the workload identity issuer.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WorkloadIdentityIssuersClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.workloadIdentityIssuers.<a href="/src/management/api/resources/workloadIdentityIssuers/client/Client.ts">delete</a>(issuer_id) -> void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a workload identity issuer. Idempotent: returns <code>204 No Content</code> whether or not an issuer with the given ID existed. Deleting an issuer that a client is still associated with returns <code>409 Conflict</code>.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.workloadIdentityIssuers.delete("issuer_id");
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issuer_id:** `Management.WorkloadIdentityIssuerId` — ID of the workload identity issuer.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WorkloadIdentityIssuersClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.workloadIdentityIssuers.<a href="/src/management/api/resources/workloadIdentityIssuers/client/Client.ts">update</a>(issuer_id, { ...params }) -> Management.WorkloadIdentityIssuer</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a workload identity issuer. Omitted top-level fields remain unchanged, and a supplied <code>mappings</code> replaces the stored array. <code>issuer</code> and <code>jwks_uri</code> cannot be cleared.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.workloadIdentityIssuers.update("issuer_id");
+```
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**issuer_id:** `Management.WorkloadIdentityIssuerId` — ID of the workload identity issuer.
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `Management.UpdateWorkloadIdentityIssuerRequestContent`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WorkloadIdentityIssuersClient.RequestOptions`
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+</dd>
+</dl>
+</details>
+
 ## Actions Versions
 
 <details><summary><code>client.actions.versions.<a href="/src/management/api/resources/actions/resources/versions/client/Client.ts">list</a>(actionId, { ...params }) -> core.Page&lt;Management.ActionVersion, Management.ListActionVersionsPaginatedResponseContent&gt;</code></summary>
@@ -17268,9 +17616,7 @@ await client.branding.phone.templates.update("id");
 <dd>
 
 ```typescript
-await client.branding.phone.templates.reset("id", {
-    key: "value",
-});
+await client.branding.phone.templates.reset("id");
 ```
 
 </dd>
