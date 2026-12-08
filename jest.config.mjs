@@ -1,3 +1,13 @@
+// jose 6 is ESM-only, so Jest (which loads CommonJS by default) has to transform it. ts-jest compiles it at
+// ES2022 because down-levelling jose's error classes to ES6 breaks them.
+const joseTransform = {
+    "^.+/node_modules/jose/.+\\.js$": [
+        "ts-jest",
+        { tsconfig: { allowJs: true, target: "ES2022", module: "commonjs", skipLibCheck: true } },
+    ],
+};
+const joseTransformIgnorePatterns = ["/node_modules/(?!jose/)"];
+
 /** @type {import('jest').Config} */
 export default {
     preset: "ts-jest",
@@ -40,7 +50,9 @@ export default {
                         tsconfig: "<rootDir>/src/management/tests/tsconfig.json",
                     },
                 ],
+                ...joseTransform,
             },
+            transformIgnorePatterns: joseTransformIgnorePatterns,
         },
         {
             displayName: "wire",
@@ -61,7 +73,9 @@ export default {
                         tsconfig: "<rootDir>/src/management/tests/tsconfig.json",
                     },
                 ],
+                ...joseTransform,
             },
+            transformIgnorePatterns: joseTransformIgnorePatterns,
         },
         {
             displayName: "root-tests",
@@ -78,6 +92,7 @@ export default {
                         useESM: true,
                     },
                 ],
+                ...joseTransform,
             },
             transformIgnorePatterns: [
                 "node_modules/(?!(node-fetch|jose/dist|@auth0|@noble|p-queue|p-timeout|eventemitter3|uuid)/)",
