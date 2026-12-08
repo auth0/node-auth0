@@ -21,6 +21,8 @@ describe("ClientGrantsClient", () => {
                     scope: ["scope"],
                     organization_usage: "deny",
                     allow_any_organization: true,
+                    subject_type: "client",
+                    allow_all_scopes: true,
                 },
             ],
         };
@@ -130,12 +132,14 @@ describe("ClientGrantsClient", () => {
         const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { grant_id: "grant_id" };
         const rawResponseBody = {
-            id: "id",
+            grant_id: "grant_id",
             client_id: "client_id",
             audience: "audience",
             scope: ["scope"],
             organization_usage: "deny",
             allow_any_organization: true,
+            subject_type: "client",
+            allow_all_scopes: true,
         };
 
         server
