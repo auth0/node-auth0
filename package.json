@@ -67,6 +67,17 @@
             },
             "default": "./dist/cjs/management/api/resources/clientGrants/exports.js"
         },
+        "./clientProfiles": {
+            "import": {
+                "types": "./dist/esm/management/api/resources/clientProfiles/exports.d.mts",
+                "default": "./dist/esm/management/api/resources/clientProfiles/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/management/api/resources/clientProfiles/exports.d.ts",
+                "default": "./dist/cjs/management/api/resources/clientProfiles/exports.js"
+            },
+            "default": "./dist/cjs/management/api/resources/clientProfiles/exports.js"
+        },
         "./clients": {
             "import": {
                 "types": "./dist/esm/management/api/resources/clients/exports.d.mts",
@@ -265,6 +276,17 @@
             },
             "default": "./dist/cjs/management/api/resources/networkAcls/exports.js"
         },
+        "./organizationTemplates": {
+            "import": {
+                "types": "./dist/esm/management/api/resources/organizationTemplates/exports.d.mts",
+                "default": "./dist/esm/management/api/resources/organizationTemplates/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/management/api/resources/organizationTemplates/exports.d.ts",
+                "default": "./dist/cjs/management/api/resources/organizationTemplates/exports.js"
+            },
+            "default": "./dist/cjs/management/api/resources/organizationTemplates/exports.js"
+        },
         "./organizations": {
             "import": {
                 "types": "./dist/esm/management/api/resources/organizations/exports.d.mts",
@@ -275,6 +297,17 @@
                 "default": "./dist/cjs/management/api/resources/organizations/exports.js"
             },
             "default": "./dist/cjs/management/api/resources/organizations/exports.js"
+        },
+        "./portals": {
+            "import": {
+                "types": "./dist/esm/management/api/resources/portals/exports.d.mts",
+                "default": "./dist/esm/management/api/resources/portals/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/management/api/resources/portals/exports.d.ts",
+                "default": "./dist/cjs/management/api/resources/portals/exports.js"
+            },
+            "default": "./dist/cjs/management/api/resources/portals/exports.js"
         },
         "./prompts": {
             "import": {
@@ -452,6 +485,17 @@
             },
             "default": "./dist/cjs/management/api/resources/users/exports.js"
         },
+        "./workloadIdentityIssuers": {
+            "import": {
+                "types": "./dist/esm/management/api/resources/workloadIdentityIssuers/exports.d.mts",
+                "default": "./dist/esm/management/api/resources/workloadIdentityIssuers/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/management/api/resources/workloadIdentityIssuers/exports.d.ts",
+                "default": "./dist/cjs/management/api/resources/workloadIdentityIssuers/exports.js"
+            },
+            "default": "./dist/cjs/management/api/resources/workloadIdentityIssuers/exports.js"
+        },
         "./actions/versions": {
             "import": {
                 "types": "./dist/esm/management/api/resources/actions/resources/versions/exports.d.mts",
@@ -594,17 +638,6 @@
                 "default": "./dist/cjs/management/api/resources/attackProtection/resources/captcha/exports.js"
             },
             "default": "./dist/cjs/management/api/resources/attackProtection/resources/captcha/exports.js"
-        },
-        "./attackProtection/captchaPolicies": {
-            "import": {
-                "types": "./dist/esm/management/api/resources/attackProtection/resources/captchaPolicies/exports.d.mts",
-                "default": "./dist/esm/management/api/resources/attackProtection/resources/captchaPolicies/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/management/api/resources/attackProtection/resources/captchaPolicies/exports.d.ts",
-                "default": "./dist/cjs/management/api/resources/attackProtection/resources/captchaPolicies/exports.js"
-            },
-            "default": "./dist/cjs/management/api/resources/attackProtection/resources/captchaPolicies/exports.js"
         },
         "./attackProtection/phoneProviderProtection": {
             "import": {
@@ -1232,6 +1265,17 @@
                 "default": "./dist/cjs/management/api/resources/organizations/resources/members/exports.js"
             },
             "default": "./dist/cjs/management/api/resources/organizations/resources/members/exports.js"
+        },
+        "./organizations/organizationTemplate": {
+            "import": {
+                "types": "./dist/esm/management/api/resources/organizations/resources/organizationTemplate/exports.d.mts",
+                "default": "./dist/esm/management/api/resources/organizations/resources/organizationTemplate/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/management/api/resources/organizations/resources/organizationTemplate/exports.d.ts",
+                "default": "./dist/cjs/management/api/resources/organizations/resources/organizationTemplate/exports.js"
+            },
+            "default": "./dist/cjs/management/api/resources/organizations/resources/organizationTemplate/exports.js"
         },
         "./organizations/groups": {
             "import": {
