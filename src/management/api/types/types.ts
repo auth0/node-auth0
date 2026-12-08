@@ -736,6 +736,30 @@ export const OauthScope = {
      * Delete Vdcs Templates */
     DeleteVdcsTemplates: "delete:vdcs_templates",
     /**
+     * Create Client Profiles */
+    CreateClientProfiles: "create:client_profiles",
+    /**
+     * Read Client Profiles */
+    ReadClientProfiles: "read:client_profiles",
+    /**
+     * Update Client Profiles */
+    UpdateClientProfiles: "update:client_profiles",
+    /**
+     * Delete Client Profiles */
+    DeleteClientProfiles: "delete:client_profiles",
+    /**
+     * Create Workload Identity Issuers */
+    CreateWorkloadIdentityIssuers: "create:workload_identity_issuers",
+    /**
+     * Read Workload Identity Issuers */
+    ReadWorkloadIdentityIssuers: "read:workload_identity_issuers",
+    /**
+     * Update Workload Identity Issuers */
+    UpdateWorkloadIdentityIssuers: "update:workload_identity_issuers",
+    /**
+     * Delete Workload Identity Issuers */
+    DeleteWorkloadIdentityIssuers: "delete:workload_identity_issuers",
+    /**
      * Create Organization Client Associations */
     CreateOrganizationClients: "create:organization_clients",
     /**
@@ -747,6 +771,27 @@ export const OauthScope = {
     /**
      * Delete Organization Client Associations */
     DeleteOrganizationClients: "delete:organization_clients",
+    /**
+     * Create Organization Templates */
+    CreateOrganizationTemplates: "create:organization_templates",
+    /**
+     * Read Organization Templates */
+    ReadOrganizationTemplates: "read:organization_templates",
+    /**
+     * Update Organization Templates */
+    UpdateOrganizationTemplates: "update:organization_templates",
+    /**
+     * Create Universal Portals */
+    CreatePortals: "create:portals",
+    /**
+     * Read Universal Portals */
+    ReadPortals: "read:portals",
+    /**
+     * Update Universal Portals */
+    UpdatePortals: "update:portals",
+    /**
+     * Delete Universal Portals */
+    DeletePortals: "delete:portals",
     /**
      * Create Network ACL Keys */
     CreateNetworkAclKeys: "create:network_acl_keys",
@@ -781,6 +826,19 @@ export interface TooManyRequestsErrorBody {
 export namespace TooManyRequestsErrorBody {
     export const Error_ = {
         TooManyRequests: "Too Many Requests",
+    } as const;
+    export type Error_ = (typeof Error_)[keyof typeof Error_];
+}
+
+export interface InternalServerErrorBody {
+    message: string;
+    statusCode: string;
+    error: InternalServerErrorBody.Error_;
+}
+
+export namespace InternalServerErrorBody {
+    export const Error_ = {
+        InternalServerError: "Internal Server Error",
     } as const;
     export type Error_ = (typeof Error_)[keyof typeof Error_];
 }
@@ -1215,7 +1273,9 @@ export interface AculClientFilterByMetadata {
 /**
  * Client metadata key/value pairs
  */
-export type AculClientMetadata = Record<string, unknown>;
+export type AculClientMetadata = {
+    [key: string]: unknown;
+};
 
 export interface AculConfigsItem {
     prompt: Management.PromptGroupNameEnum;
@@ -1289,7 +1349,9 @@ export interface AculDomainFilterByMetadata {
 /**
  * Domain metadata key/value pairs
  */
-export type AculDomainMetadata = Record<string, unknown>;
+export type AculDomainMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * Optional filters to apply rendering rules to specific entities
@@ -1316,7 +1378,9 @@ export interface AculHeadTag {
 /**
  * Attributes of the HTML tag. See <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes"> MDN documentation</a> for valid attributes.
  */
-export type AculHeadTagAttributes = Record<string, unknown>;
+export type AculHeadTagAttributes = {
+    [key: string]: unknown;
+};
 
 /**
  * Text or markup between the element’s opening and closing tags.
@@ -1350,7 +1414,9 @@ export interface AculOrganizationFilterByMetadata {
 /**
  * Organization metadata key/value pairs
  */
-export type AculOrganizationMetadata = Record<string, unknown>;
+export type AculOrganizationMetadata = {
+    [key: string]: unknown;
+};
 
 /** Rendering mode to filter by */
 export const AculRenderingModeEnum = {
@@ -1381,7 +1447,9 @@ export interface AdvanceRampResponseContent {
 /**
  * Arbitrary key-value metadata for the agent
  */
-export type AgentMetadata = Record<string, unknown>;
+export type AgentMetadata = {
+    [key: string]: unknown;
+};
 
 export interface AgentResponseContent {
     /** The agent ID */
@@ -1447,7 +1515,9 @@ export interface AnonymousSessions {
 /**
  * Data related to the user that does affect the application's core functionality.
  */
-export type AppMetadata = Record<string, unknown>;
+export type AppMetadata = {
+    [key: string]: unknown;
+};
 
 /** Assessors to clear. */
 export const AssessorsTypeEnum = {
@@ -1457,7 +1527,7 @@ export type AssessorsTypeEnum = (typeof AssessorsTypeEnum)[keyof typeof Assessor
 
 export interface AssociateOrganizationClientGrantResponseContent {
     /** ID of the client grant. */
-    id?: string | undefined;
+    grant_id?: string | undefined;
     /** ID of the client. */
     client_id?: string | undefined;
     /** The audience (API identifier) of this client grant */
@@ -1467,6 +1537,9 @@ export interface AssociateOrganizationClientGrantResponseContent {
     organization_usage?: Management.OrganizationUsageEnum | undefined;
     /** If enabled, any organization can be used with this grant. If disabled (default), the grant must be explicitly assigned to the desired organizations. */
     allow_any_organization?: boolean | undefined;
+    subject_type: Management.ClientGrantSubjectTypeEnum;
+    /** If enabled, all scopes configured on the resource server are allowed for this grant. */
+    allow_all_scopes?: boolean | undefined;
 }
 
 export const AsyncApprovalNotificationsChannelsEnum = {
@@ -1516,64 +1589,6 @@ export interface AttackProtectionCaptchaHcaptchaResponseContent {
     [key: string]: any;
 }
 
-/**
- * An attack protection policy override for CAPTCHA.
- */
-export interface AttackProtectionCaptchaPolicy {
-    /** System-generated identifier for the policy. */
-    id: string;
-    /** Human-readable policy name. */
-    name: string;
-    /** Description of the policy's purpose. */
-    description?: string | undefined;
-    /** Conflict resolution order. Lower number takes higher precedence. */
-    priority: number;
-    match: Management.AttackProtectionCaptchaPolicyMatch;
-    action: Management.AttackProtectionCaptchaPolicyAction;
-    /** ISO 8601 timestamp when the policy was created. */
-    created_at: string;
-    /** ISO 8601 timestamp when the policy was last updated. */
-    updated_at: string;
-}
-
-/**
- * CAPTCHA configuration override stored for this policy.
- */
-export interface AttackProtectionCaptchaPolicyAction {
-    active_provider_id?: Management.CaptchaActiveProviderEnum | undefined;
-    simple_captcha?: Management.CaptchaPolicyActionSimpleCaptcha | undefined;
-    auth_challenge?: Management.CaptchaPolicyActionAuthChallenge | undefined;
-    recaptcha_v2?: Management.CaptchaPolicyActionRecaptchaV2 | undefined;
-    recaptcha_enterprise?: Management.CaptchaPolicyActionRecaptchaEnterprise | undefined;
-    hcaptcha?: Management.CaptchaPolicyActionHcaptcha | undefined;
-    friendly_captcha?: Management.CaptchaPolicyActionFriendlyCaptcha | undefined;
-    arkose?: Management.CaptchaPolicyActionArkose | undefined;
-}
-
-/**
- * CAPTCHA configuration override for this policy.
- */
-export interface AttackProtectionCaptchaPolicyActionInput {
-    active_provider_id?: Management.CaptchaActiveProviderEnum | undefined;
-    simple_captcha?: Management.CaptchaPolicyActionSimpleCaptcha | undefined;
-    auth_challenge?: Management.CaptchaPolicyActionAuthChallenge | undefined;
-    recaptcha_v2?: Management.CaptchaPolicyActionRecaptchaV2Input | undefined;
-    recaptcha_enterprise?: Management.CaptchaPolicyActionRecaptchaEnterpriseInput | undefined;
-    hcaptcha?: Management.CaptchaPolicyActionHcaptchaInput | undefined;
-    friendly_captcha?: Management.CaptchaPolicyActionFriendlyCaptchaInput | undefined;
-    arkose?: Management.CaptchaPolicyActionArkoseInput | undefined;
-}
-
-/**
- * Traffic matching criteria for the policy. Exactly one of auth0_managed or geo_country_codes must be specified.
- */
-export interface AttackProtectionCaptchaPolicyMatch {
-    /** Match by Auth0-managed traffic identifiers. */
-    auth0_managed?: string[] | undefined;
-    /** Match by ISO 3166-1 alpha-2 country codes. */
-    geo_country_codes?: string[] | undefined;
-}
-
 /** The id of the active provider for the CAPTCHA. */
 export const AttackProtectionCaptchaProviderId = {
     Arkose: "arkose",
@@ -1603,7 +1618,9 @@ export interface AttackProtectionCaptchaRecaptchaV2ResponseContent {
     [key: string]: any;
 }
 
-export type AttackProtectionCaptchaSimpleCaptchaResponseContent = Record<string, unknown>;
+export type AttackProtectionCaptchaSimpleCaptchaResponseContent = {
+    [key: string]: unknown;
+};
 
 export interface AttackProtectionUpdateCaptchaArkose {
     /** The site key for the Arkose captcha provider. */
@@ -2177,137 +2194,6 @@ export interface BulkUpdateAculResponseContent {
     [key: string]: any;
 }
 
-/** The CAPTCHA provider type. */
-export const CaptchaActiveProviderEnum = {
-    SimpleCaptcha: "simple_captcha",
-    AuthChallenge: "auth_challenge",
-    RecaptchaV2: "recaptcha_v2",
-    RecaptchaEnterprise: "recaptcha_enterprise",
-    Hcaptcha: "hcaptcha",
-    FriendlyCaptcha: "friendly_captcha",
-    Arkose: "arkose",
-} as const;
-export type CaptchaActiveProviderEnum = (typeof CaptchaActiveProviderEnum)[keyof typeof CaptchaActiveProviderEnum];
-
-/**
- * Arkose Labs provider configuration.
- */
-export interface CaptchaPolicyActionArkose {
-    /** The Arkose Labs site key. */
-    site_key?: string | undefined;
-    /** The Arkose Labs client subdomain. */
-    client_subdomain?: string | undefined;
-    /** The Arkose Labs verify subdomain. */
-    verify_subdomain?: string | undefined;
-    /** Whether to allow access when Arkose Labs is unavailable. */
-    fail_open?: boolean | undefined;
-}
-
-/**
- * Arkose Labs provider configuration.
- */
-export interface CaptchaPolicyActionArkoseInput {
-    /** The Arkose Labs site key. */
-    site_key?: string | undefined;
-    /** The Arkose Labs private key. Encrypted at rest. */
-    secret?: string | undefined;
-    /** The Arkose Labs client subdomain. */
-    client_subdomain?: string | undefined;
-    /** The Arkose Labs verify subdomain. */
-    verify_subdomain?: string | undefined;
-    /** Whether to allow access when Arkose Labs is unavailable. */
-    fail_open?: boolean | undefined;
-}
-
-/**
- * Auth Challenge CAPTCHA provider configuration.
- */
-export interface CaptchaPolicyActionAuthChallenge {
-    /** Whether to allow access when the challenge provider is unavailable. */
-    fail_open?: boolean | undefined;
-}
-
-/**
- * Friendly Captcha provider configuration.
- */
-export interface CaptchaPolicyActionFriendlyCaptcha {
-    /** The Friendly Captcha site key. */
-    site_key?: string | undefined;
-}
-
-/**
- * Friendly Captcha provider configuration.
- */
-export interface CaptchaPolicyActionFriendlyCaptchaInput {
-    /** The Friendly Captcha site key. */
-    site_key?: string | undefined;
-    /** The Friendly Captcha secret key. Encrypted at rest. */
-    secret?: string | undefined;
-}
-
-/**
- * hCaptcha provider configuration.
- */
-export interface CaptchaPolicyActionHcaptcha {
-    /** The hCaptcha site key. */
-    site_key?: string | undefined;
-}
-
-/**
- * hCaptcha provider configuration.
- */
-export interface CaptchaPolicyActionHcaptchaInput {
-    /** The hCaptcha site key. */
-    site_key?: string | undefined;
-    /** The hCaptcha secret key. Encrypted at rest. */
-    secret?: string | undefined;
-}
-
-/**
- * reCAPTCHA Enterprise provider configuration.
- */
-export interface CaptchaPolicyActionRecaptchaEnterprise {
-    /** The reCAPTCHA Enterprise site key. */
-    site_key?: string | undefined;
-    /** The Google Cloud project ID. */
-    project_id?: string | undefined;
-}
-
-/**
- * reCAPTCHA Enterprise provider configuration.
- */
-export interface CaptchaPolicyActionRecaptchaEnterpriseInput {
-    /** The reCAPTCHA Enterprise site key. */
-    site_key?: string | undefined;
-    /** The Google Cloud project ID. */
-    project_id?: string | undefined;
-    /** The reCAPTCHA Enterprise API key. Encrypted at rest. */
-    api_key?: string | undefined;
-}
-
-/**
- * reCAPTCHA v2 provider configuration.
- */
-export interface CaptchaPolicyActionRecaptchaV2 {
-    /** The reCAPTCHA v2 site key. */
-    site_key?: string | undefined;
-}
-
-/**
- * reCAPTCHA v2 provider configuration.
- */
-export interface CaptchaPolicyActionRecaptchaV2Input {
-    /** The reCAPTCHA v2 site key. */
-    site_key?: string | undefined;
-    /** The reCAPTCHA v2 secret key. Encrypted at rest. */
-    secret?: string | undefined;
-}
-
-/**
- * Simple CAPTCHA provider configuration.
- */
-export interface CaptchaPolicyActionSimpleCaptcha {}
-
 export interface CertificateSubjectDnCredential {
     credential_type: Management.CertificateSubjectDnCredentialTypeEnum;
     /** Friendly name for a credential. */
@@ -2341,6 +2227,14 @@ export interface ChangePasswordTicketResponseContent {
     /** Accepts any additional properties */
     [key: string]: any;
 }
+
+/** Indicates who created the client. The value <code>admin</code> indicates the client was registered via the Management API. The value <code>client</code> indicates the client was registered dynamically. */
+export const CimdExternalMetadataCreatedByEnum = {
+    Admin: "admin",
+    Client: "client",
+} as const;
+export type CimdExternalMetadataCreatedByEnum =
+    (typeof CimdExternalMetadataCreatedByEnum)[keyof typeof CimdExternalMetadataCreatedByEnum];
 
 /**
  * Client authentication methods derived from the JWKS document
@@ -2493,6 +2387,7 @@ export interface Client {
     require_pushed_authorization_requests?: boolean | undefined;
     /** Makes the use of Proof-of-Possession mandatory for this client */
     require_proof_of_possession?: boolean | undefined;
+    allow_personal_agent_browser_join?: Management.ClientAllowPersonalAgentBrowserJoin | undefined;
     signed_request_object?: Management.ClientSignedRequestObjectWithCredentialId | undefined;
     token_vault_privileged_access?: Management.ClientTokenVaultPrivilegedAccessWithCredentialId | undefined;
     compliance_level?: (Management.ClientComplianceLevelEnum | null) | undefined;
@@ -2509,12 +2404,14 @@ export interface Client {
     express_configuration?: Management.ExpressConfiguration | undefined;
     b2b_integration_configuration?: Management.B2BIntegrationConfiguration | undefined;
     my_organization_configuration?: Management.ClientMyOrganizationResponseConfiguration | undefined;
+    google_account_linking?: Management.GoogleAccountLinkingConfiguration | undefined;
     identity_assertion_authorization_grant?: Management.IdentityAssertionAuthorizationGrant | undefined;
     anonymous_sessions?: Management.AnonymousSessions | undefined;
     enforce_anon_session_transfer_network_binding?:
         | Management.ClientAnonymousSessionTransferNetworkBindingEnum
         | undefined;
     third_party_security_mode?: Management.ClientThirdPartySecurityModeEnum | undefined;
+    oidc_support?: Management.ClientOidcSupport | undefined;
     redirection_policy?: Management.ClientRedirectionPolicyEnum | undefined;
     /** The identifier of the resource server that this client is linked to. */
     resource_server_identifier?: string | undefined;
@@ -2523,6 +2420,9 @@ export interface Client {
         | undefined;
     external_metadata_type?: Management.ClientExternalMetadataTypeEnum | undefined;
     external_metadata_created_by?: Management.ClientExternalMetadataCreatedByEnum | undefined;
+    external_metadata_status?: Management.ClientExternalMetadataStatusEnum | undefined;
+    /** ID of the agent associated with this client. */
+    agent_id?: string | undefined;
     /** An alternate client identifier to be used during authorization flows. Only supports CIMD-based client identifiers. */
     external_client_id?: string | undefined;
     /** URL for the JSON Web Key Set (JWKS) containing the public keys used for private_key_jwt authentication. Only present for CIMD clients using private_key_jwt authentication. */
@@ -2600,22 +2500,30 @@ export interface ClientAddonAzureSb {
 /**
  * Box SSO indicator (no configuration settings needed for Box SSO).
  */
-export type ClientAddonBox = Record<string, unknown>;
+export type ClientAddonBox = {
+    [key: string]: unknown;
+};
 
 /**
  * CloudBees SSO indicator (no configuration settings needed for CloudBees SSO).
  */
-export type ClientAddonCloudBees = Record<string, unknown>;
+export type ClientAddonCloudBees = {
+    [key: string]: unknown;
+};
 
 /**
  * Concur SSO indicator (no configuration settings needed for Concur SSO).
  */
-export type ClientAddonConcur = Record<string, unknown>;
+export type ClientAddonConcur = {
+    [key: string]: unknown;
+};
 
 /**
  * Dropbox SSO indicator (no configuration settings needed for Dropbox SSO).
  */
-export type ClientAddonDropbox = Record<string, unknown>;
+export type ClientAddonDropbox = {
+    [key: string]: unknown;
+};
 
 /**
  * Adobe EchoSign SSO configuration.
@@ -2744,7 +2652,9 @@ export interface ClientAddonSaml {
     [key: string]: any;
 }
 
-export type ClientAddonSamlMapping = Record<string, unknown>;
+export type ClientAddonSamlMapping = {
+    [key: string]: unknown;
+};
 
 /**
  * SAP API addon configuration.
@@ -2878,7 +2788,9 @@ export interface ClientAddonWams {
 /**
  * WS-Fed (WIF) addon indicator. Actual configuration is stored in `callback` and `client_aliases` properties on the client.
  */
-export type ClientAddonWsFed = Record<string, unknown>;
+export type ClientAddonWsFed = {
+    [key: string]: unknown;
+};
 
 /**
  * Zendesk SSO configuration.
@@ -2935,6 +2847,16 @@ export interface ClientAddons {
     sso_integration?: Management.ClientAddonSsoIntegration | undefined;
     oag?: (Management.ClientAddonOag | null) | undefined;
 }
+
+/**
+ * Whether the client can be used as the target application of a Personal Agent Protocol browser join.
+ */
+export type ClientAllowPersonalAgentBrowserJoin = boolean;
+
+/**
+ * Whether the client can be used as the target application of a Personal Agent Protocol browser join.
+ */
+export type ClientAllowPersonalAgentBrowserJoinOrNull = (boolean | null) | undefined;
 
 /** Indicates whether network binding should be enforced when consuming an anonymous session transfer token. If set to 'ip', consumption must happen from the same IP as the issuer. If set to 'asn', consumption must happen from the same ASN as the issuer. If set to 'none', binding is not enforced. Default value is `ip`. */
 export const ClientAnonymousSessionTransferNetworkBindingEnum = {
@@ -2995,6 +2917,7 @@ export interface ClientAuthenticationMethod {
     private_key_jwt?: Management.ClientAuthenticationMethodPrivateKeyJwt | undefined;
     tls_client_auth?: Management.ClientAuthenticationMethodTlsClientAuth | undefined;
     self_signed_tls_client_auth?: Management.ClientAuthenticationMethodSelfSignedTlsClientAuth | undefined;
+    workload_federation?: Management.ClientAuthenticationMethodWorkloadFederation | undefined;
 }
 
 /**
@@ -3033,6 +2956,28 @@ export interface ClientAuthenticationMethodTlsClientAuth {
  */
 export type ClientAuthenticationMethodTlsClientAuthCredentials = Management.CredentialId[];
 
+/**
+ * Defines the workload_federation client authentication method. If this property is defined, the client is enabled to use the Workload Federation authentication method. It can only be set when the client is created, and the authentication method cannot be changed afterwards. Its issuer_id and rules can be updated, provided that rules are not set without an issuer_id and all rule claims are mapped by the referenced issuer
+ */
+export interface ClientAuthenticationMethodWorkloadFederation {
+    /** The ID of the workload identity issuer this client trusts. Must reference an existing workload identity issuer in the tenant. */
+    issuer_id?: string | undefined;
+    rules?: Management.ClientAuthenticationMethodWorkloadFederationRules | undefined;
+}
+
+export interface ClientAuthenticationMethodWorkloadFederationRule {
+    /** The claim this rule checks. Must be a claim the referenced issuer maps. */
+    claim: string;
+    /** The value the claim must match. An exact value, or a prefix ending in `*`. */
+    pattern: string;
+}
+
+/**
+ * The rules an incoming token must match to authenticate as this client. Every rule must match. A claim may be used by at most one rule. Requires `issuer_id`.
+ */
+export type ClientAuthenticationMethodWorkloadFederationRules =
+    Management.ClientAuthenticationMethodWorkloadFederationRule[];
+
 /** Defines the compliance level for this client, which may restrict it's capabilities */
 export const ClientComplianceLevelEnum = {
     None: "none",
@@ -3050,6 +2995,7 @@ export interface ClientCreateAuthenticationMethod {
     private_key_jwt?: Management.ClientCreateAuthenticationMethodPrivateKeyJwt | undefined;
     tls_client_auth?: Management.ClientCreateAuthenticationMethodTlsClientAuth | undefined;
     self_signed_tls_client_auth?: Management.CreateClientAuthenticationMethodSelfSignedTlsClientAuth | undefined;
+    workload_federation?: Management.ClientCreateAuthenticationMethodWorkloadFederation | undefined;
 }
 
 /**
@@ -3075,6 +3021,28 @@ export interface ClientCreateAuthenticationMethodTlsClientAuth {
  * Fully defined credentials that will be enabled on the client for CA-based mTLS authentication.
  */
 export type ClientCreateAuthenticationMethodTlsClientAuthCredentials = Management.CertificateSubjectDnCredential[];
+
+/**
+ * Defines the workload_federation client authentication method. If this property is defined, the client is enabled to use the Workload Federation authentication method. It can only be set when the client is created, and the authentication method cannot be changed afterwards. Its issuer_id and rules can be updated, provided that rules are not set without an issuer_id and all rule claims are mapped by the referenced issuer
+ */
+export interface ClientCreateAuthenticationMethodWorkloadFederation {
+    /** The ID of the workload identity issuer this client trusts. Must reference an existing workload identity issuer in the tenant. */
+    issuer_id?: string | undefined;
+    rules?: Management.ClientCreateAuthenticationMethodWorkloadFederationRules | undefined;
+}
+
+export interface ClientCreateAuthenticationMethodWorkloadFederationRule {
+    /** The claim this rule checks. Must be a claim the referenced issuer maps. */
+    claim: string;
+    /** The value the claim must match. An exact value, or a prefix ending in `*`. */
+    pattern: string;
+}
+
+/**
+ * The rules an incoming token must match to authenticate as this client. Every rule must match. A claim may be used by at most one rule. Requires `issuer_id`.
+ */
+export type ClientCreateAuthenticationMethodWorkloadFederationRules =
+    Management.ClientCreateAuthenticationMethodWorkloadFederationRule[];
 
 export interface ClientCredential {
     /** ID of the credential. Generated on creation. */
@@ -3104,6 +3072,8 @@ export const ClientCredentialAlgorithmEnum = {
     Rs256: "RS256",
     Rs384: "RS384",
     Ps256: "PS256",
+    Es256: "ES256",
+    Ps384: "PS384",
 } as const;
 export type ClientCredentialAlgorithmEnum =
     (typeof ClientCredentialAlgorithmEnum)[keyof typeof ClientCredentialAlgorithmEnum];
@@ -3153,6 +3123,14 @@ export const ClientExternalMetadataCreatedByEnum = {
 } as const;
 export type ClientExternalMetadataCreatedByEnum =
     (typeof ClientExternalMetadataCreatedByEnum)[keyof typeof ClientExternalMetadataCreatedByEnum];
+
+/** Indicates whether the Client ID Metadata Document at <code>external_client_id</code> is currently reachable. For clients with <code>external_metadata_created_by</code> set to <code>client</code> the status is calculated from the document; for <code>admin</code> it is always <code>available</code>. When absent, the status is assumed to be <code>available</code>. */
+export const ClientExternalMetadataStatusEnum = {
+    Available: "available",
+    Unavailable: "unavailable",
+} as const;
+export type ClientExternalMetadataStatusEnum =
+    (typeof ClientExternalMetadataStatusEnum)[keyof typeof ClientExternalMetadataStatusEnum];
 
 /** Indicates the type of external metadata used to register the client. This field is omitted for regular clients. The value <code>cimd</code> identifies clients registered via a Client ID Metadata Document. The value <code>dcr</code> identifies clients registered via Dynamic Client Registration. */
 export const ClientExternalMetadataTypeEnum = {
@@ -3245,12 +3223,16 @@ export interface ClientJwtConfiguration {
 /**
  * Configuration related to id token claims for the client.
  */
-export type ClientJwtConfigurationScopes = Record<string, unknown>;
+export type ClientJwtConfigurationScopes = {
+    [key: string]: unknown;
+};
 
 /**
  * Metadata associated with the client, in the form of an object with string values (max 255 chars).  Maximum of 10 metadata properties allowed.  Field names (max 255 chars) are alphanumeric and may only include the following special characters:  :,-+=_*?"/\()<>@	[Tab] [Space]
  */
-export type ClientMetadata = Record<string, unknown>;
+export type ClientMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * Additional configuration for native mobile apps.
@@ -3447,6 +3429,20 @@ export interface ClientOidcBackchannelLogoutSettings {
     [key: string]: any;
 }
 
+/**
+ * Controls whether the client can receive ID tokens and use the UserInfo endpoint, and which user profile information it can request through OIDC scopes.
+ */
+export interface ClientOidcSupport {
+    /** Allows the client to use OIDC, including receiving ID tokens and calling the UserInfo endpoint. */
+    is_allowed?: boolean | undefined;
+    /** Allows the client to request all supported OIDC scopes. Mutually exclusive with allowed_scopes. */
+    allow_all_scopes?: boolean | undefined;
+    /** OIDC scopes the client may request (`profile`, `email`, `address`, and `phone`), which determine the user profile information it can access. Mutually exclusive with allow_all_scopes. */
+    allowed_scopes?: Management.ClientOidcSupportAllowedScopesEnum[] | undefined;
+    /** Accepts any additional properties */
+    [key: string]: any;
+}
+
 export const ClientOidcSupportAllowedScopesEnum = {
     Profile: "profile",
     Email: "email",
@@ -3457,20 +3453,26 @@ export type ClientOidcSupportAllowedScopesEnum =
     (typeof ClientOidcSupportAllowedScopesEnum)[keyof typeof ClientOidcSupportAllowedScopesEnum];
 
 /**
- * OIDC support configuration for a client. Replaces the stored object entirely; send null to unset it.
+ * Controls whether the client can receive ID tokens and use the UserInfo endpoint, and which user profile information it can request through OIDC scopes.
  */
 export interface ClientOidcSupportPatch {
+    /** Allows the client to use OIDC, including receiving ID tokens and calling the UserInfo endpoint. */
     is_allowed: boolean;
+    /** Allows the client to request all supported OIDC scopes. Mutually exclusive with allowed_scopes. */
     allow_all_scopes?: boolean | undefined;
+    /** OIDC scopes the client may request (`profile`, `email`, `address`, and `phone`), which determine the user profile information it can access. Mutually exclusive with allow_all_scopes. */
     allowed_scopes?: Management.ClientOidcSupportAllowedScopesEnum[] | undefined;
 }
 
 /**
- * OIDC support configuration for a client. Controls whether OIDC flows are allowed and which scopes the client may request.
+ * Controls whether the client can receive ID tokens and use the UserInfo endpoint, and which user profile information it can request through OIDC scopes.
  */
 export interface ClientOidcSupportPost {
+    /** Allows the client to use OIDC, including receiving ID tokens and calling the UserInfo endpoint. */
     is_allowed: boolean;
+    /** Allows the client to request all supported OIDC scopes. Mutually exclusive with allowed_scopes. */
     allow_all_scopes?: boolean | undefined;
+    /** OIDC scopes the client may request (`profile`, `email`, `address`, and `phone`), which determine the user profile information it can access. Mutually exclusive with allow_all_scopes. */
     allowed_scopes?: Management.ClientOidcSupportAllowedScopesEnum[] | undefined;
 }
 
@@ -3517,6 +3519,182 @@ export const ClientOrganizationUsagePatchEnum = {
 } as const;
 export type ClientOrganizationUsagePatchEnum =
     (typeof ClientOrganizationUsagePatchEnum)[keyof typeof ClientOrganizationUsagePatchEnum];
+
+export interface ClientProfile {
+    id: Management.ClientProfileId;
+    name: Management.ClientProfileName;
+    description?: ((Management.ClientProfileDescription | undefined) | null) | undefined;
+    client_configuration: Management.ClientProfileClientConfiguration;
+    apply_policy: Management.ClientProfileApplyPolicy;
+    /** Timestamp of creation. */
+    created_at?: string | undefined;
+    /** Timestamp of last update. */
+    updated_at?: string | undefined;
+}
+
+/**
+ * Runtime matching rules that determine which clients this profile governs.
+ */
+export interface ClientProfileApplyPolicy {
+    external_metadata_type: Management.ClientProfileApplyPolicyExternalMetadataTypeEnum;
+    external_metadata_created_by: Management.ClientProfileApplyPolicyExternalMetadataCreatedByEnum;
+}
+
+/** The external metadata client's creator to match. The value <code>client</code> indicates the client was registered dynamically. */
+export const ClientProfileApplyPolicyExternalMetadataCreatedByEnum = {
+    Client: "client",
+} as const;
+export type ClientProfileApplyPolicyExternalMetadataCreatedByEnum =
+    (typeof ClientProfileApplyPolicyExternalMetadataCreatedByEnum)[keyof typeof ClientProfileApplyPolicyExternalMetadataCreatedByEnum];
+
+/** The client's type of external metadata to match. The value <code>cimd</code> identifies clients registered via a Client ID Metadata Document. */
+export const ClientProfileApplyPolicyExternalMetadataTypeEnum = {
+    Cimd: "cimd",
+} as const;
+export type ClientProfileApplyPolicyExternalMetadataTypeEnum =
+    (typeof ClientProfileApplyPolicyExternalMetadataTypeEnum)[keyof typeof ClientProfileApplyPolicyExternalMetadataTypeEnum];
+
+/**
+ * Runtime policy applied to matched clients. Omitted fields fall back to each client's own setting.
+ */
+export interface ClientProfileClientConfiguration {
+    refresh_token?: Management.ClientProfileClientConfigurationRefreshToken | undefined;
+    organization_usage?: Management.ClientProfileClientConfigurationOrganizationUsage | undefined;
+    organization_require_behavior?: Management.ClientProfileClientConfigurationOrganizationRequireBehavior | undefined;
+    organization_discovery_methods?:
+        | Management.ClientProfileClientConfigurationOrganizationDiscoveryMethods
+        | undefined;
+    require_proof_of_possession?: Management.ClientProfileClientConfigurationRequireProofOfPossession | undefined;
+    oidc_support?: Management.ClientProfileClientConfigurationOidcSupport | undefined;
+}
+
+/**
+ * Default OIDC support configuration applied to matched clients.
+ */
+export interface ClientProfileClientConfigurationOidcSupport {
+    default_value: Management.ClientProfileClientConfigurationOidcSupportDefaultValue;
+}
+
+/** Optional OIDC scope that matched clients may be granted. */
+export const ClientProfileClientConfigurationOidcSupportAllowedScopesEnum = {
+    Profile: "profile",
+    Email: "email",
+    Address: "address",
+    Phone: "phone",
+} as const;
+export type ClientProfileClientConfigurationOidcSupportAllowedScopesEnum =
+    (typeof ClientProfileClientConfigurationOidcSupportAllowedScopesEnum)[keyof typeof ClientProfileClientConfigurationOidcSupportAllowedScopesEnum];
+
+/**
+ * Controls whether matched clients can receive ID tokens and use the UserInfo endpoint, and which user profile information they can request through OIDC scopes.
+ */
+export interface ClientProfileClientConfigurationOidcSupportDefaultValue {
+    /** Allows matched clients to use OIDC, including receiving ID tokens and calling the UserInfo endpoint. */
+    is_allowed: boolean;
+    /** Allows matched clients to request all supported OIDC scopes. Mutually exclusive with allowed_scopes. */
+    allow_all_scopes?: boolean | undefined;
+    /** OIDC scopes matched clients may request (`profile`, `email`, `address`, and `phone`), which determine the user profile information they can access. Mutually exclusive with allow_all_scopes. */
+    allowed_scopes?: Management.ClientProfileClientConfigurationOidcSupportAllowedScopesEnum[] | undefined;
+}
+
+/** A method used to discover a user's organization. */
+export const ClientProfileClientConfigurationOrganizationDiscoveryMethodEnum = {
+    Email: "email",
+    OrganizationName: "organization_name",
+} as const;
+export type ClientProfileClientConfigurationOrganizationDiscoveryMethodEnum =
+    (typeof ClientProfileClientConfigurationOrganizationDiscoveryMethodEnum)[keyof typeof ClientProfileClientConfigurationOrganizationDiscoveryMethodEnum];
+
+/**
+ * Default organization discovery methods applied to matched clients.
+ */
+export interface ClientProfileClientConfigurationOrganizationDiscoveryMethods {
+    default_value?: Management.ClientProfileClientConfigurationOrganizationDiscoveryMethodEnum[] | undefined;
+}
+
+/**
+ * Default organization prompt behavior applied to matched clients.
+ */
+export interface ClientProfileClientConfigurationOrganizationRequireBehavior {
+    default_value?: Management.ClientProfileClientConfigurationOrganizationRequireBehaviorEnum | undefined;
+}
+
+/** When an organization is required, how matched clients prompt for it. */
+export const ClientProfileClientConfigurationOrganizationRequireBehaviorEnum = {
+    NoPrompt: "no_prompt",
+    PreLoginPrompt: "pre_login_prompt",
+    PostLoginPrompt: "post_login_prompt",
+} as const;
+export type ClientProfileClientConfigurationOrganizationRequireBehaviorEnum =
+    (typeof ClientProfileClientConfigurationOrganizationRequireBehaviorEnum)[keyof typeof ClientProfileClientConfigurationOrganizationRequireBehaviorEnum];
+
+/**
+ * Default organization usage applied to matched clients.
+ */
+export interface ClientProfileClientConfigurationOrganizationUsage {
+    default_value?: Management.ClientProfileClientConfigurationOrganizationUsageEnum | undefined;
+}
+
+/** How matched clients handle organizations. */
+export const ClientProfileClientConfigurationOrganizationUsageEnum = {
+    Deny: "deny",
+    Allow: "allow",
+    Require: "require",
+} as const;
+export type ClientProfileClientConfigurationOrganizationUsageEnum =
+    (typeof ClientProfileClientConfigurationOrganizationUsageEnum)[keyof typeof ClientProfileClientConfigurationOrganizationUsageEnum];
+
+/**
+ * Refresh token settings. Omit any sub-field to use the client's own value.
+ */
+export interface ClientProfileClientConfigurationRefreshToken {
+    token_lifetime?: Management.ClientProfileRefreshTokenTokenLifetime | undefined;
+    idle_token_lifetime?: Management.ClientProfileRefreshTokenIdleTokenLifetime | undefined;
+    leeway?: Management.ClientProfileRefreshTokenLeeway | undefined;
+}
+
+/**
+ * Whether matched clients default to requiring proof of possession.
+ */
+export interface ClientProfileClientConfigurationRequireProofOfPossession {
+    default_value?: boolean | undefined;
+}
+
+/**
+ * Optional description of the client profile.
+ */
+export type ClientProfileDescription = (string | null) | undefined;
+
+/**
+ * Client Profile identifier.
+ */
+export type ClientProfileId = string;
+
+/**
+ * Display name of the client profile.
+ */
+export type ClientProfileName = string;
+
+/**
+ * Default idle refresh token lifetime, in seconds, applied to matched clients.
+ */
+export interface ClientProfileRefreshTokenIdleTokenLifetime {
+    default_value?: number | undefined;
+}
+
+/**
+ * Default refresh token rotation leeway, in seconds, applied to matched clients.
+ */
+export interface ClientProfileRefreshTokenLeeway {
+    default_value?: number | undefined;
+}
+
+/**
+ * Default refresh token lifetime, in seconds, applied to matched clients.
+ */
+export interface ClientProfileRefreshTokenTokenLifetime {
+    default_value?: number | undefined;
+}
 
 /** Controls whether Auth0 redirects users to the application's callback URL on authentication errors or in email verification flows. `open_redirect_protection` shows an error page instead of redirecting, and hides the callback domain from email templates. `allow_always` enables standard redirect behavior. Defaults to `open_redirect_protection` for third-party clients. Only applies when `is_first_party` is `false` and `third_party_security_mode` is `strict`. To learn more, read <a href="https://auth0.com/docs/get-started/applications/third-party-applications/security-controls#redirect-protection">Redirect protection</a>. */
 export const ClientRedirectionPolicyEnum = {
@@ -3628,6 +3806,7 @@ export interface ClientSearchResponse {
     require_pushed_authorization_requests?: boolean | undefined;
     /** Makes the use of Proof-of-Possession mandatory for this client */
     require_proof_of_possession?: boolean | undefined;
+    allow_personal_agent_browser_join?: Management.ClientAllowPersonalAgentBrowserJoin | undefined;
     signed_request_object?: Management.ClientSignedRequestObjectWithCredentialId | undefined;
     token_vault_privileged_access?: Management.ClientTokenVaultPrivilegedAccessWithCredentialId | undefined;
     compliance_level?: (Management.ClientComplianceLevelEnum | null) | undefined;
@@ -3644,12 +3823,14 @@ export interface ClientSearchResponse {
     express_configuration?: Management.ExpressConfiguration | undefined;
     b2b_integration_configuration?: Management.B2BIntegrationConfiguration | undefined;
     my_organization_configuration?: Management.ClientMyOrganizationResponseConfiguration | undefined;
+    google_account_linking?: Management.GoogleAccountLinkingConfiguration | undefined;
     identity_assertion_authorization_grant?: Management.IdentityAssertionAuthorizationGrant | undefined;
     anonymous_sessions?: Management.AnonymousSessions | undefined;
     enforce_anon_session_transfer_network_binding?:
         | Management.ClientAnonymousSessionTransferNetworkBindingEnum
         | undefined;
     third_party_security_mode?: Management.ClientThirdPartySecurityModeEnum | undefined;
+    oidc_support?: Management.ClientOidcSupport | undefined;
     redirection_policy?: Management.ClientRedirectionPolicyEnum | undefined;
     /** The identifier of the resource server that this client is linked to. */
     resource_server_identifier?: string | undefined;
@@ -3658,6 +3839,9 @@ export interface ClientSearchResponse {
         | undefined;
     external_metadata_type?: Management.ClientExternalMetadataTypeEnum | undefined;
     external_metadata_created_by?: Management.ClientExternalMetadataCreatedByEnum | undefined;
+    external_metadata_status?: Management.ClientExternalMetadataStatusEnum | undefined;
+    /** ID of the agent associated with this client. */
+    agent_id?: string | undefined;
     /** An alternate client identifier to be used during authorization flows. Only supports CIMD-based client identifiers. */
     external_client_id?: string | undefined;
     /** URL for the JSON Web Key Set (JWKS) containing the public keys used for private_key_jwt authentication. Only present for CIMD clients using private_key_jwt authentication. */
@@ -3911,7 +4095,7 @@ export type ConnectionAgentModeAd = boolean;
 export type ConnectionAgentVersionAd = string;
 
 /**
- * List of allowed audiences in the ID token for Google Native Social Login
+ * Additional Google client IDs accepted as the `aud` (audience) of Google ID tokens, used by Google native login and Google Streamlined Linking.
  */
 export type ConnectionAllowedAudiencesGoogleOAuth2 = string[];
 
@@ -3960,7 +4144,9 @@ export interface ConnectionAssertionDecryptionSettings {
 /**
  * Object containing mapping details for incoming claims
  */
-export type ConnectionAttributeMapAttributes = Record<string, unknown>;
+export type ConnectionAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /**
  * Configuration for mapping claims from the identity provider to Auth0 user profile attributes. Allows customizing which IdP claims populate user fields and how they are transformed.
@@ -4007,12 +4193,16 @@ export type ConnectionAuthParamsEmail = string;
 /**
  * Maps parameter names from Auth0's /authorize endpoint to the identity provider's authorization endpoint parameters. For example, mapping 'audience' to 'resource' transforms the parameter name during authorization requests. Applied after authParams merging. See https://auth0.com/docs/authenticate/identity-providers/social-identity-providers/oauth2#pass-dynamic-parameters
  */
-export type ConnectionAuthParamsMap = Record<string, string>;
+export type ConnectionAuthParamsMap = {
+    [key: string]: string;
+};
 
 /**
  * Additional static parameters included in every authorization request to the identity provider. These parameters are merged with runtime parameters before the authorization redirect. Keys and values are passed as-is to the identity provider's authorization endpoint. See https://auth0.com/docs/authenticate/identity-providers/social-identity-providers/oauth2#pass-static-parameters
  */
-export type ConnectionAuthParamsOAuth2 = Record<string, Management.ConnectionAuthParamsAdditionalPropertiesOAuth2>;
+export type ConnectionAuthParamsOAuth2 = {
+    [key: string]: Management.ConnectionAuthParamsAdditionalPropertiesOAuth2;
+};
 
 /**
  * Options for enabling authentication methods.
@@ -4141,6 +4331,11 @@ export type ConnectionClientIdOidc = string;
 export type ConnectionClientIdPaypal = string;
 
 /**
+ * OIDC client identifier issued by the identity provider during application registration. Used to authenticate your Auth0 connection when exchanging SAML Assertions for Refresh Tokens.
+ */
+export type ConnectionClientIdSamlxaaRequestingApp = Management.ConnectionClientIdOidc;
+
+/**
  * The OAuth 2.0 client identifier
  */
 export type ConnectionClientIdSalesforce = string;
@@ -4226,6 +4421,11 @@ export type ConnectionClientSecretOidc = string;
 export type ConnectionClientSecretPaypal = string;
 
 /**
+ * OAuth 2.0 client secret issued by the identity provider during application registration. Used to authenticate your Auth0 connection when exchanging authorization codes for tokens. May be null for public clients.
+ */
+export type ConnectionClientSecretSamlxaaRequestingApp = string;
+
+/**
  * The OAuth 2.0 client secret
  */
 export type ConnectionClientSecretSalesforce = string;
@@ -4250,7 +4450,9 @@ export type ConnectionCommunityBaseUrlSalesforce = Management.ConnectionHttpsUrl
 /**
  * A hash of configuration key/value pairs.
  */
-export type ConnectionConfiguration = Record<string, string>;
+export type ConnectionConfiguration = {
+    [key: string]: string;
+};
 
 /**
  * Configure the purpose of a connection to be used for connected accounts and Token Vault.
@@ -4307,7 +4509,9 @@ export type ConnectionCrossAppAccessResourceAppStatusEnum =
 /**
  * Custom HTTP headers sent with token exchange requests to the identity provider's token endpoint. Provided as key-value pairs (e.g., {'X-Custom-Header': 'value'}). Auth0's User-Agent header is always included by default.
  */
-export type ConnectionCustomHeadersOAuth2 = Record<string, string>;
+export type ConnectionCustomHeadersOAuth2 = {
+    [key: string]: string;
+};
 
 /**
  * A map of scripts used to integrate with a custom database.
@@ -4344,6 +4548,14 @@ export type ConnectionDecryptionKeySaml =
     /**
      * Private key in PEM format. */
     | string;
+
+/** Controls whether connections created from this template can be deleted. */
+export const ConnectionDeletionBehaviorEnum = {
+    Allow: "allow",
+    AllowIfEmpty: "allow_if_empty",
+} as const;
+export type ConnectionDeletionBehaviorEnum =
+    (typeof ConnectionDeletionBehaviorEnum)[keyof typeof ConnectionDeletionBehaviorEnum];
 
 /**
  * The URL where Auth0 will send SAML authentication requests (the Identity Provider's SSO URL). Must be a valid HTTPS URL.
@@ -4574,12 +4786,16 @@ export type ConnectionExtProfile = boolean;
 /**
  * Mapping of user profile fields returned from the OAuth2 provider to Auth0 user attributes
  */
-export type ConnectionFieldsMap = Record<string, string>;
+export type ConnectionFieldsMap = {
+    [key: string]: string;
+};
 
 /**
  * Maps SAML assertion attributes from the identity provider to Auth0 user profile attributes. Format: { 'auth0_field': 'saml_attribute' } or { 'auth0_field': ['saml_attr1', 'saml_attr2'] } for fallback options. Merged with default mappings for email, name, given_name, family_name, and groups.
  */
-export type ConnectionFieldsMapSaml = Record<string, ConnectionFieldsMapSaml.Value>;
+export type ConnectionFieldsMapSaml = {
+    [key: string]: ConnectionFieldsMapSaml.Value;
+};
 
 export namespace ConnectionFieldsMapSaml {
     export type Value = string | string[];
@@ -4776,6 +4992,36 @@ export type ConnectionIconUrlSaml = Management.ConnectionIconUrl;
  */
 export type ConnectionId = string;
 
+/** Key-management algorithm the upstream IdP uses to encrypt the ID token. Also the algorithm of the encryption keys Auth0 creates or rotates when no algorithm is selected. Applicable when strategy=oidc or okta. */
+export const ConnectionIdTokenEncryptedResponseAlgEnum = {
+    RsaOaep256: "RSA-OAEP-256",
+    RsaOaep384: "RSA-OAEP-384",
+    RsaOaep512: "RSA-OAEP-512",
+    EcdhEs: "ECDH-ES",
+    EcdhEsA128Kw: "ECDH-ES+A128KW",
+    EcdhEsA192Kw: "ECDH-ES+A192KW",
+    EcdhEsA256Kw: "ECDH-ES+A256KW",
+} as const;
+export type ConnectionIdTokenEncryptedResponseAlgEnum =
+    (typeof ConnectionIdTokenEncryptedResponseAlgEnum)[keyof typeof ConnectionIdTokenEncryptedResponseAlgEnum];
+
+/** Content-encryption algorithm accepted from the upstream IdP. */
+export const ConnectionIdTokenEncryptedResponseEncEnum = {
+    A128CbcHs256: "A128CBC-HS256",
+    A192CbcHs384: "A192CBC-HS384",
+    A256CbcHs512: "A256CBC-HS512",
+    A128Gcm: "A128GCM",
+    A192Gcm: "A192GCM",
+    A256Gcm: "A256GCM",
+} as const;
+export type ConnectionIdTokenEncryptedResponseEncEnum =
+    (typeof ConnectionIdTokenEncryptedResponseEncEnum)[keyof typeof ConnectionIdTokenEncryptedResponseEncEnum];
+
+/**
+ * Allowlist of content-encryption algorithms accepted from the upstream IdP. If unset or empty, any supported content-encryption algorithm sent by the upstream IdP is accepted. Applicable when strategy=oidc or okta.
+ */
+export type ConnectionIdTokenEncryptedResponseEncs = Management.ConnectionIdTokenEncryptedResponseEncEnum[];
+
 /**
  * JSON array containing a list of the JWE encryption algorithms (alg values) supported by the OP for the ID Token to encode the Claims in a JWT
  */
@@ -4939,11 +5185,11 @@ export type ConnectionIssuer = string;
 export type ConnectionJwksUri = string;
 
 export interface ConnectionKey {
-    /** The key id of the signing key */
+    /** The key id of the signing or encryption key */
     kid: string;
-    /** The public certificate of the signing key */
+    /** The public certificate of the signing or encryption key */
     cert: string;
-    /** The public certificate of the signing key in pkcs7 format */
+    /** The public certificate of the signing or encryption key in pkcs7 format */
     pkcs?: string | undefined;
     /** True if the key is the the current key */
     current?: boolean | undefined;
@@ -4957,7 +5203,7 @@ export interface ConnectionKey {
     fingerprint: string;
     /** The cert thumbprint */
     thumbprint: string;
-    /** Signing key algorithm */
+    /** Key algorithm: a signing algorithm for signing keys, or a key-management algorithm for encryption keys */
     algorithm?: string | undefined;
     key_use?: Management.ConnectionKeyUseEnum | undefined;
     subject_dn?: string | undefined;
@@ -4965,7 +5211,7 @@ export interface ConnectionKey {
     [key: string]: any;
 }
 
-/** Signing key use, whether for encryption or signing */
+/** Key use, whether for encryption or signing */
 export const ConnectionKeyUseEnum = {
     Encryption: "encryption",
     Signing: "signing",
@@ -5056,7 +5302,9 @@ export type ConnectionOpTosUri = string;
 /**
  * In order to return options in the response, the `read:connections_options` scope must be present
  */
-export type ConnectionOptions = Record<string, unknown>;
+export type ConnectionOptions = {
+    [key: string]: unknown;
+};
 
 /**
  * Options for the 'ad' connection
@@ -5172,6 +5420,7 @@ export interface ConnectionOptionsAuth0 extends Management.ConnectionOptionsComm
     enabledDatabaseCustomization?: Management.ConnectionEnabledDatabaseCustomization | undefined;
     import_mode?: Management.ConnectionImportMode | undefined;
     mfa?: Management.ConnectionMfa | undefined;
+    otp_settings?: Management.ConnectionOtpSettings | undefined;
     passkey_options?: (Management.ConnectionPasskeyOptions | null) | undefined;
     passwordPolicy?: (Management.ConnectionPasswordPolicyEnum | null) | undefined;
     password_complexity_options?: (Management.ConnectionPasswordComplexityOptions | null) | undefined;
@@ -5392,6 +5641,8 @@ export interface ConnectionOptionsCommonOidc {
     dpop_signing_alg?: Management.ConnectionDpopSigningAlgEnum | undefined;
     enable_pushed_authorization_requests?: Management.ConnectionEnablePushedAuthorizationRequests | undefined;
     icon_url?: Management.ConnectionIconUrl | undefined;
+    id_token_encrypted_response_alg?: Management.ConnectionIdTokenEncryptedResponseAlgEnum | undefined;
+    id_token_encrypted_response_encs?: Management.ConnectionIdTokenEncryptedResponseEncs | undefined;
     id_token_session_expiry_supported?: Management.ConnectionIdTokenSessionExpirySupported | undefined;
     id_token_signed_response_algs?: ((Management.ConnectionIdTokenSignedResponseAlgs | undefined) | null) | undefined;
     issuer?: Management.ConnectionIssuer | undefined;
@@ -5439,7 +5690,9 @@ export interface ConnectionOptionsCommonSaml {
 /**
  * Options for 'custom' connections
  */
-export type ConnectionOptionsCustom = Record<string, unknown>;
+export type ConnectionOptionsCustom = {
+    [key: string]: unknown;
+};
 
 /**
  * Options for the 'daccount' connection
@@ -5857,7 +6110,9 @@ export interface ConnectionOptionsGoogleOAuth2 extends Management.ConnectionOpti
 /**
  * Options for the 'ip' connection
  */
-export type ConnectionOptionsIp = Record<string, unknown>;
+export type ConnectionOptionsIp = {
+    [key: string]: unknown;
+};
 
 /** The response protocol used to communicate with the default application. */
 export const ConnectionOptionsIdpInitiatedClientProtocolEnumSaml = {
@@ -6136,6 +6391,8 @@ export type ConnectionOptionsProtocolEnumTwitter =
  */
 export interface ConnectionOptionsSaml
     extends Management.ConnectionOptionsCommonSaml, Management.ConnectionOptionsCommon {
+    client_id?: Management.ConnectionClientIdSamlxaaRequestingApp | undefined;
+    client_secret?: Management.ConnectionClientSecretSamlxaaRequestingApp | undefined;
     debug?: Management.ConnectionDebugSaml | undefined;
     deflate?: Management.ConnectionOptionsDeflateSaml | undefined;
     destinationUrl?: Management.ConnectionDestinationUrlSaml | undefined;
@@ -6153,6 +6410,9 @@ export interface ConnectionOptionsSaml
     signingCert?: Management.ConnectionSigningCertSaml | undefined;
     signing_key?: Management.ConnectionSigningKeySaml | undefined;
     signOutEndpoint?: Management.ConnectionSignOutEndpointSaml | undefined;
+    token_endpoint_auth_method?: (Management.ConnectionTokenEndpointAuthMethodEnum | null) | undefined;
+    token_endpoint_auth_signing_alg?: (Management.ConnectionTokenEndpointAuthSigningAlgEnum | null) | undefined;
+    token_endpoint_jwtca_aud_format?: Management.ConnectionTokenEndpointJwtcaAudFormatEnumOidc | undefined;
     user_id_attribute?: Management.ConnectionUserIdAttributeSaml | undefined;
     /** Accepts any additional properties */
     [key: string]: any;
@@ -6460,11 +6720,31 @@ export interface ConnectionOptionsYandex extends Management.ConnectionOptionsOAu
 }
 
 /**
+ * OTP settings for a delivery channel.
+ */
+export interface ConnectionOtpChannelSettings {
+    /** Number of digits in the generated one-time password. */
+    otp_length?: number | undefined;
+    /** Number of seconds before the one-time password expires. */
+    otp_expiry?: number | undefined;
+}
+
+/**
+ * One-time password settings, configurable per delivery channel.
+ */
+export interface ConnectionOtpSettings {
+    email?: Management.ConnectionOtpChannelSettings | undefined;
+    phone?: Management.ConnectionOtpChannelSettings | undefined;
+}
+
+/**
  * Passkey authentication enablement
  */
 export interface ConnectionPasskeyAuthenticationMethod {
     /** Determines whether passkeys are enabled */
     enabled?: boolean | undefined;
+    /** Specifies the signup behavior for passkey authentication */
+    signup_behavior?: Management.ConnectionSignupBehaviorEnum | undefined;
 }
 
 /** Controls the UI used to challenge the user for their passkey. */
@@ -6559,8 +6839,9 @@ export interface ConnectionPasswordOptionsComplexity {
 export interface ConnectionPasswordOptionsDictionary {
     /** Enables dictionary checking to prevent use of common passwords and custom blocked words */
     active?: boolean | undefined;
-    /** Array of custom words to block in passwords. Maximum 200 items, each up to 50 characters */
+    /** Array of custom words to block in passwords */
     custom?: string[] | undefined;
+    match_type?: Management.PasswordDictionaryMatchTypeEnum | undefined;
     default?: Management.PasswordDefaultDictionariesEnum | undefined;
 }
 
@@ -6622,6 +6903,7 @@ export interface ConnectionProfile {
     connection_config?: Management.ConnectionProfileConfig | undefined;
     strategy_overrides?: Management.ConnectionProfileStrategyOverrides | undefined;
     provisioning?: Management.ConnectionProfileProvisioning | undefined;
+    domain_aliases_config?: Management.ConnectionProfileDomainAliasesConfig | undefined;
     cross_app_access_resource_app?: Management.ConnectionProfileCrossAppAccessResourceApp | undefined;
 }
 
@@ -6671,6 +6953,22 @@ export const ConnectionProfileCrossAppAccessResourceAppStatusValueEnum = {
 } as const;
 export type ConnectionProfileCrossAppAccessResourceAppStatusValueEnum =
     (typeof ConnectionProfileCrossAppAccessResourceAppStatusValueEnum)[keyof typeof ConnectionProfileCrossAppAccessResourceAppStatusValueEnum];
+
+/**
+ * Domain aliases settings for connections created from this profile.
+ */
+export interface ConnectionProfileDomainAliasesConfig {
+    domain_verification: Management.ConnectionProfileDomainAliasesConfigDomainVerificationEnum;
+}
+
+/** Whether a verified domain is needed to set up this connection. 'none' (no verification needed), 'optional' (domains can be added but must be verified), or 'required' (a verified domain is mandatory to create the connection). Defaults to 'optional'. */
+export const ConnectionProfileDomainAliasesConfigDomainVerificationEnum = {
+    None: "none",
+    Optional: "optional",
+    Required: "required",
+} as const;
+export type ConnectionProfileDomainAliasesConfigDomainVerificationEnum =
+    (typeof ConnectionProfileDomainAliasesConfigDomainVerificationEnum)[keyof typeof ConnectionProfileDomainAliasesConfigDomainVerificationEnum];
 
 /**
  * Enabled features for the connection profile.
@@ -6856,8 +7154,9 @@ export interface ConnectionPropertiesOptions {
     /** Enable this if you have a legacy user store and you want to gradually migrate those users to the Auth0 user store */
     import_mode?: boolean | undefined;
     /** Stores encrypted string only configurations for connections */
-    configuration?: (Record<string, string | null> | null) | undefined;
+    configuration?: (Record<string, (string | null) | undefined> | null) | undefined;
     customScripts?: Management.ConnectionCustomScripts | undefined;
+    otp_settings?: Management.ConnectionOtpSettings | undefined;
     authentication_methods?: (Management.ConnectionAuthenticationMethods | null) | undefined;
     passkey_options?: (Management.ConnectionPasskeyOptions | null) | undefined;
     passwordPolicy?: (Management.ConnectionPasswordPolicyEnum | null) | undefined;
@@ -6882,6 +7181,8 @@ export interface ConnectionPropertiesOptions {
     assertion_decryption_settings?: Management.ConnectionAssertionDecryptionSettings | undefined;
     id_token_signed_response_algs?: ((Management.ConnectionIdTokenSignedResponseAlgs | undefined) | null) | undefined;
     dpop_signing_alg?: Management.ConnectionDpopSigningAlgEnum | undefined;
+    id_token_encrypted_response_alg?: Management.ConnectionIdTokenEncryptedResponseAlgEnum | undefined;
+    id_token_encrypted_response_encs?: Management.ConnectionIdTokenEncryptedResponseEncs | undefined;
     enable_pushed_authorization_requests?: Management.ConnectionEnablePushedAuthorizationRequests | undefined;
     pushed_authorization_request_endpoint?: Management.ConnectionPushedAuthorizationRequestEndpoint | undefined;
     token_endpoint_auth_method?: (Management.ConnectionTokenEndpointAuthMethodEnum | null) | undefined;
@@ -6889,6 +7190,10 @@ export interface ConnectionPropertiesOptions {
     token_endpoint_jwtca_aud_format?: Management.ConnectionTokenEndpointJwtcaAudFormatEnumOidc | undefined;
     id_token_session_expiry_supported?: Management.ConnectionIdTokenSessionExpirySupported | undefined;
     useOauthSpecScope?: Management.ConnectionUseOauthSpecScope | undefined;
+    /** The client ID registered with the identity provider */
+    client_id?: (string | null) | undefined;
+    /** Additional Google client IDs accepted as the `aud` (audience) of Google ID tokens, used by Google native login and Google Streamlined Linking. */
+    allowed_audiences?: (string[] | null) | undefined;
     discovery_url?: ((Management.ConnectionsDiscoveryUrl | undefined) | null) | undefined;
     oidc_metadata?: (Management.ConnectionsOidcMetadata | null) | undefined;
     thumbprints?: Management.ConnectionThumbprints | undefined;
@@ -7638,6 +7943,7 @@ export namespace ConnectionResponseContentPlanningCenter {
 export interface ConnectionResponseContentSaml
     extends Management.ConnectionPurposes, Management.ConnectionResponseCommon {
     strategy: ConnectionResponseContentSaml.Strategy;
+    cross_app_access_requesting_app?: Management.CrossAppAccessRequestingApp | undefined;
     cross_app_access_resource_app?: (Management.ConnectionCrossAppAccessResourceApp | null) | undefined;
     options?: Management.ConnectionOptionsSaml | undefined;
     provisioning_ticket_url?: Management.ConnectionProvisioningTicketUrl | undefined;
@@ -8339,7 +8645,7 @@ export type ConnectionTokenEndpointAuthSigningAlgEnum =
  */
 export type ConnectionTokenEndpointAuthSigningAlgValuesSupported = string[];
 
-/** Specifies the format of the aud (audience) claim included in the JWT used for client authentication at the token endpoint. Accepted values are: 'issuer' (the aud claim is set to the OIDC issuer URL) or 'token_endpoint' (the aud claim is set to the token endpoint URL). */
+/** Specifies the format of the aud (audience) claim included in the JWT used for client authentication at the token endpoint. Accepted values are: 'issuer' (the aud claim is set to the identity provider's issuer URL) or 'token_endpoint' (the aud claim is set to the token endpoint URL). */
 export const ConnectionTokenEndpointJwtcaAudFormatEnumOidc = {
     Issuer: "issuer",
     TokenEndpoint: "token_endpoint",
@@ -8447,13 +8753,15 @@ export type ConnectionUpstreamAliasEnum =
  * Options for adding parameters in the request to the upstream IdP
  */
 export type ConnectionUpstreamParams =
-    | (Record<string, Management.ConnectionUpstreamAdditionalProperties | null> | null)
+    | (Record<string, (Management.ConnectionUpstreamAdditionalProperties | null) | undefined> | null)
     | undefined;
 
 /**
  * Options for adding parameters in the request to the upstream IdP. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type ConnectionUpstreamParamsFacebook = Record<string, Management.ConnectionUpstreamAdditionalProperties>;
+export type ConnectionUpstreamParamsFacebook = {
+    [key: string]: Management.ConnectionUpstreamAdditionalProperties;
+};
 
 export interface ConnectionUpstreamValue {
     value?: string | undefined;
@@ -8545,7 +8853,9 @@ export type ConnectionsDiscoveryUrl = (string | null) | undefined;
 /**
  * Metadata associated with the connection in the form of an object with string values (max 255 chars).  Maximum of 10 metadata properties allowed.
  */
-export type ConnectionsMetadata = Record<string, string | null>;
+export type ConnectionsMetadata = {
+    [key: string]: (string | null) | undefined;
+};
 
 /**
  * Additional OIDC metadata to include in the discovery document. Only applicable when strategy=oidc, okta, or samlp.
@@ -8631,6 +8941,17 @@ export interface ConnectionsOidcMetadata {
     dpop_signing_alg_values_supported?: string[] | undefined;
     /** Accepts any additional properties */
     [key: string]: any;
+}
+
+export interface ConsentSigningKey {
+    /** The key identifier of the consent signing key. */
+    kid: string;
+    /** A human-readable label for the device holding the corresponding private key. */
+    device_identifier: string;
+    /** The ISO 8601 timestamp at which the key was registered. */
+    created_at: string;
+    /** The ISO 8601 timestamp at which the key expires and can no longer be used to verify consent decisions. */
+    expires_at: string;
 }
 
 /**
@@ -8748,7 +9069,7 @@ export interface CreateBrandingThemeResponseContent {
     borders: Management.BrandingThemeBorders;
     colors: Management.BrandingThemeColors;
     /** Display Name */
-    displayName: string;
+    displayName?: string | undefined;
     fonts: Management.BrandingThemeFonts;
     identifiers?: Management.BrandingThemeIdentifiers | undefined;
     page_background: Management.BrandingThemePageBackground;
@@ -8871,6 +9192,7 @@ export interface CreateClientResponseContent {
     require_pushed_authorization_requests?: boolean | undefined;
     /** Makes the use of Proof-of-Possession mandatory for this client */
     require_proof_of_possession?: boolean | undefined;
+    allow_personal_agent_browser_join?: Management.ClientAllowPersonalAgentBrowserJoin | undefined;
     signed_request_object?: Management.ClientSignedRequestObjectWithCredentialId | undefined;
     token_vault_privileged_access?: Management.ClientTokenVaultPrivilegedAccessWithCredentialId | undefined;
     compliance_level?: (Management.ClientComplianceLevelEnum | null) | undefined;
@@ -8887,12 +9209,14 @@ export interface CreateClientResponseContent {
     express_configuration?: Management.ExpressConfiguration | undefined;
     b2b_integration_configuration?: Management.B2BIntegrationConfiguration | undefined;
     my_organization_configuration?: Management.ClientMyOrganizationResponseConfiguration | undefined;
+    google_account_linking?: Management.GoogleAccountLinkingConfiguration | undefined;
     identity_assertion_authorization_grant?: Management.IdentityAssertionAuthorizationGrant | undefined;
     anonymous_sessions?: Management.AnonymousSessions | undefined;
     enforce_anon_session_transfer_network_binding?:
         | Management.ClientAnonymousSessionTransferNetworkBindingEnum
         | undefined;
     third_party_security_mode?: Management.ClientThirdPartySecurityModeEnum | undefined;
+    oidc_support?: Management.ClientOidcSupport | undefined;
     redirection_policy?: Management.ClientRedirectionPolicyEnum | undefined;
     /** The identifier of the resource server that this client is linked to. */
     resource_server_identifier?: string | undefined;
@@ -8901,6 +9225,9 @@ export interface CreateClientResponseContent {
         | undefined;
     external_metadata_type?: Management.ClientExternalMetadataTypeEnum | undefined;
     external_metadata_created_by?: Management.ClientExternalMetadataCreatedByEnum | undefined;
+    external_metadata_status?: Management.ClientExternalMetadataStatusEnum | undefined;
+    /** ID of the agent associated with this client. */
+    agent_id?: string | undefined;
     /** An alternate client identifier to be used during authorization flows. Only supports CIMD-based client identifiers. */
     external_client_id?: string | undefined;
     /** URL for the JSON Web Key Set (JWKS) containing the public keys used for private_key_jwt authentication. Only present for CIMD clients using private_key_jwt authentication. */
@@ -8927,6 +9254,7 @@ export interface CreateConnectionProfileResponseContent {
     connection_config?: Management.ConnectionProfileConfig | undefined;
     strategy_overrides?: Management.ConnectionProfileStrategyOverrides | undefined;
     provisioning?: Management.ConnectionProfileProvisioning | undefined;
+    domain_aliases_config?: Management.ConnectionProfileDomainAliasesConfig | undefined;
     cross_app_access_resource_app?: Management.ConnectionProfileCrossAppAccessResourceApp | undefined;
 }
 
@@ -9508,6 +9836,7 @@ export namespace CreateConnectionRequestContentPlanningCenter {
  */
 export interface CreateConnectionRequestContentSaml extends Management.CreateConnectionCommon {
     strategy: CreateConnectionRequestContentSaml.Strategy;
+    cross_app_access_requesting_app?: Management.CrossAppAccessRequestingApp | undefined;
     cross_app_access_resource_app?: (Management.ConnectionCrossAppAccessResourceApp | null) | undefined;
     options?: Management.ConnectionOptionsSaml | undefined;
     show_as_button?: Management.ConnectionShowAsButton | undefined;
@@ -10003,6 +10332,7 @@ export interface CreateExperimentResponseContent {
     authentication_flow: string;
     allocation_strategy: Management.AllocationStrategyEnum;
     status: Management.ExperimentStatusEnum;
+    /** Whether the experiment is valid and ready to activate, as of its last update. It can lag changes made later to related entities. Call POST /experiments/{id}/validate for the current result. */
     is_valid: boolean;
     default_config?: Management.DefaultConfigEnum | undefined;
     feature_flag_snapshot?: (Record<string, unknown> | null) | undefined;
@@ -10049,7 +10379,9 @@ export interface CreateExportUsersResponseContent {
 /**
  * Configuration parameters for this feature flag
  */
-export type CreateFeatureFlagParameters = Record<string, Management.FeatureFlagConfigParam>;
+export type CreateFeatureFlagParameters = {
+    [key: string]: Management.FeatureFlagConfigParam;
+};
 
 export interface CreateFeatureFlagResponseContent {
     id: string;
@@ -10579,7 +10911,9 @@ export interface CreateHookResponseContent {
 /**
  * Hashmap of key-value pairs where the value must be a string.
  */
-export type CreateHookSecretRequestContent = Record<string, string>;
+export type CreateHookSecretRequestContent = {
+    [key: string]: string;
+};
 
 /**
  * Configuration on the use of ID-JAGs for Cross App Access.
@@ -10623,6 +10957,7 @@ export interface CreateKeysNetworkAclsResponseContent {
 export interface CreateLogStreamDatadogRequestBody {
     /** log stream name */
     name?: string | undefined;
+    type: Management.LogStreamDatadogEnum;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -10636,6 +10971,7 @@ export interface CreateLogStreamDatadogRequestBody {
 export interface CreateLogStreamEventBridgeRequestBody {
     /** log stream name */
     name?: string | undefined;
+    type: Management.LogStreamEventBridgeEnum;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -10649,6 +10985,7 @@ export interface CreateLogStreamEventBridgeRequestBody {
 export interface CreateLogStreamEventGridRequestBody {
     /** log stream name */
     name?: string | undefined;
+    type: Management.LogStreamEventGridEnum;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -10662,6 +10999,7 @@ export interface CreateLogStreamEventGridRequestBody {
 export interface CreateLogStreamHttpRequestBody {
     /** log stream name */
     name?: string | undefined;
+    type: Management.LogStreamHttpEnum;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -10675,6 +11013,7 @@ export interface CreateLogStreamHttpRequestBody {
 export interface CreateLogStreamMixpanelRequestBody {
     /** log stream name */
     name?: string | undefined;
+    type: Management.LogStreamMixpanelEnum;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -10686,96 +11025,29 @@ export interface CreateLogStreamMixpanelRequestBody {
 }
 
 export type CreateLogStreamRequestContent =
-    | Management.CreateLogStreamRequestContent.Http
-    | Management.CreateLogStreamRequestContent.Eventbridge
-    | Management.CreateLogStreamRequestContent.Eventgrid
-    | Management.CreateLogStreamRequestContent.Datadog
-    | Management.CreateLogStreamRequestContent.Splunk
-    | Management.CreateLogStreamRequestContent.Sumo
-    | Management.CreateLogStreamRequestContent.Segment
-    | Management.CreateLogStreamRequestContent.Mixpanel;
-
-export namespace CreateLogStreamRequestContent {
-    export interface Http extends Management.CreateLogStreamHttpRequestBody {
-        type: "http";
-    }
-
-    export interface Eventbridge extends Management.CreateLogStreamEventBridgeRequestBody {
-        type: "eventbridge";
-    }
-
-    export interface Eventgrid extends Management.CreateLogStreamEventGridRequestBody {
-        type: "eventgrid";
-    }
-
-    export interface Datadog extends Management.CreateLogStreamDatadogRequestBody {
-        type: "datadog";
-    }
-
-    export interface Splunk extends Management.CreateLogStreamSplunkRequestBody {
-        type: "splunk";
-    }
-
-    export interface Sumo extends Management.CreateLogStreamSumoRequestBody {
-        type: "sumo";
-    }
-
-    export interface Segment extends Management.CreateLogStreamSegmentRequestBody {
-        type: "segment";
-    }
-
-    export interface Mixpanel extends Management.CreateLogStreamMixpanelRequestBody {
-        type: "mixpanel";
-    }
-}
+    | Management.CreateLogStreamHttpRequestBody
+    | Management.CreateLogStreamEventBridgeRequestBody
+    | Management.CreateLogStreamEventGridRequestBody
+    | Management.CreateLogStreamDatadogRequestBody
+    | Management.CreateLogStreamSplunkRequestBody
+    | Management.CreateLogStreamSumoRequestBody
+    | Management.CreateLogStreamSegmentRequestBody
+    | Management.CreateLogStreamMixpanelRequestBody;
 
 export type CreateLogStreamResponseContent =
-    | Management.CreateLogStreamResponseContent.Http
-    | Management.CreateLogStreamResponseContent.Eventbridge
-    | Management.CreateLogStreamResponseContent.Eventgrid
-    | Management.CreateLogStreamResponseContent.Datadog
-    | Management.CreateLogStreamResponseContent.Splunk
-    | Management.CreateLogStreamResponseContent.Sumo
-    | Management.CreateLogStreamResponseContent.Segment
-    | Management.CreateLogStreamResponseContent.Mixpanel;
-
-export namespace CreateLogStreamResponseContent {
-    export interface Http extends Management.LogStreamHttpResponseSchema {
-        type: "http";
-    }
-
-    export interface Eventbridge extends Management.LogStreamEventBridgeResponseSchema {
-        type: "eventbridge";
-    }
-
-    export interface Eventgrid extends Management.LogStreamEventGridResponseSchema {
-        type: "eventgrid";
-    }
-
-    export interface Datadog extends Management.LogStreamDatadogResponseSchema {
-        type: "datadog";
-    }
-
-    export interface Splunk extends Management.LogStreamSplunkResponseSchema {
-        type: "splunk";
-    }
-
-    export interface Sumo extends Management.LogStreamSumoResponseSchema {
-        type: "sumo";
-    }
-
-    export interface Segment extends Management.LogStreamSegmentResponseSchema {
-        type: "segment";
-    }
-
-    export interface Mixpanel extends Management.LogStreamMixpanelResponseSchema {
-        type: "mixpanel";
-    }
-}
+    | Management.LogStreamHttpResponseSchema
+    | Management.LogStreamEventBridgeResponseSchema
+    | Management.LogStreamEventGridResponseSchema
+    | Management.LogStreamDatadogResponseSchema
+    | Management.LogStreamSplunkResponseSchema
+    | Management.LogStreamSumoResponseSchema
+    | Management.LogStreamSegmentResponseSchema
+    | Management.LogStreamMixpanelResponseSchema;
 
 export interface CreateLogStreamSegmentRequestBody {
     /** log stream name */
     name?: string | undefined;
+    type: Management.LogStreamSegmentEnum;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -10789,6 +11061,7 @@ export interface CreateLogStreamSegmentRequestBody {
 export interface CreateLogStreamSplunkRequestBody {
     /** log stream name */
     name?: string | undefined;
+    type: Management.LogStreamSplunkEnum;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -10802,6 +11075,7 @@ export interface CreateLogStreamSplunkRequestBody {
 export interface CreateLogStreamSumoRequestBody {
     /** log stream name */
     name?: string | undefined;
+    type: Management.LogStreamSumoEnum;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -10913,6 +11187,10 @@ export interface CreatePhoneTemplateResponseContent {
     type: Management.PhoneTemplateNotificationTypeEnum;
     /** Whether the template is enabled (false) or disabled (true). */
     disabled: boolean;
+    /** The date and time the template was created, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    created_at: string;
+    /** The date and time the template was last updated, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    updated_at: string;
 }
 
 export interface CreatePhoneTemplateTestNotificationResponseContent {
@@ -10984,6 +11262,9 @@ export interface CreateResourceServerResponseContent {
     authorization_policy?: (Management.ResourceServerAuthorizationPolicy | null) | undefined;
     /** The client ID of the client that this resource server is linked to */
     client_id?: string | undefined;
+    agent_subject_claims?: Management.ResourceServerAgentSubjectClaimsResponseEnum | undefined;
+    use_for_personal_agent_protocol?: Management.ResourceServerUseForPersonalAgentProtocol | undefined;
+    type?: (Management.ResourceServerTypeEnum | null) | undefined;
 }
 
 export interface CreateRoleResponseContent {
@@ -11308,7 +11589,9 @@ export type CrossAppAccessResourceAppStatusEnum =
 /**
  * CSP directives map. Keys are directive names, values are arrays of directive values.
  */
-export type CspDirectives = Record<string, string[]>;
+export type CspDirectives = {
+    [key: string]: string[];
+};
 
 export const CspFlag = {
     UpgradeInsecureRequests: "upgrade-insecure-requests",
@@ -11349,7 +11632,7 @@ export type CspPolicyMode = (typeof CspPolicyMode)[keyof typeof CspPolicyMode];
 export interface CspPolicyReporting {
     /** HTTPS endpoint for CSP violation reports. */
     report_uri?: string | undefined;
-    /** Report-To group name for modern reporting. */
+    /** Report-To group name for modern reporting. Letters, digits, underscores and hyphens only; enforced on write by the request validator. */
     report_to_group?: string | undefined;
 }
 
@@ -11380,7 +11663,9 @@ export type CspReportToEndpoints = Management.CspReportToEndpoint[];
 /**
  * Reporting-Endpoints header configuration (key-value pairs).
  */
-export type CspReportingEndpoints = Record<string, string>;
+export type CspReportingEndpoints = {
+    [key: string]: string;
+};
 
 /**
  * Global reporting infrastructure configuration.
@@ -11790,7 +12075,9 @@ export type DomainCertificateStatusEnum =
 /**
  * Domain metadata associated with the custom domain, in the form of an object with string values (max 255 chars). Maximum of 10 domain metadata properties allowed.
  */
-export type DomainMetadata = Record<string, string | null>;
+export type DomainMetadata = {
+    [key: string]: (string | null) | undefined;
+};
 
 /**
  * Domain verification settings.
@@ -11926,7 +12213,9 @@ export type EmailProviderNameEnum = (typeof EmailProviderNameEnum)[keyof typeof 
 /**
  * Specific provider setting
  */
-export type EmailProviderSettings = Record<string, unknown>;
+export type EmailProviderSettings = {
+    [key: string]: unknown;
+};
 
 /**
  * SMTP host.
@@ -12128,48 +12417,14 @@ export interface EventStreamCloudEventConnectionCreatedData {
  * The event content.
  */
 export type EventStreamCloudEventConnectionCreatedObject =
-    | Management.EventStreamCloudEventConnectionCreatedObject.Oidc
-    | Management.EventStreamCloudEventConnectionCreatedObject.Okta
-    | Management.EventStreamCloudEventConnectionCreatedObject.Samlp
-    | Management.EventStreamCloudEventConnectionCreatedObject.Pingfederate
-    | Management.EventStreamCloudEventConnectionCreatedObject.Adfs
-    | Management.EventStreamCloudEventConnectionCreatedObject.Ad
-    | Management.EventStreamCloudEventConnectionCreatedObject.GoogleApps
-    | Management.EventStreamCloudEventConnectionCreatedObject.Waad;
-
-export namespace EventStreamCloudEventConnectionCreatedObject {
-    export interface Oidc extends Management.EventStreamCloudEventConnectionCreatedObject0 {
-        strategy: "oidc";
-    }
-
-    export interface Okta extends Management.EventStreamCloudEventConnectionCreatedObject1 {
-        strategy: "okta";
-    }
-
-    export interface Samlp extends Management.EventStreamCloudEventConnectionCreatedObject2 {
-        strategy: "samlp";
-    }
-
-    export interface Pingfederate extends Management.EventStreamCloudEventConnectionCreatedObject3 {
-        strategy: "pingfederate";
-    }
-
-    export interface Adfs extends Management.EventStreamCloudEventConnectionCreatedObject4 {
-        strategy: "adfs";
-    }
-
-    export interface Ad extends Management.EventStreamCloudEventConnectionCreatedObject5 {
-        strategy: "ad";
-    }
-
-    export interface GoogleApps extends Management.EventStreamCloudEventConnectionCreatedObject6 {
-        strategy: "google-apps";
-    }
-
-    export interface Waad extends Management.EventStreamCloudEventConnectionCreatedObject7 {
-        strategy: "waad";
-    }
-}
+    | Management.EventStreamCloudEventConnectionCreatedObject0
+    | Management.EventStreamCloudEventConnectionCreatedObject1
+    | Management.EventStreamCloudEventConnectionCreatedObject2
+    | Management.EventStreamCloudEventConnectionCreatedObject3
+    | Management.EventStreamCloudEventConnectionCreatedObject4
+    | Management.EventStreamCloudEventConnectionCreatedObject5
+    | Management.EventStreamCloudEventConnectionCreatedObject6
+    | Management.EventStreamCloudEventConnectionCreatedObject7;
 
 export interface EventStreamCloudEventConnectionCreatedObject0 {
     authentication?: Management.EventStreamCloudEventConnectionCreatedObject0Authentication | undefined;
@@ -12190,6 +12445,7 @@ export interface EventStreamCloudEventConnectionCreatedObject0 {
     options?: Management.EventStreamCloudEventConnectionCreatedObject0Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedObject0StrategyEnum;
 }
 
 /**
@@ -12289,7 +12545,9 @@ export interface EventStreamCloudEventConnectionCreatedObject0OptionsAttributeMa
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionCreatedObject0OptionsAttributeMapAttributes = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedObject0OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=oidc. */
 export const EventStreamCloudEventConnectionCreatedObject0OptionsAttributeMapMappingModeEnum = {
@@ -12486,7 +12744,9 @@ export type EventStreamCloudEventConnectionCreatedObject0OptionsTypeEnum =
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedObject0OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedObject0OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedObject0StrategyEnum = {
@@ -12514,6 +12774,7 @@ export interface EventStreamCloudEventConnectionCreatedObject1 {
     options?: Management.EventStreamCloudEventConnectionCreatedObject1Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedObject1StrategyEnum;
 }
 
 /**
@@ -12612,7 +12873,9 @@ export interface EventStreamCloudEventConnectionCreatedObject1OptionsAttributeMa
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionCreatedObject1OptionsAttributeMapAttributes = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedObject1OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=okta. */
 export const EventStreamCloudEventConnectionCreatedObject1OptionsAttributeMapMappingModeEnum = {
@@ -12808,7 +13071,9 @@ export type EventStreamCloudEventConnectionCreatedObject1OptionsTypeEnum =
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedObject1OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedObject1OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedObject1StrategyEnum = {
@@ -12836,6 +13101,7 @@ export interface EventStreamCloudEventConnectionCreatedObject2 {
     options?: Management.EventStreamCloudEventConnectionCreatedObject2Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedObject2StrategyEnum;
 }
 
 /**
@@ -12958,7 +13224,9 @@ export type EventStreamCloudEventConnectionCreatedObject2OptionsDigestAlgorithmE
 /**
  * Maps SAML assertion attributes from the identity provider to Auth0 user profile attributes. Format: { 'auth0_field': 'saml_attribute' } or { 'auth0_field': ['saml_attr1', 'saml_attr2'] } for fallback options. Merged with default mappings for email, name, given_name, family_name, and groups.
  */
-export type EventStreamCloudEventConnectionCreatedObject2OptionsFieldsMap = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedObject2OptionsFieldsMap = {
+    [key: string]: unknown;
+};
 
 /**
  * Configuration for IdP-Initiated SAML Single Sign-On. When enabled, allows users to initiate login directly from their SAML identity provider without first visiting Auth0. The IdP must include the connection parameter in the post-back URL (Assertion Consumer Service URL).
@@ -13099,7 +13367,9 @@ export interface EventStreamCloudEventConnectionCreatedObject2OptionsSubject {}
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedObject2OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedObject2OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedObject2StrategyEnum = {
@@ -13127,6 +13397,7 @@ export interface EventStreamCloudEventConnectionCreatedObject3 {
     options?: Management.EventStreamCloudEventConnectionCreatedObject3Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedObject3StrategyEnum;
 }
 
 /**
@@ -13275,7 +13546,9 @@ export interface EventStreamCloudEventConnectionCreatedObject3OptionsSubject {}
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedObject3OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedObject3OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedObject3StrategyEnum = {
@@ -13303,6 +13576,7 @@ export interface EventStreamCloudEventConnectionCreatedObject4 {
     options?: Management.EventStreamCloudEventConnectionCreatedObject4Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedObject4StrategyEnum;
 }
 
 /**
@@ -13381,7 +13655,9 @@ export type EventStreamCloudEventConnectionCreatedObject4OptionsShouldTrustEmail
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedObject4OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedObject4OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedObject4StrategyEnum = {
@@ -13407,6 +13683,7 @@ export interface EventStreamCloudEventConnectionCreatedObject5 {
     /** Defines the realms for which the connection will be used (ie: email domains). If the array is empty or the property is not specified, the connection name will be added as realm. */
     realms?: string[] | undefined;
     options?: Management.EventStreamCloudEventConnectionCreatedObject5Options | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedObject5StrategyEnum;
 }
 
 /**
@@ -13484,7 +13761,9 @@ export type EventStreamCloudEventConnectionCreatedObject5OptionsSetUserRootAttri
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedObject5OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedObject5OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedObject5StrategyEnum = {
@@ -13512,6 +13791,7 @@ export interface EventStreamCloudEventConnectionCreatedObject6 {
     options?: Management.EventStreamCloudEventConnectionCreatedObject6Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedObject6StrategyEnum;
 }
 
 /**
@@ -13606,7 +13886,9 @@ export type EventStreamCloudEventConnectionCreatedObject6OptionsSetUserRootAttri
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedObject6OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedObject6OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedObject6StrategyEnum = {
@@ -13634,6 +13916,7 @@ export interface EventStreamCloudEventConnectionCreatedObject7 {
     options?: Management.EventStreamCloudEventConnectionCreatedObject7Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedObject7StrategyEnum;
 }
 
 /**
@@ -13756,7 +14039,9 @@ export type EventStreamCloudEventConnectionCreatedObject7OptionsTenantDomainOne 
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedObject7OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedObject7OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The Azure AD claim to use as the unique user identifier. 'oid' (Object ID) is recommended for single-tenant connections and required for SCIM. 'sub' (Subject) is required for multi-tenant/common endpoint. Only applies with OpenID Connect protocol. */
 export const EventStreamCloudEventConnectionCreatedObject7OptionsUseridAttributeEnum = {
@@ -13785,48 +14070,14 @@ export type EventStreamCloudEventConnectionCreatedObject7StrategyEnum =
  * The event content as it was prior to the change described by this event, when applicable.
  */
 export type EventStreamCloudEventConnectionCreatedPreviousObject =
-    | Management.EventStreamCloudEventConnectionCreatedPreviousObject.Oidc
-    | Management.EventStreamCloudEventConnectionCreatedPreviousObject.Okta
-    | Management.EventStreamCloudEventConnectionCreatedPreviousObject.Samlp
-    | Management.EventStreamCloudEventConnectionCreatedPreviousObject.Pingfederate
-    | Management.EventStreamCloudEventConnectionCreatedPreviousObject.Adfs
-    | Management.EventStreamCloudEventConnectionCreatedPreviousObject.Ad
-    | Management.EventStreamCloudEventConnectionCreatedPreviousObject.GoogleApps
-    | Management.EventStreamCloudEventConnectionCreatedPreviousObject.Waad;
-
-export namespace EventStreamCloudEventConnectionCreatedPreviousObject {
-    export interface Oidc extends Management.EventStreamCloudEventConnectionCreatedPreviousObject0 {
-        strategy: "oidc";
-    }
-
-    export interface Okta extends Management.EventStreamCloudEventConnectionCreatedPreviousObject1 {
-        strategy: "okta";
-    }
-
-    export interface Samlp extends Management.EventStreamCloudEventConnectionCreatedPreviousObject2 {
-        strategy: "samlp";
-    }
-
-    export interface Pingfederate extends Management.EventStreamCloudEventConnectionCreatedPreviousObject3 {
-        strategy: "pingfederate";
-    }
-
-    export interface Adfs extends Management.EventStreamCloudEventConnectionCreatedPreviousObject4 {
-        strategy: "adfs";
-    }
-
-    export interface Ad extends Management.EventStreamCloudEventConnectionCreatedPreviousObject5 {
-        strategy: "ad";
-    }
-
-    export interface GoogleApps extends Management.EventStreamCloudEventConnectionCreatedPreviousObject6 {
-        strategy: "google-apps";
-    }
-
-    export interface Waad extends Management.EventStreamCloudEventConnectionCreatedPreviousObject7 {
-        strategy: "waad";
-    }
-}
+    | Management.EventStreamCloudEventConnectionCreatedPreviousObject0
+    | Management.EventStreamCloudEventConnectionCreatedPreviousObject1
+    | Management.EventStreamCloudEventConnectionCreatedPreviousObject2
+    | Management.EventStreamCloudEventConnectionCreatedPreviousObject3
+    | Management.EventStreamCloudEventConnectionCreatedPreviousObject4
+    | Management.EventStreamCloudEventConnectionCreatedPreviousObject5
+    | Management.EventStreamCloudEventConnectionCreatedPreviousObject6
+    | Management.EventStreamCloudEventConnectionCreatedPreviousObject7;
 
 export interface EventStreamCloudEventConnectionCreatedPreviousObject0 {
     authentication?: Management.EventStreamCloudEventConnectionCreatedPreviousObject0Authentication | undefined;
@@ -13847,6 +14098,7 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject0 {
     options?: Management.EventStreamCloudEventConnectionCreatedPreviousObject0Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedPreviousObject0StrategyEnum;
 }
 
 /**
@@ -13954,10 +14206,9 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject0OptionsAtt
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionCreatedPreviousObject0OptionsAttributeMapAttributes = Record<
-    string,
-    unknown
->;
+export type EventStreamCloudEventConnectionCreatedPreviousObject0OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=oidc. */
 export const EventStreamCloudEventConnectionCreatedPreviousObject0OptionsAttributeMapMappingModeEnum = {
@@ -14156,7 +14407,9 @@ export type EventStreamCloudEventConnectionCreatedPreviousObject0OptionsTypeEnum
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedPreviousObject0OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedPreviousObject0OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedPreviousObject0StrategyEnum = {
@@ -14184,6 +14437,7 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject1 {
     options?: Management.EventStreamCloudEventConnectionCreatedPreviousObject1Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedPreviousObject1StrategyEnum;
 }
 
 /**
@@ -14290,10 +14544,9 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject1OptionsAtt
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionCreatedPreviousObject1OptionsAttributeMapAttributes = Record<
-    string,
-    unknown
->;
+export type EventStreamCloudEventConnectionCreatedPreviousObject1OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=okta. */
 export const EventStreamCloudEventConnectionCreatedPreviousObject1OptionsAttributeMapMappingModeEnum = {
@@ -14491,7 +14744,9 @@ export type EventStreamCloudEventConnectionCreatedPreviousObject1OptionsTypeEnum
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedPreviousObject1OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedPreviousObject1OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedPreviousObject1StrategyEnum = {
@@ -14519,6 +14774,7 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject2 {
     options?: Management.EventStreamCloudEventConnectionCreatedPreviousObject2Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedPreviousObject2StrategyEnum;
 }
 
 /**
@@ -14646,7 +14902,9 @@ export type EventStreamCloudEventConnectionCreatedPreviousObject2OptionsDigestAl
 /**
  * Maps SAML assertion attributes from the identity provider to Auth0 user profile attributes. Format: { 'auth0_field': 'saml_attribute' } or { 'auth0_field': ['saml_attr1', 'saml_attr2'] } for fallback options. Merged with default mappings for email, name, given_name, family_name, and groups.
  */
-export type EventStreamCloudEventConnectionCreatedPreviousObject2OptionsFieldsMap = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedPreviousObject2OptionsFieldsMap = {
+    [key: string]: unknown;
+};
 
 /**
  * Configuration for IdP-Initiated SAML Single Sign-On. When enabled, allows users to initiate login directly from their SAML identity provider without first visiting Auth0. The IdP must include the connection parameter in the post-back URL (Assertion Consumer Service URL).
@@ -14787,7 +15045,9 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject2OptionsSub
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedPreviousObject2OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedPreviousObject2OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedPreviousObject2StrategyEnum = {
@@ -14815,6 +15075,7 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject3 {
     options?: Management.EventStreamCloudEventConnectionCreatedPreviousObject3Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedPreviousObject3StrategyEnum;
 }
 
 /**
@@ -14968,7 +15229,9 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject3OptionsSub
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedPreviousObject3OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedPreviousObject3OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedPreviousObject3StrategyEnum = {
@@ -14996,6 +15259,7 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject4 {
     options?: Management.EventStreamCloudEventConnectionCreatedPreviousObject4Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedPreviousObject4StrategyEnum;
 }
 
 /**
@@ -15074,7 +15338,9 @@ export type EventStreamCloudEventConnectionCreatedPreviousObject4OptionsShouldTr
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedPreviousObject4OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedPreviousObject4OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedPreviousObject4StrategyEnum = {
@@ -15100,6 +15366,7 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject5 {
     /** Defines the realms for which the connection will be used (ie: email domains). If the array is empty or the property is not specified, the connection name will be added as realm. */
     realms?: string[] | undefined;
     options?: Management.EventStreamCloudEventConnectionCreatedPreviousObject5Options | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedPreviousObject5StrategyEnum;
 }
 
 /**
@@ -15177,7 +15444,9 @@ export type EventStreamCloudEventConnectionCreatedPreviousObject5OptionsSetUserR
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedPreviousObject5OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedPreviousObject5OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedPreviousObject5StrategyEnum = {
@@ -15205,6 +15474,7 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject6 {
     options?: Management.EventStreamCloudEventConnectionCreatedPreviousObject6Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedPreviousObject6StrategyEnum;
 }
 
 /**
@@ -15299,7 +15569,9 @@ export type EventStreamCloudEventConnectionCreatedPreviousObject6OptionsSetUserR
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedPreviousObject6OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedPreviousObject6OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionCreatedPreviousObject6StrategyEnum = {
@@ -15327,6 +15599,7 @@ export interface EventStreamCloudEventConnectionCreatedPreviousObject7 {
     options?: Management.EventStreamCloudEventConnectionCreatedPreviousObject7Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionCreatedPreviousObject7StrategyEnum;
 }
 
 /**
@@ -15451,7 +15724,9 @@ export type EventStreamCloudEventConnectionCreatedPreviousObject7OptionsTenantDo
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionCreatedPreviousObject7OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionCreatedPreviousObject7OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The Azure AD claim to use as the unique user identifier. 'oid' (Object ID) is recommended for single-tenant connections and required for SCIM. 'sub' (Subject) is required for multi-tenant/common endpoint. Only applies with OpenID Connect protocol. */
 export const EventStreamCloudEventConnectionCreatedPreviousObject7OptionsUseridAttributeEnum = {
@@ -15536,48 +15811,14 @@ export interface EventStreamCloudEventConnectionDeletedData {
  * The event content.
  */
 export type EventStreamCloudEventConnectionDeletedObject =
-    | Management.EventStreamCloudEventConnectionDeletedObject.Oidc
-    | Management.EventStreamCloudEventConnectionDeletedObject.Okta
-    | Management.EventStreamCloudEventConnectionDeletedObject.Samlp
-    | Management.EventStreamCloudEventConnectionDeletedObject.Pingfederate
-    | Management.EventStreamCloudEventConnectionDeletedObject.Adfs
-    | Management.EventStreamCloudEventConnectionDeletedObject.Ad
-    | Management.EventStreamCloudEventConnectionDeletedObject.GoogleApps
-    | Management.EventStreamCloudEventConnectionDeletedObject.Waad;
-
-export namespace EventStreamCloudEventConnectionDeletedObject {
-    export interface Oidc extends Management.EventStreamCloudEventConnectionDeletedObject0 {
-        strategy: "oidc";
-    }
-
-    export interface Okta extends Management.EventStreamCloudEventConnectionDeletedObject1 {
-        strategy: "okta";
-    }
-
-    export interface Samlp extends Management.EventStreamCloudEventConnectionDeletedObject2 {
-        strategy: "samlp";
-    }
-
-    export interface Pingfederate extends Management.EventStreamCloudEventConnectionDeletedObject3 {
-        strategy: "pingfederate";
-    }
-
-    export interface Adfs extends Management.EventStreamCloudEventConnectionDeletedObject4 {
-        strategy: "adfs";
-    }
-
-    export interface Ad extends Management.EventStreamCloudEventConnectionDeletedObject5 {
-        strategy: "ad";
-    }
-
-    export interface GoogleApps extends Management.EventStreamCloudEventConnectionDeletedObject6 {
-        strategy: "google-apps";
-    }
-
-    export interface Waad extends Management.EventStreamCloudEventConnectionDeletedObject7 {
-        strategy: "waad";
-    }
-}
+    | Management.EventStreamCloudEventConnectionDeletedObject0
+    | Management.EventStreamCloudEventConnectionDeletedObject1
+    | Management.EventStreamCloudEventConnectionDeletedObject2
+    | Management.EventStreamCloudEventConnectionDeletedObject3
+    | Management.EventStreamCloudEventConnectionDeletedObject4
+    | Management.EventStreamCloudEventConnectionDeletedObject5
+    | Management.EventStreamCloudEventConnectionDeletedObject6
+    | Management.EventStreamCloudEventConnectionDeletedObject7;
 
 export interface EventStreamCloudEventConnectionDeletedObject0 {
     authentication?: Management.EventStreamCloudEventConnectionDeletedObject0Authentication | undefined;
@@ -15598,6 +15839,7 @@ export interface EventStreamCloudEventConnectionDeletedObject0 {
     options?: Management.EventStreamCloudEventConnectionDeletedObject0Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedObject0StrategyEnum;
 }
 
 /**
@@ -15697,7 +15939,9 @@ export interface EventStreamCloudEventConnectionDeletedObject0OptionsAttributeMa
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionDeletedObject0OptionsAttributeMapAttributes = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedObject0OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=oidc. */
 export const EventStreamCloudEventConnectionDeletedObject0OptionsAttributeMapMappingModeEnum = {
@@ -15894,7 +16138,9 @@ export type EventStreamCloudEventConnectionDeletedObject0OptionsTypeEnum =
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedObject0OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedObject0OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedObject0StrategyEnum = {
@@ -15922,6 +16168,7 @@ export interface EventStreamCloudEventConnectionDeletedObject1 {
     options?: Management.EventStreamCloudEventConnectionDeletedObject1Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedObject1StrategyEnum;
 }
 
 /**
@@ -16020,7 +16267,9 @@ export interface EventStreamCloudEventConnectionDeletedObject1OptionsAttributeMa
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionDeletedObject1OptionsAttributeMapAttributes = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedObject1OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=okta. */
 export const EventStreamCloudEventConnectionDeletedObject1OptionsAttributeMapMappingModeEnum = {
@@ -16216,7 +16465,9 @@ export type EventStreamCloudEventConnectionDeletedObject1OptionsTypeEnum =
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedObject1OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedObject1OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedObject1StrategyEnum = {
@@ -16244,6 +16495,7 @@ export interface EventStreamCloudEventConnectionDeletedObject2 {
     options?: Management.EventStreamCloudEventConnectionDeletedObject2Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedObject2StrategyEnum;
 }
 
 /**
@@ -16366,7 +16618,9 @@ export type EventStreamCloudEventConnectionDeletedObject2OptionsDigestAlgorithmE
 /**
  * Maps SAML assertion attributes from the identity provider to Auth0 user profile attributes. Format: { 'auth0_field': 'saml_attribute' } or { 'auth0_field': ['saml_attr1', 'saml_attr2'] } for fallback options. Merged with default mappings for email, name, given_name, family_name, and groups.
  */
-export type EventStreamCloudEventConnectionDeletedObject2OptionsFieldsMap = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedObject2OptionsFieldsMap = {
+    [key: string]: unknown;
+};
 
 /**
  * Configuration for IdP-Initiated SAML Single Sign-On. When enabled, allows users to initiate login directly from their SAML identity provider without first visiting Auth0. The IdP must include the connection parameter in the post-back URL (Assertion Consumer Service URL).
@@ -16507,7 +16761,9 @@ export interface EventStreamCloudEventConnectionDeletedObject2OptionsSubject {}
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedObject2OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedObject2OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedObject2StrategyEnum = {
@@ -16535,6 +16791,7 @@ export interface EventStreamCloudEventConnectionDeletedObject3 {
     options?: Management.EventStreamCloudEventConnectionDeletedObject3Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedObject3StrategyEnum;
 }
 
 /**
@@ -16683,7 +16940,9 @@ export interface EventStreamCloudEventConnectionDeletedObject3OptionsSubject {}
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedObject3OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedObject3OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedObject3StrategyEnum = {
@@ -16711,6 +16970,7 @@ export interface EventStreamCloudEventConnectionDeletedObject4 {
     options?: Management.EventStreamCloudEventConnectionDeletedObject4Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedObject4StrategyEnum;
 }
 
 /**
@@ -16789,7 +17049,9 @@ export type EventStreamCloudEventConnectionDeletedObject4OptionsShouldTrustEmail
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedObject4OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedObject4OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedObject4StrategyEnum = {
@@ -16815,6 +17077,7 @@ export interface EventStreamCloudEventConnectionDeletedObject5 {
     /** Defines the realms for which the connection will be used (ie: email domains). If the array is empty or the property is not specified, the connection name will be added as realm. */
     realms?: string[] | undefined;
     options?: Management.EventStreamCloudEventConnectionDeletedObject5Options | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedObject5StrategyEnum;
 }
 
 /**
@@ -16892,7 +17155,9 @@ export type EventStreamCloudEventConnectionDeletedObject5OptionsSetUserRootAttri
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedObject5OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedObject5OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedObject5StrategyEnum = {
@@ -16920,6 +17185,7 @@ export interface EventStreamCloudEventConnectionDeletedObject6 {
     options?: Management.EventStreamCloudEventConnectionDeletedObject6Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedObject6StrategyEnum;
 }
 
 /**
@@ -17014,7 +17280,9 @@ export type EventStreamCloudEventConnectionDeletedObject6OptionsSetUserRootAttri
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedObject6OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedObject6OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedObject6StrategyEnum = {
@@ -17042,6 +17310,7 @@ export interface EventStreamCloudEventConnectionDeletedObject7 {
     options?: Management.EventStreamCloudEventConnectionDeletedObject7Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedObject7StrategyEnum;
 }
 
 /**
@@ -17164,7 +17433,9 @@ export type EventStreamCloudEventConnectionDeletedObject7OptionsTenantDomainOne 
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedObject7OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedObject7OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The Azure AD claim to use as the unique user identifier. 'oid' (Object ID) is recommended for single-tenant connections and required for SCIM. 'sub' (Subject) is required for multi-tenant/common endpoint. Only applies with OpenID Connect protocol. */
 export const EventStreamCloudEventConnectionDeletedObject7OptionsUseridAttributeEnum = {
@@ -17193,48 +17464,14 @@ export type EventStreamCloudEventConnectionDeletedObject7StrategyEnum =
  * The event content as it was prior to the change described by this event, when applicable.
  */
 export type EventStreamCloudEventConnectionDeletedPreviousObject =
-    | Management.EventStreamCloudEventConnectionDeletedPreviousObject.Oidc
-    | Management.EventStreamCloudEventConnectionDeletedPreviousObject.Okta
-    | Management.EventStreamCloudEventConnectionDeletedPreviousObject.Samlp
-    | Management.EventStreamCloudEventConnectionDeletedPreviousObject.Pingfederate
-    | Management.EventStreamCloudEventConnectionDeletedPreviousObject.Adfs
-    | Management.EventStreamCloudEventConnectionDeletedPreviousObject.Ad
-    | Management.EventStreamCloudEventConnectionDeletedPreviousObject.GoogleApps
-    | Management.EventStreamCloudEventConnectionDeletedPreviousObject.Waad;
-
-export namespace EventStreamCloudEventConnectionDeletedPreviousObject {
-    export interface Oidc extends Management.EventStreamCloudEventConnectionDeletedPreviousObject0 {
-        strategy: "oidc";
-    }
-
-    export interface Okta extends Management.EventStreamCloudEventConnectionDeletedPreviousObject1 {
-        strategy: "okta";
-    }
-
-    export interface Samlp extends Management.EventStreamCloudEventConnectionDeletedPreviousObject2 {
-        strategy: "samlp";
-    }
-
-    export interface Pingfederate extends Management.EventStreamCloudEventConnectionDeletedPreviousObject3 {
-        strategy: "pingfederate";
-    }
-
-    export interface Adfs extends Management.EventStreamCloudEventConnectionDeletedPreviousObject4 {
-        strategy: "adfs";
-    }
-
-    export interface Ad extends Management.EventStreamCloudEventConnectionDeletedPreviousObject5 {
-        strategy: "ad";
-    }
-
-    export interface GoogleApps extends Management.EventStreamCloudEventConnectionDeletedPreviousObject6 {
-        strategy: "google-apps";
-    }
-
-    export interface Waad extends Management.EventStreamCloudEventConnectionDeletedPreviousObject7 {
-        strategy: "waad";
-    }
-}
+    | Management.EventStreamCloudEventConnectionDeletedPreviousObject0
+    | Management.EventStreamCloudEventConnectionDeletedPreviousObject1
+    | Management.EventStreamCloudEventConnectionDeletedPreviousObject2
+    | Management.EventStreamCloudEventConnectionDeletedPreviousObject3
+    | Management.EventStreamCloudEventConnectionDeletedPreviousObject4
+    | Management.EventStreamCloudEventConnectionDeletedPreviousObject5
+    | Management.EventStreamCloudEventConnectionDeletedPreviousObject6
+    | Management.EventStreamCloudEventConnectionDeletedPreviousObject7;
 
 export interface EventStreamCloudEventConnectionDeletedPreviousObject0 {
     authentication?: Management.EventStreamCloudEventConnectionDeletedPreviousObject0Authentication | undefined;
@@ -17255,6 +17492,7 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject0 {
     options?: Management.EventStreamCloudEventConnectionDeletedPreviousObject0Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedPreviousObject0StrategyEnum;
 }
 
 /**
@@ -17362,10 +17600,9 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject0OptionsAtt
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionDeletedPreviousObject0OptionsAttributeMapAttributes = Record<
-    string,
-    unknown
->;
+export type EventStreamCloudEventConnectionDeletedPreviousObject0OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=oidc. */
 export const EventStreamCloudEventConnectionDeletedPreviousObject0OptionsAttributeMapMappingModeEnum = {
@@ -17564,7 +17801,9 @@ export type EventStreamCloudEventConnectionDeletedPreviousObject0OptionsTypeEnum
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedPreviousObject0OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedPreviousObject0OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedPreviousObject0StrategyEnum = {
@@ -17592,6 +17831,7 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject1 {
     options?: Management.EventStreamCloudEventConnectionDeletedPreviousObject1Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedPreviousObject1StrategyEnum;
 }
 
 /**
@@ -17698,10 +17938,9 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject1OptionsAtt
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionDeletedPreviousObject1OptionsAttributeMapAttributes = Record<
-    string,
-    unknown
->;
+export type EventStreamCloudEventConnectionDeletedPreviousObject1OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=okta. */
 export const EventStreamCloudEventConnectionDeletedPreviousObject1OptionsAttributeMapMappingModeEnum = {
@@ -17899,7 +18138,9 @@ export type EventStreamCloudEventConnectionDeletedPreviousObject1OptionsTypeEnum
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedPreviousObject1OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedPreviousObject1OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedPreviousObject1StrategyEnum = {
@@ -17927,6 +18168,7 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject2 {
     options?: Management.EventStreamCloudEventConnectionDeletedPreviousObject2Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedPreviousObject2StrategyEnum;
 }
 
 /**
@@ -18054,7 +18296,9 @@ export type EventStreamCloudEventConnectionDeletedPreviousObject2OptionsDigestAl
 /**
  * Maps SAML assertion attributes from the identity provider to Auth0 user profile attributes. Format: { 'auth0_field': 'saml_attribute' } or { 'auth0_field': ['saml_attr1', 'saml_attr2'] } for fallback options. Merged with default mappings for email, name, given_name, family_name, and groups.
  */
-export type EventStreamCloudEventConnectionDeletedPreviousObject2OptionsFieldsMap = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedPreviousObject2OptionsFieldsMap = {
+    [key: string]: unknown;
+};
 
 /**
  * Configuration for IdP-Initiated SAML Single Sign-On. When enabled, allows users to initiate login directly from their SAML identity provider without first visiting Auth0. The IdP must include the connection parameter in the post-back URL (Assertion Consumer Service URL).
@@ -18195,7 +18439,9 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject2OptionsSub
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedPreviousObject2OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedPreviousObject2OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedPreviousObject2StrategyEnum = {
@@ -18223,6 +18469,7 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject3 {
     options?: Management.EventStreamCloudEventConnectionDeletedPreviousObject3Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedPreviousObject3StrategyEnum;
 }
 
 /**
@@ -18376,7 +18623,9 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject3OptionsSub
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedPreviousObject3OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedPreviousObject3OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedPreviousObject3StrategyEnum = {
@@ -18404,6 +18653,7 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject4 {
     options?: Management.EventStreamCloudEventConnectionDeletedPreviousObject4Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedPreviousObject4StrategyEnum;
 }
 
 /**
@@ -18482,7 +18732,9 @@ export type EventStreamCloudEventConnectionDeletedPreviousObject4OptionsShouldTr
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedPreviousObject4OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedPreviousObject4OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedPreviousObject4StrategyEnum = {
@@ -18508,6 +18760,7 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject5 {
     /** Defines the realms for which the connection will be used (ie: email domains). If the array is empty or the property is not specified, the connection name will be added as realm. */
     realms?: string[] | undefined;
     options?: Management.EventStreamCloudEventConnectionDeletedPreviousObject5Options | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedPreviousObject5StrategyEnum;
 }
 
 /**
@@ -18585,7 +18838,9 @@ export type EventStreamCloudEventConnectionDeletedPreviousObject5OptionsSetUserR
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedPreviousObject5OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedPreviousObject5OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedPreviousObject5StrategyEnum = {
@@ -18613,6 +18868,7 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject6 {
     options?: Management.EventStreamCloudEventConnectionDeletedPreviousObject6Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedPreviousObject6StrategyEnum;
 }
 
 /**
@@ -18707,7 +18963,9 @@ export type EventStreamCloudEventConnectionDeletedPreviousObject6OptionsSetUserR
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedPreviousObject6OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedPreviousObject6OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionDeletedPreviousObject6StrategyEnum = {
@@ -18735,6 +18993,7 @@ export interface EventStreamCloudEventConnectionDeletedPreviousObject7 {
     options?: Management.EventStreamCloudEventConnectionDeletedPreviousObject7Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionDeletedPreviousObject7StrategyEnum;
 }
 
 /**
@@ -18859,7 +19118,9 @@ export type EventStreamCloudEventConnectionDeletedPreviousObject7OptionsTenantDo
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionDeletedPreviousObject7OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionDeletedPreviousObject7OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The Azure AD claim to use as the unique user identifier. 'oid' (Object ID) is recommended for single-tenant connections and required for SCIM. 'sub' (Subject) is required for multi-tenant/common endpoint. Only applies with OpenID Connect protocol. */
 export const EventStreamCloudEventConnectionDeletedPreviousObject7OptionsUseridAttributeEnum = {
@@ -18944,48 +19205,14 @@ export interface EventStreamCloudEventConnectionUpdatedData {
  * The event content.
  */
 export type EventStreamCloudEventConnectionUpdatedObject =
-    | Management.EventStreamCloudEventConnectionUpdatedObject.Oidc
-    | Management.EventStreamCloudEventConnectionUpdatedObject.Okta
-    | Management.EventStreamCloudEventConnectionUpdatedObject.Samlp
-    | Management.EventStreamCloudEventConnectionUpdatedObject.Pingfederate
-    | Management.EventStreamCloudEventConnectionUpdatedObject.Adfs
-    | Management.EventStreamCloudEventConnectionUpdatedObject.Ad
-    | Management.EventStreamCloudEventConnectionUpdatedObject.GoogleApps
-    | Management.EventStreamCloudEventConnectionUpdatedObject.Waad;
-
-export namespace EventStreamCloudEventConnectionUpdatedObject {
-    export interface Oidc extends Management.EventStreamCloudEventConnectionUpdatedObject0 {
-        strategy: "oidc";
-    }
-
-    export interface Okta extends Management.EventStreamCloudEventConnectionUpdatedObject1 {
-        strategy: "okta";
-    }
-
-    export interface Samlp extends Management.EventStreamCloudEventConnectionUpdatedObject2 {
-        strategy: "samlp";
-    }
-
-    export interface Pingfederate extends Management.EventStreamCloudEventConnectionUpdatedObject3 {
-        strategy: "pingfederate";
-    }
-
-    export interface Adfs extends Management.EventStreamCloudEventConnectionUpdatedObject4 {
-        strategy: "adfs";
-    }
-
-    export interface Ad extends Management.EventStreamCloudEventConnectionUpdatedObject5 {
-        strategy: "ad";
-    }
-
-    export interface GoogleApps extends Management.EventStreamCloudEventConnectionUpdatedObject6 {
-        strategy: "google-apps";
-    }
-
-    export interface Waad extends Management.EventStreamCloudEventConnectionUpdatedObject7 {
-        strategy: "waad";
-    }
-}
+    | Management.EventStreamCloudEventConnectionUpdatedObject0
+    | Management.EventStreamCloudEventConnectionUpdatedObject1
+    | Management.EventStreamCloudEventConnectionUpdatedObject2
+    | Management.EventStreamCloudEventConnectionUpdatedObject3
+    | Management.EventStreamCloudEventConnectionUpdatedObject4
+    | Management.EventStreamCloudEventConnectionUpdatedObject5
+    | Management.EventStreamCloudEventConnectionUpdatedObject6
+    | Management.EventStreamCloudEventConnectionUpdatedObject7;
 
 export interface EventStreamCloudEventConnectionUpdatedObject0 {
     authentication?: Management.EventStreamCloudEventConnectionUpdatedObject0Authentication | undefined;
@@ -19006,6 +19233,7 @@ export interface EventStreamCloudEventConnectionUpdatedObject0 {
     options?: Management.EventStreamCloudEventConnectionUpdatedObject0Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedObject0StrategyEnum;
 }
 
 /**
@@ -19105,7 +19333,9 @@ export interface EventStreamCloudEventConnectionUpdatedObject0OptionsAttributeMa
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionUpdatedObject0OptionsAttributeMapAttributes = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedObject0OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=oidc. */
 export const EventStreamCloudEventConnectionUpdatedObject0OptionsAttributeMapMappingModeEnum = {
@@ -19302,7 +19532,9 @@ export type EventStreamCloudEventConnectionUpdatedObject0OptionsTypeEnum =
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedObject0OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedObject0OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedObject0StrategyEnum = {
@@ -19330,6 +19562,7 @@ export interface EventStreamCloudEventConnectionUpdatedObject1 {
     options?: Management.EventStreamCloudEventConnectionUpdatedObject1Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedObject1StrategyEnum;
 }
 
 /**
@@ -19428,7 +19661,9 @@ export interface EventStreamCloudEventConnectionUpdatedObject1OptionsAttributeMa
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionUpdatedObject1OptionsAttributeMapAttributes = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedObject1OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=okta. */
 export const EventStreamCloudEventConnectionUpdatedObject1OptionsAttributeMapMappingModeEnum = {
@@ -19624,7 +19859,9 @@ export type EventStreamCloudEventConnectionUpdatedObject1OptionsTypeEnum =
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedObject1OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedObject1OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedObject1StrategyEnum = {
@@ -19652,6 +19889,7 @@ export interface EventStreamCloudEventConnectionUpdatedObject2 {
     options?: Management.EventStreamCloudEventConnectionUpdatedObject2Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedObject2StrategyEnum;
 }
 
 /**
@@ -19774,7 +20012,9 @@ export type EventStreamCloudEventConnectionUpdatedObject2OptionsDigestAlgorithmE
 /**
  * Maps SAML assertion attributes from the identity provider to Auth0 user profile attributes. Format: { 'auth0_field': 'saml_attribute' } or { 'auth0_field': ['saml_attr1', 'saml_attr2'] } for fallback options. Merged with default mappings for email, name, given_name, family_name, and groups.
  */
-export type EventStreamCloudEventConnectionUpdatedObject2OptionsFieldsMap = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedObject2OptionsFieldsMap = {
+    [key: string]: unknown;
+};
 
 /**
  * Configuration for IdP-Initiated SAML Single Sign-On. When enabled, allows users to initiate login directly from their SAML identity provider without first visiting Auth0. The IdP must include the connection parameter in the post-back URL (Assertion Consumer Service URL).
@@ -19915,7 +20155,9 @@ export interface EventStreamCloudEventConnectionUpdatedObject2OptionsSubject {}
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedObject2OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedObject2OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedObject2StrategyEnum = {
@@ -19943,6 +20185,7 @@ export interface EventStreamCloudEventConnectionUpdatedObject3 {
     options?: Management.EventStreamCloudEventConnectionUpdatedObject3Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedObject3StrategyEnum;
 }
 
 /**
@@ -20091,7 +20334,9 @@ export interface EventStreamCloudEventConnectionUpdatedObject3OptionsSubject {}
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedObject3OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedObject3OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedObject3StrategyEnum = {
@@ -20119,6 +20364,7 @@ export interface EventStreamCloudEventConnectionUpdatedObject4 {
     options?: Management.EventStreamCloudEventConnectionUpdatedObject4Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedObject4StrategyEnum;
 }
 
 /**
@@ -20197,7 +20443,9 @@ export type EventStreamCloudEventConnectionUpdatedObject4OptionsShouldTrustEmail
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedObject4OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedObject4OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedObject4StrategyEnum = {
@@ -20223,6 +20471,7 @@ export interface EventStreamCloudEventConnectionUpdatedObject5 {
     /** Defines the realms for which the connection will be used (ie: email domains). If the array is empty or the property is not specified, the connection name will be added as realm. */
     realms?: string[] | undefined;
     options?: Management.EventStreamCloudEventConnectionUpdatedObject5Options | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedObject5StrategyEnum;
 }
 
 /**
@@ -20300,7 +20549,9 @@ export type EventStreamCloudEventConnectionUpdatedObject5OptionsSetUserRootAttri
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedObject5OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedObject5OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedObject5StrategyEnum = {
@@ -20328,6 +20579,7 @@ export interface EventStreamCloudEventConnectionUpdatedObject6 {
     options?: Management.EventStreamCloudEventConnectionUpdatedObject6Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedObject6StrategyEnum;
 }
 
 /**
@@ -20422,7 +20674,9 @@ export type EventStreamCloudEventConnectionUpdatedObject6OptionsSetUserRootAttri
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedObject6OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedObject6OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedObject6StrategyEnum = {
@@ -20450,6 +20704,7 @@ export interface EventStreamCloudEventConnectionUpdatedObject7 {
     options?: Management.EventStreamCloudEventConnectionUpdatedObject7Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedObject7StrategyEnum;
 }
 
 /**
@@ -20572,7 +20827,9 @@ export type EventStreamCloudEventConnectionUpdatedObject7OptionsTenantDomainOne 
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedObject7OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedObject7OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The Azure AD claim to use as the unique user identifier. 'oid' (Object ID) is recommended for single-tenant connections and required for SCIM. 'sub' (Subject) is required for multi-tenant/common endpoint. Only applies with OpenID Connect protocol. */
 export const EventStreamCloudEventConnectionUpdatedObject7OptionsUseridAttributeEnum = {
@@ -20601,48 +20858,14 @@ export type EventStreamCloudEventConnectionUpdatedObject7StrategyEnum =
  * The event content as it was prior to the change described by this event, when applicable.
  */
 export type EventStreamCloudEventConnectionUpdatedPreviousObject =
-    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject.Oidc
-    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject.Okta
-    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject.Samlp
-    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject.Pingfederate
-    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject.Adfs
-    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject.Ad
-    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject.GoogleApps
-    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject.Waad;
-
-export namespace EventStreamCloudEventConnectionUpdatedPreviousObject {
-    export interface Oidc extends Management.EventStreamCloudEventConnectionUpdatedPreviousObject0 {
-        strategy: "oidc";
-    }
-
-    export interface Okta extends Management.EventStreamCloudEventConnectionUpdatedPreviousObject1 {
-        strategy: "okta";
-    }
-
-    export interface Samlp extends Management.EventStreamCloudEventConnectionUpdatedPreviousObject2 {
-        strategy: "samlp";
-    }
-
-    export interface Pingfederate extends Management.EventStreamCloudEventConnectionUpdatedPreviousObject3 {
-        strategy: "pingfederate";
-    }
-
-    export interface Adfs extends Management.EventStreamCloudEventConnectionUpdatedPreviousObject4 {
-        strategy: "adfs";
-    }
-
-    export interface Ad extends Management.EventStreamCloudEventConnectionUpdatedPreviousObject5 {
-        strategy: "ad";
-    }
-
-    export interface GoogleApps extends Management.EventStreamCloudEventConnectionUpdatedPreviousObject6 {
-        strategy: "google-apps";
-    }
-
-    export interface Waad extends Management.EventStreamCloudEventConnectionUpdatedPreviousObject7 {
-        strategy: "waad";
-    }
-}
+    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject0
+    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject1
+    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject2
+    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject3
+    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject4
+    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject5
+    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject6
+    | Management.EventStreamCloudEventConnectionUpdatedPreviousObject7;
 
 export interface EventStreamCloudEventConnectionUpdatedPreviousObject0 {
     authentication?: Management.EventStreamCloudEventConnectionUpdatedPreviousObject0Authentication | undefined;
@@ -20663,6 +20886,7 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject0 {
     options?: Management.EventStreamCloudEventConnectionUpdatedPreviousObject0Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedPreviousObject0StrategyEnum;
 }
 
 /**
@@ -20770,10 +20994,9 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject0OptionsAtt
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionUpdatedPreviousObject0OptionsAttributeMapAttributes = Record<
-    string,
-    unknown
->;
+export type EventStreamCloudEventConnectionUpdatedPreviousObject0OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=oidc. */
 export const EventStreamCloudEventConnectionUpdatedPreviousObject0OptionsAttributeMapMappingModeEnum = {
@@ -20972,7 +21195,9 @@ export type EventStreamCloudEventConnectionUpdatedPreviousObject0OptionsTypeEnum
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedPreviousObject0OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedPreviousObject0OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedPreviousObject0StrategyEnum = {
@@ -21000,6 +21225,7 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject1 {
     options?: Management.EventStreamCloudEventConnectionUpdatedPreviousObject1Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedPreviousObject1StrategyEnum;
 }
 
 /**
@@ -21106,10 +21332,9 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject1OptionsAtt
 /**
  * Object containing mapping details for incoming claims
  */
-export type EventStreamCloudEventConnectionUpdatedPreviousObject1OptionsAttributeMapAttributes = Record<
-    string,
-    unknown
->;
+export type EventStreamCloudEventConnectionUpdatedPreviousObject1OptionsAttributeMapAttributes = {
+    [key: string]: unknown;
+};
 
 /** Method used to map incoming claims when strategy=okta. */
 export const EventStreamCloudEventConnectionUpdatedPreviousObject1OptionsAttributeMapMappingModeEnum = {
@@ -21307,7 +21532,9 @@ export type EventStreamCloudEventConnectionUpdatedPreviousObject1OptionsTypeEnum
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedPreviousObject1OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedPreviousObject1OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedPreviousObject1StrategyEnum = {
@@ -21335,6 +21562,7 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject2 {
     options?: Management.EventStreamCloudEventConnectionUpdatedPreviousObject2Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedPreviousObject2StrategyEnum;
 }
 
 /**
@@ -21462,7 +21690,9 @@ export type EventStreamCloudEventConnectionUpdatedPreviousObject2OptionsDigestAl
 /**
  * Maps SAML assertion attributes from the identity provider to Auth0 user profile attributes. Format: { 'auth0_field': 'saml_attribute' } or { 'auth0_field': ['saml_attr1', 'saml_attr2'] } for fallback options. Merged with default mappings for email, name, given_name, family_name, and groups.
  */
-export type EventStreamCloudEventConnectionUpdatedPreviousObject2OptionsFieldsMap = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedPreviousObject2OptionsFieldsMap = {
+    [key: string]: unknown;
+};
 
 /**
  * Configuration for IdP-Initiated SAML Single Sign-On. When enabled, allows users to initiate login directly from their SAML identity provider without first visiting Auth0. The IdP must include the connection parameter in the post-back URL (Assertion Consumer Service URL).
@@ -21603,7 +21833,9 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject2OptionsSub
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedPreviousObject2OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedPreviousObject2OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedPreviousObject2StrategyEnum = {
@@ -21631,6 +21863,7 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject3 {
     options?: Management.EventStreamCloudEventConnectionUpdatedPreviousObject3Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedPreviousObject3StrategyEnum;
 }
 
 /**
@@ -21784,7 +22017,9 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject3OptionsSub
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedPreviousObject3OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedPreviousObject3OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedPreviousObject3StrategyEnum = {
@@ -21812,6 +22047,7 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject4 {
     options?: Management.EventStreamCloudEventConnectionUpdatedPreviousObject4Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedPreviousObject4StrategyEnum;
 }
 
 /**
@@ -21890,7 +22126,9 @@ export type EventStreamCloudEventConnectionUpdatedPreviousObject4OptionsShouldTr
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedPreviousObject4OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedPreviousObject4OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedPreviousObject4StrategyEnum = {
@@ -21916,6 +22154,7 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject5 {
     /** Defines the realms for which the connection will be used (ie: email domains). If the array is empty or the property is not specified, the connection name will be added as realm. */
     realms?: string[] | undefined;
     options?: Management.EventStreamCloudEventConnectionUpdatedPreviousObject5Options | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedPreviousObject5StrategyEnum;
 }
 
 /**
@@ -21993,7 +22232,9 @@ export type EventStreamCloudEventConnectionUpdatedPreviousObject5OptionsSetUserR
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedPreviousObject5OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedPreviousObject5OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedPreviousObject5StrategyEnum = {
@@ -22021,6 +22262,7 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject6 {
     options?: Management.EventStreamCloudEventConnectionUpdatedPreviousObject6Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedPreviousObject6StrategyEnum;
 }
 
 /**
@@ -22115,7 +22357,9 @@ export type EventStreamCloudEventConnectionUpdatedPreviousObject6OptionsSetUserR
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedPreviousObject6OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedPreviousObject6OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The connection strategy. */
 export const EventStreamCloudEventConnectionUpdatedPreviousObject6StrategyEnum = {
@@ -22143,6 +22387,7 @@ export interface EventStreamCloudEventConnectionUpdatedPreviousObject7 {
     options?: Management.EventStreamCloudEventConnectionUpdatedPreviousObject7Options | undefined;
     /** Enables showing a button for the connection in the login page (new experience only). If false, it will be usable only by HRD. Defaults to `false`. */
     show_as_button?: boolean | undefined;
+    strategy: Management.EventStreamCloudEventConnectionUpdatedPreviousObject7StrategyEnum;
 }
 
 /**
@@ -22267,7 +22512,9 @@ export type EventStreamCloudEventConnectionUpdatedPreviousObject7OptionsTenantDo
 /**
  * Additional parameters to include in authorization requests sent to the identity provider. Useful for passing custom claims, selecting specific identity sources, or configuring provider-specific behavior. See https://auth0.com/docs/authenticate/identity-providers/pass-parameters-to-idps
  */
-export type EventStreamCloudEventConnectionUpdatedPreviousObject7OptionsUpstreamParams = Record<string, unknown>;
+export type EventStreamCloudEventConnectionUpdatedPreviousObject7OptionsUpstreamParams = {
+    [key: string]: unknown;
+};
 
 /** The Azure AD claim to use as the unique user identifier. 'oid' (Object ID) is recommended for single-tenant connections and required for SCIM. 'sub' (Subject) is required for multi-tenant/common endpoint. Only applies with OpenID Connect protocol. */
 export const EventStreamCloudEventConnectionUpdatedPreviousObject7OptionsUseridAttributeEnum = {
@@ -22311,6 +22558,7 @@ export interface EventStreamCloudEventContext {
     connection?: Management.EventStreamCloudEventContextConnection | undefined;
     request?: Management.EventStreamCloudEventContextRequest | undefined;
     tenant: Management.EventStreamCloudEventContextTenant;
+    transaction?: Management.EventStreamCloudEventContextTransaction | undefined;
 }
 
 /**
@@ -22327,7 +22575,9 @@ export interface EventStreamCloudEventContextClient {
 /**
  * Client metadata.
  */
-export type EventStreamCloudEventContextClientMetadata = Record<string, unknown>;
+export type EventStreamCloudEventContextClientMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * The Auth0 Connection used for the authentication transaction that generated the event.
@@ -22391,9 +22641,76 @@ export interface EventStreamCloudEventContextTenant {
 }
 
 /**
+ * An auth transaction.
+ */
+export interface EventStreamCloudEventContextTransaction {
+    /** acr_values in the request. */
+    acr_values: string[];
+    /** The locale used for this transaction. */
+    locale: string;
+    /** Hint about the login identifier the user might use in this transaction. */
+    login_hint?: string | undefined;
+    /** Instructions indicating whether the user may be prompted for re-authentication and consent. */
+    prompt?: string[] | undefined;
+    protocol?: Management.EventStreamCloudEventContextTransactionProtocolEnum | undefined;
+    /** The URL to which the client will be redirected when the transaction completes. */
+    redirect_uri?: string | undefined;
+    /** The scopes requested. */
+    requested_scopes: string[];
+    response_mode?: Management.EventStreamCloudEventContextTransactionResponseModeEnum | undefined;
+    /** The kind of credential issued by this transaction. */
+    response_type?: Management.EventStreamCloudEventContextTransactionResponseTypeItemEnum[] | undefined;
+    /** The OAuth state parameter for this transaction. */
+    state?: string | undefined;
+    /** The ui_locales requested for this transaction. */
+    ui_locales: string[];
+}
+
+/** The protocol used for this transaction. */
+export const EventStreamCloudEventContextTransactionProtocolEnum = {
+    OidcBasicProfile: "oidc-basic-profile",
+    OidcImplicitProfile: "oidc-implicit-profile",
+    Oauth2DeviceCode: "oauth2-device-code",
+    Oauth2ResourceOwner: "oauth2-resource-owner",
+    Oauth2ResourceOwnerJwtBearer: "oauth2-resource-owner-jwt-bearer",
+    Oauth2Password: "oauth2-password",
+    Oauth2Webauthn: "oauth2-webauthn",
+    Oauth2AccessToken: "oauth2-access-token",
+    Oauth2RefreshToken: "oauth2-refresh-token",
+    Oauth2TokenExchange: "oauth2-token-exchange",
+    OidcHybridProfile: "oidc-hybrid-profile",
+    Samlp: "samlp",
+    Wsfed: "wsfed",
+    WstrustUsernamemixed: "wstrust-usernamemixed",
+} as const;
+export type EventStreamCloudEventContextTransactionProtocolEnum =
+    (typeof EventStreamCloudEventContextTransactionProtocolEnum)[keyof typeof EventStreamCloudEventContextTransactionProtocolEnum];
+
+/** This transaction's method for returning parameters from the Authorization Endpoint. */
+export const EventStreamCloudEventContextTransactionResponseModeEnum = {
+    Query: "query",
+    Fragment: "fragment",
+    FormPost: "form_post",
+    WebMessage: "web_message",
+} as const;
+export type EventStreamCloudEventContextTransactionResponseModeEnum =
+    (typeof EventStreamCloudEventContextTransactionResponseModeEnum)[keyof typeof EventStreamCloudEventContextTransactionResponseModeEnum];
+
+/** OAuth/OIDC response types. */
+export const EventStreamCloudEventContextTransactionResponseTypeItemEnum = {
+    Code: "code",
+    Token: "token",
+    IdToken: "id_token",
+} as const;
+export type EventStreamCloudEventContextTransactionResponseTypeItemEnum =
+    (typeof EventStreamCloudEventContextTransactionResponseTypeItemEnum)[keyof typeof EventStreamCloudEventContextTransactionResponseTypeItemEnum];
+
+/**
  * Event contents.
  */
-export type EventStreamCloudEventData = Record<string, unknown>;
+export type EventStreamCloudEventData = {
+    [key: string]: unknown;
+};
 
 /** Machine-readable error code. */
 export const EventStreamCloudEventErrorCodeEnum = {
@@ -22485,23 +22802,9 @@ export interface EventStreamCloudEventGroupCreatedData {
  * The event content.
  */
 export type EventStreamCloudEventGroupCreatedObject =
-    | Management.EventStreamCloudEventGroupCreatedObject.Connection
-    | Management.EventStreamCloudEventGroupCreatedObject.Organization
-    | Management.EventStreamCloudEventGroupCreatedObject.Tenant;
-
-export namespace EventStreamCloudEventGroupCreatedObject {
-    export interface Connection extends Management.EventStreamCloudEventGroupCreatedObject0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupCreatedObject1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupCreatedObject2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupCreatedObject0
+    | Management.EventStreamCloudEventGroupCreatedObject1
+    | Management.EventStreamCloudEventGroupCreatedObject2;
 
 /**
  * Represents a connection group entity.
@@ -22515,6 +22818,7 @@ export interface EventStreamCloudEventGroupCreatedObject0 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupCreatedObject0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -22538,6 +22842,7 @@ export interface EventStreamCloudEventGroupCreatedObject1 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupCreatedObject1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -22561,6 +22866,7 @@ export interface EventStreamCloudEventGroupCreatedObject2 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupCreatedObject2TypeEnum;
 }
 
 /** The type of the group. */
@@ -22574,23 +22880,9 @@ export type EventStreamCloudEventGroupCreatedObject2TypeEnum =
  * The event content as it was prior to the change described by this event, when applicable.
  */
 export type EventStreamCloudEventGroupCreatedPreviousObject =
-    | Management.EventStreamCloudEventGroupCreatedPreviousObject.Connection
-    | Management.EventStreamCloudEventGroupCreatedPreviousObject.Organization
-    | Management.EventStreamCloudEventGroupCreatedPreviousObject.Tenant;
-
-export namespace EventStreamCloudEventGroupCreatedPreviousObject {
-    export interface Connection extends Management.EventStreamCloudEventGroupCreatedPreviousObject0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupCreatedPreviousObject1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupCreatedPreviousObject2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupCreatedPreviousObject0
+    | Management.EventStreamCloudEventGroupCreatedPreviousObject1
+    | Management.EventStreamCloudEventGroupCreatedPreviousObject2;
 
 /**
  * Represents a connection group entity.
@@ -22604,6 +22896,7 @@ export interface EventStreamCloudEventGroupCreatedPreviousObject0 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupCreatedPreviousObject0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -22627,6 +22920,7 @@ export interface EventStreamCloudEventGroupCreatedPreviousObject1 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupCreatedPreviousObject1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -22650,6 +22944,7 @@ export interface EventStreamCloudEventGroupCreatedPreviousObject2 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupCreatedPreviousObject2TypeEnum;
 }
 
 /** The type of the group. */
@@ -22719,23 +23014,9 @@ export interface EventStreamCloudEventGroupDeletedData {
  * The event content.
  */
 export type EventStreamCloudEventGroupDeletedObject =
-    | Management.EventStreamCloudEventGroupDeletedObject.Connection
-    | Management.EventStreamCloudEventGroupDeletedObject.Organization
-    | Management.EventStreamCloudEventGroupDeletedObject.Tenant;
-
-export namespace EventStreamCloudEventGroupDeletedObject {
-    export interface Connection extends Management.EventStreamCloudEventGroupDeletedObject0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupDeletedObject1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupDeletedObject2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupDeletedObject0
+    | Management.EventStreamCloudEventGroupDeletedObject1
+    | Management.EventStreamCloudEventGroupDeletedObject2;
 
 /**
  * Connection group with updated_at timestamp
@@ -22749,6 +23030,7 @@ export interface EventStreamCloudEventGroupDeletedObject0 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupDeletedObject0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
@@ -22774,6 +23056,7 @@ export interface EventStreamCloudEventGroupDeletedObject1 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupDeletedObject1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
@@ -22799,6 +23082,7 @@ export interface EventStreamCloudEventGroupDeletedObject2 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupDeletedObject2TypeEnum;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
     updated_at: string;
 }
@@ -22814,23 +23098,9 @@ export type EventStreamCloudEventGroupDeletedObject2TypeEnum =
  * The event content as it was prior to the change described by this event, when applicable.
  */
 export type EventStreamCloudEventGroupDeletedPreviousObject =
-    | Management.EventStreamCloudEventGroupDeletedPreviousObject.Connection
-    | Management.EventStreamCloudEventGroupDeletedPreviousObject.Organization
-    | Management.EventStreamCloudEventGroupDeletedPreviousObject.Tenant;
-
-export namespace EventStreamCloudEventGroupDeletedPreviousObject {
-    export interface Connection extends Management.EventStreamCloudEventGroupDeletedPreviousObject0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupDeletedPreviousObject1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupDeletedPreviousObject2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupDeletedPreviousObject0
+    | Management.EventStreamCloudEventGroupDeletedPreviousObject1
+    | Management.EventStreamCloudEventGroupDeletedPreviousObject2;
 
 /**
  * Connection group with updated_at timestamp
@@ -22844,6 +23114,7 @@ export interface EventStreamCloudEventGroupDeletedPreviousObject0 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupDeletedPreviousObject0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
@@ -22869,6 +23140,7 @@ export interface EventStreamCloudEventGroupDeletedPreviousObject1 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupDeletedPreviousObject1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
@@ -22894,6 +23166,7 @@ export interface EventStreamCloudEventGroupDeletedPreviousObject2 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupDeletedPreviousObject2TypeEnum;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
     updated_at: string;
 }
@@ -22973,23 +23246,9 @@ export interface EventStreamCloudEventGroupMemberAddedObject {
  * The group the member belongs to.
  */
 export type EventStreamCloudEventGroupMemberAddedObjectGroup =
-    | Management.EventStreamCloudEventGroupMemberAddedObjectGroup.Connection
-    | Management.EventStreamCloudEventGroupMemberAddedObjectGroup.Organization
-    | Management.EventStreamCloudEventGroupMemberAddedObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventGroupMemberAddedObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventGroupMemberAddedObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupMemberAddedObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupMemberAddedObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupMemberAddedObjectGroup0
+    | Management.EventStreamCloudEventGroupMemberAddedObjectGroup1
+    | Management.EventStreamCloudEventGroupMemberAddedObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -22999,6 +23258,7 @@ export interface EventStreamCloudEventGroupMemberAddedObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberAddedObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -23018,6 +23278,7 @@ export interface EventStreamCloudEventGroupMemberAddedObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberAddedObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -23037,6 +23298,7 @@ export interface EventStreamCloudEventGroupMemberAddedObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberAddedObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -23050,23 +23312,14 @@ export type EventStreamCloudEventGroupMemberAddedObjectGroup2TypeEnum =
  * The member that is a part of the group.
  */
 export type EventStreamCloudEventGroupMemberAddedObjectMember =
-    | Management.EventStreamCloudEventGroupMemberAddedObjectMember.User
-    | Management.EventStreamCloudEventGroupMemberAddedObjectMember.Connection;
-
-export namespace EventStreamCloudEventGroupMemberAddedObjectMember {
-    export interface User extends Management.EventStreamCloudEventGroupMemberAddedObjectMember0 {
-        member_type: "user";
-    }
-
-    export interface Connection extends Management.EventStreamCloudEventGroupMemberAddedObjectMember1 {
-        member_type: "connection";
-    }
-}
+    | Management.EventStreamCloudEventGroupMemberAddedObjectMember0
+    | Management.EventStreamCloudEventGroupMemberAddedObjectMember1;
 
 /**
  * A group member of member_type user
  */
 export interface EventStreamCloudEventGroupMemberAddedObjectMember0 {
+    member_type: Management.EventStreamCloudEventGroupMemberAddedObjectMember0MemberTypeEnum;
     /** The user's unique identifier */
     id: string;
 }
@@ -23082,6 +23335,7 @@ export type EventStreamCloudEventGroupMemberAddedObjectMember0MemberTypeEnum =
  * A group member of member_type group
  */
 export interface EventStreamCloudEventGroupMemberAddedObjectMember1 {
+    member_type: Management.EventStreamCloudEventGroupMemberAddedObjectMember1MemberTypeEnum;
     /** The connection member's unique identifier */
     id: string;
     /** The type of the connection */
@@ -23109,23 +23363,9 @@ export interface EventStreamCloudEventGroupMemberAddedPreviousObject {
  * The group the member belongs to.
  */
 export type EventStreamCloudEventGroupMemberAddedPreviousObjectGroup =
-    | Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup.Connection
-    | Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup.Organization
-    | Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventGroupMemberAddedPreviousObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup0
+    | Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup1
+    | Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -23135,6 +23375,7 @@ export interface EventStreamCloudEventGroupMemberAddedPreviousObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -23154,6 +23395,7 @@ export interface EventStreamCloudEventGroupMemberAddedPreviousObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -23173,6 +23415,7 @@ export interface EventStreamCloudEventGroupMemberAddedPreviousObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberAddedPreviousObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -23186,23 +23429,14 @@ export type EventStreamCloudEventGroupMemberAddedPreviousObjectGroup2TypeEnum =
  * The member that is a part of the group.
  */
 export type EventStreamCloudEventGroupMemberAddedPreviousObjectMember =
-    | Management.EventStreamCloudEventGroupMemberAddedPreviousObjectMember.User
-    | Management.EventStreamCloudEventGroupMemberAddedPreviousObjectMember.Connection;
-
-export namespace EventStreamCloudEventGroupMemberAddedPreviousObjectMember {
-    export interface User extends Management.EventStreamCloudEventGroupMemberAddedPreviousObjectMember0 {
-        member_type: "user";
-    }
-
-    export interface Connection extends Management.EventStreamCloudEventGroupMemberAddedPreviousObjectMember1 {
-        member_type: "connection";
-    }
-}
+    | Management.EventStreamCloudEventGroupMemberAddedPreviousObjectMember0
+    | Management.EventStreamCloudEventGroupMemberAddedPreviousObjectMember1;
 
 /**
  * A group member of member_type user
  */
 export interface EventStreamCloudEventGroupMemberAddedPreviousObjectMember0 {
+    member_type: Management.EventStreamCloudEventGroupMemberAddedPreviousObjectMember0MemberTypeEnum;
     /** The user's unique identifier */
     id: string;
 }
@@ -23218,6 +23452,7 @@ export type EventStreamCloudEventGroupMemberAddedPreviousObjectMember0MemberType
  * A group member of member_type group
  */
 export interface EventStreamCloudEventGroupMemberAddedPreviousObjectMember1 {
+    member_type: Management.EventStreamCloudEventGroupMemberAddedPreviousObjectMember1MemberTypeEnum;
     /** The connection member's unique identifier */
     id: string;
     /** The type of the connection */
@@ -23301,23 +23536,9 @@ export interface EventStreamCloudEventGroupMemberDeletedObject {
  * The group the member belongs to.
  */
 export type EventStreamCloudEventGroupMemberDeletedObjectGroup =
-    | Management.EventStreamCloudEventGroupMemberDeletedObjectGroup.Connection
-    | Management.EventStreamCloudEventGroupMemberDeletedObjectGroup.Organization
-    | Management.EventStreamCloudEventGroupMemberDeletedObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventGroupMemberDeletedObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventGroupMemberDeletedObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupMemberDeletedObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupMemberDeletedObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupMemberDeletedObjectGroup0
+    | Management.EventStreamCloudEventGroupMemberDeletedObjectGroup1
+    | Management.EventStreamCloudEventGroupMemberDeletedObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -23327,6 +23548,7 @@ export interface EventStreamCloudEventGroupMemberDeletedObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberDeletedObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -23346,6 +23568,7 @@ export interface EventStreamCloudEventGroupMemberDeletedObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberDeletedObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -23365,6 +23588,7 @@ export interface EventStreamCloudEventGroupMemberDeletedObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberDeletedObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -23378,23 +23602,14 @@ export type EventStreamCloudEventGroupMemberDeletedObjectGroup2TypeEnum =
  * The member that is a part of the group.
  */
 export type EventStreamCloudEventGroupMemberDeletedObjectMember =
-    | Management.EventStreamCloudEventGroupMemberDeletedObjectMember.User
-    | Management.EventStreamCloudEventGroupMemberDeletedObjectMember.Connection;
-
-export namespace EventStreamCloudEventGroupMemberDeletedObjectMember {
-    export interface User extends Management.EventStreamCloudEventGroupMemberDeletedObjectMember0 {
-        member_type: "user";
-    }
-
-    export interface Connection extends Management.EventStreamCloudEventGroupMemberDeletedObjectMember1 {
-        member_type: "connection";
-    }
-}
+    | Management.EventStreamCloudEventGroupMemberDeletedObjectMember0
+    | Management.EventStreamCloudEventGroupMemberDeletedObjectMember1;
 
 /**
  * A group member of member_type user
  */
 export interface EventStreamCloudEventGroupMemberDeletedObjectMember0 {
+    member_type: Management.EventStreamCloudEventGroupMemberDeletedObjectMember0MemberTypeEnum;
     /** The user's unique identifier */
     id: string;
 }
@@ -23410,6 +23625,7 @@ export type EventStreamCloudEventGroupMemberDeletedObjectMember0MemberTypeEnum =
  * A group member of member_type group
  */
 export interface EventStreamCloudEventGroupMemberDeletedObjectMember1 {
+    member_type: Management.EventStreamCloudEventGroupMemberDeletedObjectMember1MemberTypeEnum;
     /** The connection member's unique identifier */
     id: string;
     /** The type of the connection */
@@ -23437,23 +23653,9 @@ export interface EventStreamCloudEventGroupMemberDeletedPreviousObject {
  * The group the member belongs to.
  */
 export type EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup =
-    | Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup.Connection
-    | Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup.Organization
-    | Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup0
+    | Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup1
+    | Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -23463,6 +23665,7 @@ export interface EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -23482,6 +23685,7 @@ export interface EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -23501,6 +23705,7 @@ export interface EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -23514,23 +23719,14 @@ export type EventStreamCloudEventGroupMemberDeletedPreviousObjectGroup2TypeEnum 
  * The member that is a part of the group.
  */
 export type EventStreamCloudEventGroupMemberDeletedPreviousObjectMember =
-    | Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectMember.User
-    | Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectMember.Connection;
-
-export namespace EventStreamCloudEventGroupMemberDeletedPreviousObjectMember {
-    export interface User extends Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectMember0 {
-        member_type: "user";
-    }
-
-    export interface Connection extends Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectMember1 {
-        member_type: "connection";
-    }
-}
+    | Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectMember0
+    | Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectMember1;
 
 /**
  * A group member of member_type user
  */
 export interface EventStreamCloudEventGroupMemberDeletedPreviousObjectMember0 {
+    member_type: Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectMember0MemberTypeEnum;
     /** The user's unique identifier */
     id: string;
 }
@@ -23546,6 +23742,7 @@ export type EventStreamCloudEventGroupMemberDeletedPreviousObjectMember0MemberTy
  * A group member of member_type group
  */
 export interface EventStreamCloudEventGroupMemberDeletedPreviousObjectMember1 {
+    member_type: Management.EventStreamCloudEventGroupMemberDeletedPreviousObjectMember1MemberTypeEnum;
     /** The connection member's unique identifier */
     id: string;
     /** The type of the connection */
@@ -23631,23 +23828,9 @@ export interface EventStreamCloudEventGroupRoleAssignedObject {
  * The group the role is assigned to.
  */
 export type EventStreamCloudEventGroupRoleAssignedObjectGroup =
-    | Management.EventStreamCloudEventGroupRoleAssignedObjectGroup.Connection
-    | Management.EventStreamCloudEventGroupRoleAssignedObjectGroup.Organization
-    | Management.EventStreamCloudEventGroupRoleAssignedObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventGroupRoleAssignedObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventGroupRoleAssignedObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupRoleAssignedObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupRoleAssignedObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupRoleAssignedObjectGroup0
+    | Management.EventStreamCloudEventGroupRoleAssignedObjectGroup1
+    | Management.EventStreamCloudEventGroupRoleAssignedObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -23657,6 +23840,7 @@ export interface EventStreamCloudEventGroupRoleAssignedObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleAssignedObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -23676,6 +23860,7 @@ export interface EventStreamCloudEventGroupRoleAssignedObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleAssignedObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -23695,6 +23880,7 @@ export interface EventStreamCloudEventGroupRoleAssignedObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleAssignedObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -23728,23 +23914,9 @@ export interface EventStreamCloudEventGroupRoleAssignedPreviousObject {
  * The group the role is assigned to.
  */
 export type EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup =
-    | Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup.Connection
-    | Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup.Organization
-    | Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup0
+    | Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup1
+    | Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -23754,6 +23926,7 @@ export interface EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -23773,6 +23946,7 @@ export interface EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -23792,6 +23966,7 @@ export interface EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleAssignedPreviousObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -23881,23 +24056,9 @@ export interface EventStreamCloudEventGroupRoleDeletedObject {
  * The group the role is removed from.
  */
 export type EventStreamCloudEventGroupRoleDeletedObjectGroup =
-    | Management.EventStreamCloudEventGroupRoleDeletedObjectGroup.Connection
-    | Management.EventStreamCloudEventGroupRoleDeletedObjectGroup.Organization
-    | Management.EventStreamCloudEventGroupRoleDeletedObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventGroupRoleDeletedObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventGroupRoleDeletedObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupRoleDeletedObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupRoleDeletedObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupRoleDeletedObjectGroup0
+    | Management.EventStreamCloudEventGroupRoleDeletedObjectGroup1
+    | Management.EventStreamCloudEventGroupRoleDeletedObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -23907,6 +24068,7 @@ export interface EventStreamCloudEventGroupRoleDeletedObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleDeletedObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -23926,6 +24088,7 @@ export interface EventStreamCloudEventGroupRoleDeletedObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleDeletedObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -23945,6 +24108,7 @@ export interface EventStreamCloudEventGroupRoleDeletedObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleDeletedObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -23976,23 +24140,9 @@ export interface EventStreamCloudEventGroupRoleDeletedPreviousObject {
  * The group the role is assigned to.
  */
 export type EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup =
-    | Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup.Connection
-    | Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup.Organization
-    | Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup0
+    | Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup1
+    | Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -24002,6 +24152,7 @@ export interface EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -24021,6 +24172,7 @@ export interface EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -24040,6 +24192,7 @@ export interface EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventGroupRoleDeletedPreviousObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -24119,23 +24272,9 @@ export interface EventStreamCloudEventGroupUpdatedData {
  * The event content.
  */
 export type EventStreamCloudEventGroupUpdatedObject =
-    | Management.EventStreamCloudEventGroupUpdatedObject.Connection
-    | Management.EventStreamCloudEventGroupUpdatedObject.Organization
-    | Management.EventStreamCloudEventGroupUpdatedObject.Tenant;
-
-export namespace EventStreamCloudEventGroupUpdatedObject {
-    export interface Connection extends Management.EventStreamCloudEventGroupUpdatedObject0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupUpdatedObject1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupUpdatedObject2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupUpdatedObject0
+    | Management.EventStreamCloudEventGroupUpdatedObject1
+    | Management.EventStreamCloudEventGroupUpdatedObject2;
 
 /**
  * Connection group with updated_at timestamp
@@ -24149,6 +24288,7 @@ export interface EventStreamCloudEventGroupUpdatedObject0 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupUpdatedObject0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
@@ -24174,6 +24314,7 @@ export interface EventStreamCloudEventGroupUpdatedObject1 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupUpdatedObject1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
@@ -24199,6 +24340,7 @@ export interface EventStreamCloudEventGroupUpdatedObject2 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupUpdatedObject2TypeEnum;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
     updated_at: string;
 }
@@ -24214,23 +24356,9 @@ export type EventStreamCloudEventGroupUpdatedObject2TypeEnum =
  * The event content as it was prior to the change described by this event, when applicable.
  */
 export type EventStreamCloudEventGroupUpdatedPreviousObject =
-    | Management.EventStreamCloudEventGroupUpdatedPreviousObject.Connection
-    | Management.EventStreamCloudEventGroupUpdatedPreviousObject.Organization
-    | Management.EventStreamCloudEventGroupUpdatedPreviousObject.Tenant;
-
-export namespace EventStreamCloudEventGroupUpdatedPreviousObject {
-    export interface Connection extends Management.EventStreamCloudEventGroupUpdatedPreviousObject0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventGroupUpdatedPreviousObject1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventGroupUpdatedPreviousObject2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventGroupUpdatedPreviousObject0
+    | Management.EventStreamCloudEventGroupUpdatedPreviousObject1
+    | Management.EventStreamCloudEventGroupUpdatedPreviousObject2;
 
 /**
  * Connection group with updated_at timestamp
@@ -24244,6 +24372,7 @@ export interface EventStreamCloudEventGroupUpdatedPreviousObject0 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupUpdatedPreviousObject0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
@@ -24269,6 +24398,7 @@ export interface EventStreamCloudEventGroupUpdatedPreviousObject1 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupUpdatedPreviousObject1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
@@ -24294,6 +24424,7 @@ export interface EventStreamCloudEventGroupUpdatedPreviousObject2 {
     external_id?: string | undefined;
     /** Date and time when this entity was created (ISO_8601 format). */
     created_at: string;
+    type: Management.EventStreamCloudEventGroupUpdatedPreviousObject2TypeEnum;
     /** Date and time when this entity was last updated/modified (ISO_8601 format). */
     updated_at: string;
 }
@@ -24326,6 +24457,320 @@ export const EventStreamCloudEventOffsetOnlyMessageTypeEnum = {
 } as const;
 export type EventStreamCloudEventOffsetOnlyMessageTypeEnum =
     (typeof EventStreamCloudEventOffsetOnlyMessageTypeEnum)[keyof typeof EventStreamCloudEventOffsetOnlyMessageTypeEnum];
+
+/**
+ * SSE message for organization.client.added.
+ */
+export interface EventStreamCloudEventOrgClientAdded {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventOrgClientAddedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a client is added to an organization.
+ */
+export interface EventStreamCloudEventOrgClientAddedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventOrgClientAddedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventOrgClientAddedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventOrgClientAddedCloudEventTypeEnum = {
+    OrganizationClientAdded: "organization.client.added",
+} as const;
+export type EventStreamCloudEventOrgClientAddedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventOrgClientAddedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventOrgClientAddedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventOrgClientAddedData {
+    object: Management.EventStreamCloudEventOrgClientAddedObject;
+    previous_object?: Management.EventStreamCloudEventOrgClientAddedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventOrgClientAddedObject {
+    organization: Management.EventStreamCloudEventOrgClientAddedObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientAddedObjectClient;
+    /** When true, this client is used for member access to the organization. */
+    use_for_member_access?: boolean | undefined;
+}
+
+export interface EventStreamCloudEventOrgClientAddedObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientAddedObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventOrgClientAddedPreviousObject {
+    organization: Management.EventStreamCloudEventOrgClientAddedPreviousObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientAddedPreviousObjectClient;
+    /** When true, this client is used for member access to the organization. */
+    use_for_member_access?: boolean | undefined;
+}
+
+export interface EventStreamCloudEventOrgClientAddedPreviousObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientAddedPreviousObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventOrgClientAddedTypeEnum = {
+    OrganizationClientAdded: "organization.client.added",
+} as const;
+export type EventStreamCloudEventOrgClientAddedTypeEnum =
+    (typeof EventStreamCloudEventOrgClientAddedTypeEnum)[keyof typeof EventStreamCloudEventOrgClientAddedTypeEnum];
+
+/**
+ * SSE message for organization.client.removed.
+ */
+export interface EventStreamCloudEventOrgClientRemoved {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventOrgClientRemovedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a client is removed from an organization.
+ */
+export interface EventStreamCloudEventOrgClientRemovedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventOrgClientRemovedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventOrgClientRemovedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventOrgClientRemovedCloudEventTypeEnum = {
+    OrganizationClientRemoved: "organization.client.removed",
+} as const;
+export type EventStreamCloudEventOrgClientRemovedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventOrgClientRemovedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventOrgClientRemovedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventOrgClientRemovedData {
+    object: Management.EventStreamCloudEventOrgClientRemovedObject;
+    previous_object?: Management.EventStreamCloudEventOrgClientRemovedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventOrgClientRemovedObject {
+    organization: Management.EventStreamCloudEventOrgClientRemovedObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientRemovedObjectClient;
+}
+
+export interface EventStreamCloudEventOrgClientRemovedObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientRemovedObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventOrgClientRemovedPreviousObject {
+    organization: Management.EventStreamCloudEventOrgClientRemovedPreviousObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientRemovedPreviousObjectClient;
+}
+
+export interface EventStreamCloudEventOrgClientRemovedPreviousObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientRemovedPreviousObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventOrgClientRemovedTypeEnum = {
+    OrganizationClientRemoved: "organization.client.removed",
+} as const;
+export type EventStreamCloudEventOrgClientRemovedTypeEnum =
+    (typeof EventStreamCloudEventOrgClientRemovedTypeEnum)[keyof typeof EventStreamCloudEventOrgClientRemovedTypeEnum];
+
+/**
+ * SSE message for organization.client.updated.
+ */
+export interface EventStreamCloudEventOrgClientUpdated {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventOrgClientUpdatedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when an organization client is updated.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventOrgClientUpdatedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventOrgClientUpdatedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventOrgClientUpdatedCloudEventTypeEnum = {
+    OrganizationClientUpdated: "organization.client.updated",
+} as const;
+export type EventStreamCloudEventOrgClientUpdatedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventOrgClientUpdatedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventOrgClientUpdatedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedData {
+    object: Management.EventStreamCloudEventOrgClientUpdatedObject;
+    previous_object?: Management.EventStreamCloudEventOrgClientUpdatedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedObject {
+    organization: Management.EventStreamCloudEventOrgClientUpdatedObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientUpdatedObjectClient;
+    /** When true, this client is used for member access to the organization. */
+    use_for_member_access?: boolean | undefined;
+}
+
+export interface EventStreamCloudEventOrgClientUpdatedObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedPreviousObject {
+    organization: Management.EventStreamCloudEventOrgClientUpdatedPreviousObjectOrganization;
+    client: Management.EventStreamCloudEventOrgClientUpdatedPreviousObjectClient;
+    /** When true, this client is used for member access to the organization. */
+    use_for_member_access?: boolean | undefined;
+}
+
+export interface EventStreamCloudEventOrgClientUpdatedPreviousObjectClient {
+    /** The ID of the client. */
+    id: string;
+}
+
+/**
+ * Information about an Auth0 Organization.
+ */
+export interface EventStreamCloudEventOrgClientUpdatedPreviousObjectOrganization {
+    /** The human-readable identifier for the organization that will be used by end-users to direct them to their organization in your application.. */
+    name?: string | undefined;
+    /** ID of the organization. */
+    id: string;
+}
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventOrgClientUpdatedTypeEnum = {
+    OrganizationClientUpdated: "organization.client.updated",
+} as const;
+export type EventStreamCloudEventOrgClientUpdatedTypeEnum =
+    (typeof EventStreamCloudEventOrgClientUpdatedTypeEnum)[keyof typeof EventStreamCloudEventOrgClientUpdatedTypeEnum];
 
 /**
  * SSE message for organization.connection.added.
@@ -25054,6 +25499,8 @@ export interface EventStreamCloudEventOrgCreatedObject {
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgCreatedObjectMetadata | undefined;
     branding?: Management.EventStreamCloudEventOrgCreatedObjectBranding | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
@@ -25078,7 +25525,9 @@ export interface EventStreamCloudEventOrgCreatedObjectBrandingColors {
 /**
  * The metadata associated with the organization.
  */
-export type EventStreamCloudEventOrgCreatedObjectMetadata = Record<string, unknown>;
+export type EventStreamCloudEventOrgCreatedObjectMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * The event content as it was prior to the change described by this event, when applicable.
@@ -25092,6 +25541,8 @@ export interface EventStreamCloudEventOrgCreatedPreviousObject {
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgCreatedPreviousObjectMetadata | undefined;
     branding?: Management.EventStreamCloudEventOrgCreatedPreviousObjectBranding | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
@@ -25116,7 +25567,9 @@ export interface EventStreamCloudEventOrgCreatedPreviousObjectBrandingColors {
 /**
  * The metadata associated with the organization.
  */
-export type EventStreamCloudEventOrgCreatedPreviousObjectMetadata = Record<string, unknown>;
+export type EventStreamCloudEventOrgCreatedPreviousObjectMetadata = {
+    [key: string]: unknown;
+};
 
 /** The event type (injected from the SSE event field). */
 export const EventStreamCloudEventOrgCreatedTypeEnum = {
@@ -25185,12 +25638,16 @@ export interface EventStreamCloudEventOrgDeletedObject {
     /** If set, the name that will be displayed to end-users for this organization in any interaction with them. */
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgDeletedObjectMetadata | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
  * The metadata associated with the organization.
  */
-export type EventStreamCloudEventOrgDeletedObjectMetadata = Record<string, unknown>;
+export type EventStreamCloudEventOrgDeletedObjectMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * The event content as it was prior to the change described by this event, when applicable.
@@ -25203,12 +25660,16 @@ export interface EventStreamCloudEventOrgDeletedPreviousObject {
     /** If set, the name that will be displayed to end-users for this organization in any interaction with them. */
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgDeletedPreviousObjectMetadata | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
  * The metadata associated with the organization.
  */
-export type EventStreamCloudEventOrgDeletedPreviousObjectMetadata = Record<string, unknown>;
+export type EventStreamCloudEventOrgDeletedPreviousObjectMetadata = {
+    [key: string]: unknown;
+};
 
 /** The event type (injected from the SSE event field). */
 export const EventStreamCloudEventOrgDeletedTypeEnum = {
@@ -25281,23 +25742,9 @@ export interface EventStreamCloudEventOrgGroupRoleAssignedObject {
  * The group the role is assigned to.
  */
 export type EventStreamCloudEventOrgGroupRoleAssignedObjectGroup =
-    | Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup.Connection
-    | Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup.Organization
-    | Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventOrgGroupRoleAssignedObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup0
+    | Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup1
+    | Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -25307,6 +25754,7 @@ export interface EventStreamCloudEventOrgGroupRoleAssignedObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -25326,6 +25774,7 @@ export interface EventStreamCloudEventOrgGroupRoleAssignedObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -25345,6 +25794,7 @@ export interface EventStreamCloudEventOrgGroupRoleAssignedObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleAssignedObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -25387,23 +25837,9 @@ export interface EventStreamCloudEventOrgGroupRoleAssignedPreviousObject {
  * The group the role is assigned to.
  */
 export type EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup =
-    | Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup.Connection
-    | Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup.Organization
-    | Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup0
+    | Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup1
+    | Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -25413,6 +25849,7 @@ export interface EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -25432,6 +25869,7 @@ export interface EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -25451,6 +25889,7 @@ export interface EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleAssignedPreviousObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -25549,23 +25988,9 @@ export interface EventStreamCloudEventOrgGroupRoleDeletedObject {
  * The group the role is removed from.
  */
 export type EventStreamCloudEventOrgGroupRoleDeletedObjectGroup =
-    | Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup.Connection
-    | Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup.Organization
-    | Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventOrgGroupRoleDeletedObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup0
+    | Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup1
+    | Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -25575,6 +26000,7 @@ export interface EventStreamCloudEventOrgGroupRoleDeletedObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -25594,6 +26020,7 @@ export interface EventStreamCloudEventOrgGroupRoleDeletedObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -25613,6 +26040,7 @@ export interface EventStreamCloudEventOrgGroupRoleDeletedObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleDeletedObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -25653,23 +26081,9 @@ export interface EventStreamCloudEventOrgGroupRoleDeletedPreviousObject {
  * The group the role is assigned to.
  */
 export type EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup =
-    | Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup.Connection
-    | Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup.Organization
-    | Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup.Tenant;
-
-export namespace EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup {
-    export interface Connection extends Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup0 {
-        type: "connection";
-    }
-
-    export interface Organization extends Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup1 {
-        type: "organization";
-    }
-
-    export interface Tenant extends Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup2 {
-        type: "tenant";
-    }
-}
+    | Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup0
+    | Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup1
+    | Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup2;
 
 /**
  * Reference to a connection group
@@ -25679,6 +26093,7 @@ export interface EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup0 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup0TypeEnum;
     /** The connection ID associated with the group. */
     connection_id: string;
 }
@@ -25698,6 +26113,7 @@ export interface EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup1 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup1TypeEnum;
     /** The organization ID associated with the group. */
     organization_id: string;
 }
@@ -25717,6 +26133,7 @@ export interface EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup2 {
     id: string;
     /** The external identifier for the group. */
     external_id?: string | undefined;
+    type: Management.EventStreamCloudEventOrgGroupRoleDeletedPreviousObjectGroup2TypeEnum;
 }
 
 /** The type of the group. */
@@ -26296,6 +26713,8 @@ export interface EventStreamCloudEventOrgUpdatedObject {
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgUpdatedObjectMetadata | undefined;
     branding?: Management.EventStreamCloudEventOrgUpdatedObjectBranding | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
@@ -26320,7 +26739,9 @@ export interface EventStreamCloudEventOrgUpdatedObjectBrandingColors {
 /**
  * The metadata associated with the organization.
  */
-export type EventStreamCloudEventOrgUpdatedObjectMetadata = Record<string, unknown>;
+export type EventStreamCloudEventOrgUpdatedObjectMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * The event content as it was prior to the change described by this event, when applicable.
@@ -26334,6 +26755,8 @@ export interface EventStreamCloudEventOrgUpdatedPreviousObject {
     display_name?: string | undefined;
     metadata?: Management.EventStreamCloudEventOrgUpdatedPreviousObjectMetadata | undefined;
     branding?: Management.EventStreamCloudEventOrgUpdatedPreviousObjectBranding | undefined;
+    /** Whether app entitlement is active for this organization. */
+    is_app_entitlement_active?: boolean | undefined;
 }
 
 /**
@@ -26358,7 +26781,9 @@ export interface EventStreamCloudEventOrgUpdatedPreviousObjectBrandingColors {
 /**
  * The metadata associated with the organization.
  */
-export type EventStreamCloudEventOrgUpdatedPreviousObjectMetadata = Record<string, unknown>;
+export type EventStreamCloudEventOrgUpdatedPreviousObjectMetadata = {
+    [key: string]: unknown;
+};
 
 /** The event type (injected from the SSE event field). */
 export const EventStreamCloudEventOrgUpdatedTypeEnum = {
@@ -26366,6 +26791,462 @@ export const EventStreamCloudEventOrgUpdatedTypeEnum = {
 } as const;
 export type EventStreamCloudEventOrgUpdatedTypeEnum =
     (typeof EventStreamCloudEventOrgUpdatedTypeEnum)[keyof typeof EventStreamCloudEventOrgUpdatedTypeEnum];
+
+/**
+ * SSE message for role.created.
+ */
+export interface EventStreamCloudEventRoleCreated {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventRoleCreatedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a role is created.
+ */
+export interface EventStreamCloudEventRoleCreatedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventRoleCreatedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventRoleCreatedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventRoleCreatedCloudEventTypeEnum = {
+    RoleCreated: "role.created",
+} as const;
+export type EventStreamCloudEventRoleCreatedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventRoleCreatedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventRoleCreatedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventRoleCreatedData {
+    object: Management.EventStreamCloudEventRoleCreatedObject;
+    previous_object?: Management.EventStreamCloudEventRoleCreatedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventRoleCreatedObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleCreatedObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleCreatedObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleCreatedObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleCreatedObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleCreatedObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleCreatedObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleCreatedObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleCreatedObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleCreatedObjectType =
+    | Management.EventStreamCloudEventRoleCreatedObjectType0Enum
+    | Management.EventStreamCloudEventRoleCreatedObjectType1Enum;
+
+export const EventStreamCloudEventRoleCreatedObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleCreatedObjectType0Enum =
+    (typeof EventStreamCloudEventRoleCreatedObjectType0Enum)[keyof typeof EventStreamCloudEventRoleCreatedObjectType0Enum];
+
+export const EventStreamCloudEventRoleCreatedObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleCreatedObjectType1Enum =
+    (typeof EventStreamCloudEventRoleCreatedObjectType1Enum)[keyof typeof EventStreamCloudEventRoleCreatedObjectType1Enum];
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventRoleCreatedPreviousObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleCreatedPreviousObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleCreatedPreviousObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleCreatedPreviousObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleCreatedPreviousObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleCreatedPreviousObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleCreatedPreviousObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleCreatedPreviousObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleCreatedPreviousObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleCreatedPreviousObjectType =
+    | Management.EventStreamCloudEventRoleCreatedPreviousObjectType0Enum
+    | Management.EventStreamCloudEventRoleCreatedPreviousObjectType1Enum;
+
+export const EventStreamCloudEventRoleCreatedPreviousObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleCreatedPreviousObjectType0Enum =
+    (typeof EventStreamCloudEventRoleCreatedPreviousObjectType0Enum)[keyof typeof EventStreamCloudEventRoleCreatedPreviousObjectType0Enum];
+
+export const EventStreamCloudEventRoleCreatedPreviousObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleCreatedPreviousObjectType1Enum =
+    (typeof EventStreamCloudEventRoleCreatedPreviousObjectType1Enum)[keyof typeof EventStreamCloudEventRoleCreatedPreviousObjectType1Enum];
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventRoleCreatedTypeEnum = {
+    RoleCreated: "role.created",
+} as const;
+export type EventStreamCloudEventRoleCreatedTypeEnum =
+    (typeof EventStreamCloudEventRoleCreatedTypeEnum)[keyof typeof EventStreamCloudEventRoleCreatedTypeEnum];
+
+/**
+ * SSE message for role.deleted.
+ */
+export interface EventStreamCloudEventRoleDeleted {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventRoleDeletedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a role is deleted.
+ */
+export interface EventStreamCloudEventRoleDeletedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventRoleDeletedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventRoleDeletedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventRoleDeletedCloudEventTypeEnum = {
+    RoleDeleted: "role.deleted",
+} as const;
+export type EventStreamCloudEventRoleDeletedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventRoleDeletedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventRoleDeletedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventRoleDeletedData {
+    object: Management.EventStreamCloudEventRoleDeletedObject;
+    previous_object?: Management.EventStreamCloudEventRoleDeletedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventRoleDeletedObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleDeletedObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleDeletedObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleDeletedObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleDeletedObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleDeletedObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleDeletedObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleDeletedObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleDeletedObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleDeletedObjectType =
+    | Management.EventStreamCloudEventRoleDeletedObjectType0Enum
+    | Management.EventStreamCloudEventRoleDeletedObjectType1Enum;
+
+export const EventStreamCloudEventRoleDeletedObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleDeletedObjectType0Enum =
+    (typeof EventStreamCloudEventRoleDeletedObjectType0Enum)[keyof typeof EventStreamCloudEventRoleDeletedObjectType0Enum];
+
+export const EventStreamCloudEventRoleDeletedObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleDeletedObjectType1Enum =
+    (typeof EventStreamCloudEventRoleDeletedObjectType1Enum)[keyof typeof EventStreamCloudEventRoleDeletedObjectType1Enum];
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventRoleDeletedPreviousObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleDeletedPreviousObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleDeletedPreviousObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleDeletedPreviousObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleDeletedPreviousObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleDeletedPreviousObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleDeletedPreviousObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleDeletedPreviousObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleDeletedPreviousObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleDeletedPreviousObjectType =
+    | Management.EventStreamCloudEventRoleDeletedPreviousObjectType0Enum
+    | Management.EventStreamCloudEventRoleDeletedPreviousObjectType1Enum;
+
+export const EventStreamCloudEventRoleDeletedPreviousObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleDeletedPreviousObjectType0Enum =
+    (typeof EventStreamCloudEventRoleDeletedPreviousObjectType0Enum)[keyof typeof EventStreamCloudEventRoleDeletedPreviousObjectType0Enum];
+
+export const EventStreamCloudEventRoleDeletedPreviousObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleDeletedPreviousObjectType1Enum =
+    (typeof EventStreamCloudEventRoleDeletedPreviousObjectType1Enum)[keyof typeof EventStreamCloudEventRoleDeletedPreviousObjectType1Enum];
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventRoleDeletedTypeEnum = {
+    RoleDeleted: "role.deleted",
+} as const;
+export type EventStreamCloudEventRoleDeletedTypeEnum =
+    (typeof EventStreamCloudEventRoleDeletedTypeEnum)[keyof typeof EventStreamCloudEventRoleDeletedTypeEnum];
+
+/**
+ * SSE message for role.updated.
+ */
+export interface EventStreamCloudEventRoleUpdated {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventRoleUpdatedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a role is updated.
+ */
+export interface EventStreamCloudEventRoleUpdatedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventRoleUpdatedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventRoleUpdatedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventRoleUpdatedCloudEventTypeEnum = {
+    RoleUpdated: "role.updated",
+} as const;
+export type EventStreamCloudEventRoleUpdatedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventRoleUpdatedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventRoleUpdatedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventRoleUpdatedData {
+    object: Management.EventStreamCloudEventRoleUpdatedObject;
+    previous_object?: Management.EventStreamCloudEventRoleUpdatedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventRoleUpdatedObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleUpdatedObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleUpdatedObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleUpdatedObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleUpdatedObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleUpdatedObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleUpdatedObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleUpdatedObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleUpdatedObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleUpdatedObjectType =
+    | Management.EventStreamCloudEventRoleUpdatedObjectType0Enum
+    | Management.EventStreamCloudEventRoleUpdatedObjectType1Enum;
+
+export const EventStreamCloudEventRoleUpdatedObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleUpdatedObjectType0Enum =
+    (typeof EventStreamCloudEventRoleUpdatedObjectType0Enum)[keyof typeof EventStreamCloudEventRoleUpdatedObjectType0Enum];
+
+export const EventStreamCloudEventRoleUpdatedObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleUpdatedObjectType1Enum =
+    (typeof EventStreamCloudEventRoleUpdatedObjectType1Enum)[keyof typeof EventStreamCloudEventRoleUpdatedObjectType1Enum];
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventRoleUpdatedPreviousObject {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+    /** An optional description of the role. */
+    description?: string | undefined;
+    type: Management.EventStreamCloudEventRoleUpdatedPreviousObjectType;
+    owner_id?: Management.EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId | undefined;
+}
+
+/**
+ * The owner of the role: the organization ID for org-scoped roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant-scoped roles.
+ */
+export type EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId1Enum;
+
+export const EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId1Enum =
+    (typeof EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId1Enum)[keyof typeof EventStreamCloudEventRoleUpdatedPreviousObjectOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventRoleUpdatedPreviousObjectType =
+    | Management.EventStreamCloudEventRoleUpdatedPreviousObjectType0Enum
+    | Management.EventStreamCloudEventRoleUpdatedPreviousObjectType1Enum;
+
+export const EventStreamCloudEventRoleUpdatedPreviousObjectType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventRoleUpdatedPreviousObjectType0Enum =
+    (typeof EventStreamCloudEventRoleUpdatedPreviousObjectType0Enum)[keyof typeof EventStreamCloudEventRoleUpdatedPreviousObjectType0Enum];
+
+export const EventStreamCloudEventRoleUpdatedPreviousObjectType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventRoleUpdatedPreviousObjectType1Enum =
+    (typeof EventStreamCloudEventRoleUpdatedPreviousObjectType1Enum)[keyof typeof EventStreamCloudEventRoleUpdatedPreviousObjectType1Enum];
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventRoleUpdatedTypeEnum = {
+    RoleUpdated: "role.updated",
+} as const;
+export type EventStreamCloudEventRoleUpdatedTypeEnum =
+    (typeof EventStreamCloudEventRoleUpdatedTypeEnum)[keyof typeof EventStreamCloudEventRoleUpdatedTypeEnum];
 
 /** The version of the CloudEvents specification which the event uses. */
 export const EventStreamCloudEventSpecVersionEnum = {
@@ -26474,7 +27355,9 @@ export interface EventStreamCloudEventUserCreatedObject {
 /**
  * User metadata to which this user has read-only access.
  */
-export type EventStreamCloudEventUserCreatedObjectAppMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserCreatedObjectAppMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * Identity object when accounts are linked.
@@ -26788,7 +27671,9 @@ export type EventStreamCloudEventUserCreatedObjectIdentitiesItemSocialUserId = s
 /**
  * User metadata to which this user has read/write access.
  */
-export type EventStreamCloudEventUserCreatedObjectUserMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserCreatedObjectUserMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * The event content as it was prior to the change described by this event, when applicable.
@@ -26841,7 +27726,9 @@ export interface EventStreamCloudEventUserCreatedPreviousObject {
 /**
  * User metadata to which this user has read-only access.
  */
-export type EventStreamCloudEventUserCreatedPreviousObjectAppMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserCreatedPreviousObjectAppMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * Identity object when accounts are linked.
@@ -27161,7 +28048,9 @@ export type EventStreamCloudEventUserCreatedPreviousObjectIdentitiesItemSocialUs
 /**
  * User metadata to which this user has read/write access.
  */
-export type EventStreamCloudEventUserCreatedPreviousObjectUserMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserCreatedPreviousObjectUserMetadata = {
+    [key: string]: unknown;
+};
 
 /** The event type (injected from the SSE event field). */
 export const EventStreamCloudEventUserCreatedTypeEnum = {
@@ -27272,7 +28161,9 @@ export interface EventStreamCloudEventUserDeletedObject {
 /**
  * User metadata to which this user has read-only access.
  */
-export type EventStreamCloudEventUserDeletedObjectAppMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserDeletedObjectAppMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * Identity object when accounts are linked.
@@ -27586,7 +28477,9 @@ export type EventStreamCloudEventUserDeletedObjectIdentitiesItemSocialUserId = s
 /**
  * User metadata to which this user has read/write access.
  */
-export type EventStreamCloudEventUserDeletedObjectUserMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserDeletedObjectUserMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * The event content as it was prior to the change described by this event, when applicable.
@@ -27639,7 +28532,9 @@ export interface EventStreamCloudEventUserDeletedPreviousObject {
 /**
  * User metadata to which this user has read-only access.
  */
-export type EventStreamCloudEventUserDeletedPreviousObjectAppMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserDeletedPreviousObjectAppMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * Identity object when accounts are linked.
@@ -27959,7 +28854,9 @@ export type EventStreamCloudEventUserDeletedPreviousObjectIdentitiesItemSocialUs
 /**
  * User metadata to which this user has read/write access.
  */
-export type EventStreamCloudEventUserDeletedPreviousObjectUserMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserDeletedPreviousObjectUserMetadata = {
+    [key: string]: unknown;
+};
 
 /** The event type (injected from the SSE event field). */
 export const EventStreamCloudEventUserDeletedTypeEnum = {
@@ -27967,6 +28864,230 @@ export const EventStreamCloudEventUserDeletedTypeEnum = {
 } as const;
 export type EventStreamCloudEventUserDeletedTypeEnum =
     (typeof EventStreamCloudEventUserDeletedTypeEnum)[keyof typeof EventStreamCloudEventUserDeletedTypeEnum];
+
+/**
+ * SSE message for user.role.assigned.
+ */
+export interface EventStreamCloudEventUserRoleAssigned {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventUserRoleAssignedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a role is assigned to a user at tenant level.
+ */
+export interface EventStreamCloudEventUserRoleAssignedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventUserRoleAssignedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventUserRoleAssignedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventUserRoleAssignedCloudEventTypeEnum = {
+    UserRoleAssigned: "user.role.assigned",
+} as const;
+export type EventStreamCloudEventUserRoleAssignedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventUserRoleAssignedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventUserRoleAssignedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventUserRoleAssignedData {
+    object: Management.EventStreamCloudEventUserRoleAssignedObject;
+    previous_object?: Management.EventStreamCloudEventUserRoleAssignedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventUserRoleAssignedObject {
+    user: Management.EventStreamCloudEventUserRoleAssignedObjectUser;
+    role: Management.EventStreamCloudEventUserRoleAssignedObjectRole;
+}
+
+/**
+ * The role that was assigned or removed.
+ */
+export interface EventStreamCloudEventUserRoleAssignedObjectRole {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+}
+
+/**
+ * The user to whom the role is assigned or from whom it was removed.
+ */
+export interface EventStreamCloudEventUserRoleAssignedObjectUser {
+    /** ID of the user which can be used when interacting with other APIs. */
+    user_id: string;
+    /** Accepts any additional properties */
+    [key: string]: any;
+}
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventUserRoleAssignedPreviousObject {
+    user: Management.EventStreamCloudEventUserRoleAssignedPreviousObjectUser;
+    role: Management.EventStreamCloudEventUserRoleAssignedPreviousObjectRole;
+}
+
+/**
+ * The role that was assigned or removed.
+ */
+export interface EventStreamCloudEventUserRoleAssignedPreviousObjectRole {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+}
+
+/**
+ * The user to whom the role is assigned or from whom it was removed.
+ */
+export interface EventStreamCloudEventUserRoleAssignedPreviousObjectUser {
+    /** ID of the user which can be used when interacting with other APIs. */
+    user_id: string;
+    /** Accepts any additional properties */
+    [key: string]: any;
+}
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventUserRoleAssignedTypeEnum = {
+    UserRoleAssigned: "user.role.assigned",
+} as const;
+export type EventStreamCloudEventUserRoleAssignedTypeEnum =
+    (typeof EventStreamCloudEventUserRoleAssignedTypeEnum)[keyof typeof EventStreamCloudEventUserRoleAssignedTypeEnum];
+
+/**
+ * SSE message for user.role.deleted.
+ */
+export interface EventStreamCloudEventUserRoleDeleted {
+    /** Opaque cursor representing position in the stream. Pass as the `from` query parameter to resume. */
+    offset: string;
+    event: Management.EventStreamCloudEventUserRoleDeletedCloudEvent;
+}
+
+/**
+ * Represents an event that occurs when a role is removed from a user at tenant level.
+ */
+export interface EventStreamCloudEventUserRoleDeletedCloudEvent {
+    specversion: Management.EventStreamCloudEventSpecVersionEnum;
+    type: Management.EventStreamCloudEventUserRoleDeletedCloudEventTypeEnum;
+    /** The source of the event. This will take the form 'urn:auth0:<tenant>.<domain>'. */
+    source: string;
+    /** A unique identifier for the event. */
+    id: string;
+    /** An ISO-8601 timestamp indicating when the event physically occurred. */
+    time: string;
+    data: Management.EventStreamCloudEventUserRoleDeletedData;
+    /** The auth0 tenant ID to which the event is associated. */
+    a0tenant: string;
+    /**
+     * The auth0 event stream ID of the stream the event was delivered on.
+     * Present when the event is delivered via an event stream; omitted when
+     * events are retrieved via the Events API (GET /api/v2/events).
+     */
+    a0stream?: string | undefined;
+    a0purpose?: Management.EventStreamCloudEventA0PurposeEnum | undefined;
+}
+
+/** The type of the event which has happened. */
+export const EventStreamCloudEventUserRoleDeletedCloudEventTypeEnum = {
+    UserRoleDeleted: "user.role.deleted",
+} as const;
+export type EventStreamCloudEventUserRoleDeletedCloudEventTypeEnum =
+    (typeof EventStreamCloudEventUserRoleDeletedCloudEventTypeEnum)[keyof typeof EventStreamCloudEventUserRoleDeletedCloudEventTypeEnum];
+
+/**
+ * The event payload.
+ */
+export interface EventStreamCloudEventUserRoleDeletedData {
+    object: Management.EventStreamCloudEventUserRoleDeletedObject;
+    previous_object?: Management.EventStreamCloudEventUserRoleDeletedPreviousObject | undefined;
+    context?: Management.EventStreamCloudEventContext | undefined;
+}
+
+/**
+ * The event content.
+ */
+export interface EventStreamCloudEventUserRoleDeletedObject {
+    user: Management.EventStreamCloudEventUserRoleDeletedObjectUser;
+    role: Management.EventStreamCloudEventUserRoleDeletedObjectRole;
+}
+
+/**
+ * The role that was assigned or removed.
+ */
+export interface EventStreamCloudEventUserRoleDeletedObjectRole {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+}
+
+/**
+ * The user to whom the role is assigned or from whom it was removed.
+ */
+export interface EventStreamCloudEventUserRoleDeletedObjectUser {
+    /** ID of the user which can be used when interacting with other APIs. */
+    user_id: string;
+    /** Accepts any additional properties */
+    [key: string]: any;
+}
+
+/**
+ * The event content as it was prior to the change described by this event, when applicable.
+ */
+export interface EventStreamCloudEventUserRoleDeletedPreviousObject {
+    user: Management.EventStreamCloudEventUserRoleDeletedPreviousObjectUser;
+    role: Management.EventStreamCloudEventUserRoleDeletedPreviousObjectRole;
+}
+
+/**
+ * The role that was assigned or removed.
+ */
+export interface EventStreamCloudEventUserRoleDeletedPreviousObjectRole {
+    /** The ID of the role. */
+    id: string;
+    /** The name of the role. */
+    name: string;
+}
+
+/**
+ * The user to whom the role is assigned or from whom it was removed.
+ */
+export interface EventStreamCloudEventUserRoleDeletedPreviousObjectUser {
+    /** ID of the user which can be used when interacting with other APIs. */
+    user_id: string;
+    /** Accepts any additional properties */
+    [key: string]: any;
+}
+
+/** The event type (injected from the SSE event field). */
+export const EventStreamCloudEventUserRoleDeletedTypeEnum = {
+    UserRoleDeleted: "user.role.deleted",
+} as const;
+export type EventStreamCloudEventUserRoleDeletedTypeEnum =
+    (typeof EventStreamCloudEventUserRoleDeletedTypeEnum)[keyof typeof EventStreamCloudEventUserRoleDeletedTypeEnum];
 
 /**
  * SSE message for user.updated.
@@ -28068,7 +29189,9 @@ export interface EventStreamCloudEventUserUpdatedObject {
 /**
  * User metadata to which this user has read-only access.
  */
-export type EventStreamCloudEventUserUpdatedObjectAppMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserUpdatedObjectAppMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * Identity object when accounts are linked.
@@ -28382,7 +29505,9 @@ export type EventStreamCloudEventUserUpdatedObjectIdentitiesItemSocialUserId = s
 /**
  * User metadata to which this user has read/write access.
  */
-export type EventStreamCloudEventUserUpdatedObjectUserMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserUpdatedObjectUserMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * The event content as it was prior to the change described by this event, when applicable.
@@ -28435,7 +29560,9 @@ export interface EventStreamCloudEventUserUpdatedPreviousObject {
 /**
  * User metadata to which this user has read-only access.
  */
-export type EventStreamCloudEventUserUpdatedPreviousObjectAppMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserUpdatedPreviousObjectAppMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * Identity object when accounts are linked.
@@ -28755,7 +29882,9 @@ export type EventStreamCloudEventUserUpdatedPreviousObjectIdentitiesItemSocialUs
 /**
  * User metadata to which this user has read/write access.
  */
-export type EventStreamCloudEventUserUpdatedPreviousObjectUserMetadata = Record<string, unknown>;
+export type EventStreamCloudEventUserUpdatedPreviousObjectUserMetadata = {
+    [key: string]: unknown;
+};
 
 /** The event type (injected from the SSE event field). */
 export const EventStreamCloudEventUserUpdatedTypeEnum = {
@@ -28801,6 +29930,9 @@ export const EventStreamDeliveryEventTypeEnum = {
     GroupRoleAssigned: "group.role.assigned",
     GroupRoleDeleted: "group.role.deleted",
     GroupUpdated: "group.updated",
+    OrganizationClientAdded: "organization.client.added",
+    OrganizationClientRemoved: "organization.client.removed",
+    OrganizationClientUpdated: "organization.client.updated",
     OrganizationConnectionAdded: "organization.connection.added",
     OrganizationConnectionRemoved: "organization.connection.removed",
     OrganizationConnectionUpdated: "organization.connection.updated",
@@ -28813,8 +29945,13 @@ export const EventStreamDeliveryEventTypeEnum = {
     OrganizationMemberRoleAssigned: "organization.member.role.assigned",
     OrganizationMemberRoleDeleted: "organization.member.role.deleted",
     OrganizationUpdated: "organization.updated",
+    RoleCreated: "role.created",
+    RoleDeleted: "role.deleted",
+    RoleUpdated: "role.updated",
     UserCreated: "user.created",
     UserDeleted: "user.deleted",
+    UserRoleAssigned: "user.role.assigned",
+    UserRoleDeleted: "user.role.deleted",
     UserUpdated: "user.updated",
 } as const;
 export type EventStreamDeliveryEventTypeEnum =
@@ -28828,18 +29965,8 @@ export type EventStreamDeliveryStatusEnum =
     (typeof EventStreamDeliveryStatusEnum)[keyof typeof EventStreamDeliveryStatusEnum];
 
 export type EventStreamDestinationPatch =
-    | Management.EventStreamDestinationPatch.Webhook
-    | Management.EventStreamDestinationPatch.Action;
-
-export namespace EventStreamDestinationPatch {
-    export interface Webhook extends Management.EventStreamWebhookDestination {
-        type: "webhook";
-    }
-
-    export interface Action extends Management.EventStreamActionDestination {
-        type: "action";
-    }
-}
+    | Management.EventStreamWebhookDestination
+    | Management.EventStreamActionDestination;
 
 /** AWS Region for EventBridge destination. */
 export const EventStreamEventBridgeAwsRegionEnum = {
@@ -28931,6 +30058,9 @@ export const EventStreamEventTypeEnum = {
     GroupRoleAssigned: "group.role.assigned",
     GroupRoleDeleted: "group.role.deleted",
     GroupUpdated: "group.updated",
+    OrganizationClientAdded: "organization.client.added",
+    OrganizationClientRemoved: "organization.client.removed",
+    OrganizationClientUpdated: "organization.client.updated",
     OrganizationConnectionAdded: "organization.connection.added",
     OrganizationConnectionRemoved: "organization.connection.removed",
     OrganizationConnectionUpdated: "organization.connection.updated",
@@ -28943,8 +30073,13 @@ export const EventStreamEventTypeEnum = {
     OrganizationMemberRoleAssigned: "organization.member.role.assigned",
     OrganizationMemberRoleDeleted: "organization.member.role.deleted",
     OrganizationUpdated: "organization.updated",
+    RoleCreated: "role.created",
+    RoleDeleted: "role.deleted",
+    RoleUpdated: "role.updated",
     UserCreated: "user.created",
     UserDeleted: "user.deleted",
+    UserRoleAssigned: "user.role.assigned",
+    UserRoleDeleted: "user.role.deleted",
     UserUpdated: "user.updated",
 } as const;
 export type EventStreamEventTypeEnum = (typeof EventStreamEventTypeEnum)[keyof typeof EventStreamEventTypeEnum];
@@ -28972,6 +30107,9 @@ export const EventStreamSubscribeEventsEventTypeEnum = {
     GroupRoleAssigned: "group.role.assigned",
     GroupRoleDeleted: "group.role.deleted",
     GroupUpdated: "group.updated",
+    OrganizationClientAdded: "organization.client.added",
+    OrganizationClientRemoved: "organization.client.removed",
+    OrganizationClientUpdated: "organization.client.updated",
     OrganizationConnectionAdded: "organization.connection.added",
     OrganizationConnectionRemoved: "organization.connection.removed",
     OrganizationConnectionUpdated: "organization.connection.updated",
@@ -28984,8 +30122,13 @@ export const EventStreamSubscribeEventsEventTypeEnum = {
     OrganizationMemberRoleAssigned: "organization.member.role.assigned",
     OrganizationMemberRoleDeleted: "organization.member.role.deleted",
     OrganizationUpdated: "organization.updated",
+    RoleCreated: "role.created",
+    RoleDeleted: "role.deleted",
+    RoleUpdated: "role.updated",
     UserCreated: "user.created",
     UserDeleted: "user.deleted",
+    UserRoleAssigned: "user.role.assigned",
+    UserRoleDeleted: "user.role.deleted",
     UserUpdated: "user.updated",
 } as const;
 export type EventStreamSubscribeEventsEventTypeEnum =
@@ -29010,6 +30153,9 @@ export type EventStreamSubscribeEventsResponseContent =
     | Management.EventStreamSubscribeEventsResponseContent.GroupRoleAssigned
     | Management.EventStreamSubscribeEventsResponseContent.GroupRoleDeleted
     | Management.EventStreamSubscribeEventsResponseContent.GroupUpdated
+    | Management.EventStreamSubscribeEventsResponseContent.OrganizationClientAdded
+    | Management.EventStreamSubscribeEventsResponseContent.OrganizationClientRemoved
+    | Management.EventStreamSubscribeEventsResponseContent.OrganizationClientUpdated
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationConnectionAdded
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationConnectionRemoved
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationConnectionUpdated
@@ -29022,8 +30168,13 @@ export type EventStreamSubscribeEventsResponseContent =
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationMemberRoleAssigned
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationMemberRoleDeleted
     | Management.EventStreamSubscribeEventsResponseContent.OrganizationUpdated
+    | Management.EventStreamSubscribeEventsResponseContent.RoleCreated
+    | Management.EventStreamSubscribeEventsResponseContent.RoleDeleted
+    | Management.EventStreamSubscribeEventsResponseContent.RoleUpdated
     | Management.EventStreamSubscribeEventsResponseContent.UserCreated
     | Management.EventStreamSubscribeEventsResponseContent.UserDeleted
+    | Management.EventStreamSubscribeEventsResponseContent.UserRoleAssigned
+    | Management.EventStreamSubscribeEventsResponseContent.UserRoleDeleted
     | Management.EventStreamSubscribeEventsResponseContent.UserUpdated
     | Management.EventStreamSubscribeEventsResponseContent.Error
     | Management.EventStreamSubscribeEventsResponseContent.OffsetOnly;
@@ -29067,6 +30218,18 @@ export namespace EventStreamSubscribeEventsResponseContent {
 
     export interface GroupUpdated extends Management.EventStreamCloudEventGroupUpdated {
         type: "group.updated";
+    }
+
+    export interface OrganizationClientAdded extends Management.EventStreamCloudEventOrgClientAdded {
+        type: "organization.client.added";
+    }
+
+    export interface OrganizationClientRemoved extends Management.EventStreamCloudEventOrgClientRemoved {
+        type: "organization.client.removed";
+    }
+
+    export interface OrganizationClientUpdated extends Management.EventStreamCloudEventOrgClientUpdated {
+        type: "organization.client.updated";
     }
 
     export interface OrganizationConnectionAdded extends Management.EventStreamCloudEventOrgConnectionAdded {
@@ -29117,12 +30280,32 @@ export namespace EventStreamSubscribeEventsResponseContent {
         type: "organization.updated";
     }
 
+    export interface RoleCreated extends Management.EventStreamCloudEventRoleCreated {
+        type: "role.created";
+    }
+
+    export interface RoleDeleted extends Management.EventStreamCloudEventRoleDeleted {
+        type: "role.deleted";
+    }
+
+    export interface RoleUpdated extends Management.EventStreamCloudEventRoleUpdated {
+        type: "role.updated";
+    }
+
     export interface UserCreated extends Management.EventStreamCloudEventUserCreated {
         type: "user.created";
     }
 
     export interface UserDeleted extends Management.EventStreamCloudEventUserDeleted {
         type: "user.deleted";
+    }
+
+    export interface UserRoleAssigned extends Management.EventStreamCloudEventUserRoleAssigned {
+        type: "user.role.assigned";
+    }
+
+    export interface UserRoleDeleted extends Management.EventStreamCloudEventUserRoleDeleted {
+        type: "user.role.deleted";
     }
 
     export interface UserUpdated extends Management.EventStreamCloudEventUserUpdated {
@@ -29157,6 +30340,9 @@ export const EventStreamTestEventTypeEnum = {
     GroupRoleAssigned: "group.role.assigned",
     GroupRoleDeleted: "group.role.deleted",
     GroupUpdated: "group.updated",
+    OrganizationClientAdded: "organization.client.added",
+    OrganizationClientRemoved: "organization.client.removed",
+    OrganizationClientUpdated: "organization.client.updated",
     OrganizationConnectionAdded: "organization.connection.added",
     OrganizationConnectionRemoved: "organization.connection.removed",
     OrganizationConnectionUpdated: "organization.connection.updated",
@@ -29169,36 +30355,28 @@ export const EventStreamTestEventTypeEnum = {
     OrganizationMemberRoleAssigned: "organization.member.role.assigned",
     OrganizationMemberRoleDeleted: "organization.member.role.deleted",
     OrganizationUpdated: "organization.updated",
+    RoleCreated: "role.created",
+    RoleDeleted: "role.deleted",
+    RoleUpdated: "role.updated",
     UserCreated: "user.created",
     UserDeleted: "user.deleted",
+    UserRoleAssigned: "user.role.assigned",
+    UserRoleDeleted: "user.role.deleted",
     UserUpdated: "user.updated",
 } as const;
 export type EventStreamTestEventTypeEnum =
     (typeof EventStreamTestEventTypeEnum)[keyof typeof EventStreamTestEventTypeEnum];
 
 export type EventStreamWebhookAuthorizationResponse =
-    | Management.EventStreamWebhookAuthorizationResponse.Basic
-    | Management.EventStreamWebhookAuthorizationResponse.Bearer
-    | Management.EventStreamWebhookAuthorizationResponse.CustomHeader;
-
-export namespace EventStreamWebhookAuthorizationResponse {
-    export interface Basic extends Management.EventStreamWebhookBasicAuth {
-        method: "basic";
-    }
-
-    export interface Bearer extends Management.EventStreamWebhookBearerAuth {
-        method: "bearer";
-    }
-
-    export interface CustomHeader extends Management.EventStreamWebhookCustomHeaderAuth {
-        method: "custom_header";
-    }
-}
+    | Management.EventStreamWebhookBasicAuth
+    | Management.EventStreamWebhookBearerAuth
+    | Management.EventStreamWebhookCustomHeaderAuth;
 
 /**
  * Basic Authorization for HTTP requests (e.g., 'Basic credentials').
  */
 export interface EventStreamWebhookBasicAuth {
+    method: Management.EventStreamWebhookBasicAuthMethodEnum;
     /** Username */
     username: string;
 }
@@ -29213,7 +30391,9 @@ export type EventStreamWebhookBasicAuthMethodEnum =
 /**
  * Bearer Authorization for HTTP requests (e.g., 'Bearer token').
  */
-export interface EventStreamWebhookBearerAuth {}
+export interface EventStreamWebhookBearerAuth {
+    method: Management.EventStreamWebhookBearerAuthMethodEnum;
+}
 
 /** Type of authorization. */
 export const EventStreamWebhookBearerAuthMethodEnum = {
@@ -29235,6 +30415,7 @@ export interface EventStreamWebhookConfiguration {
  * Custom header authorization for HTTP requests.
  */
 export interface EventStreamWebhookCustomHeaderAuth {
+    method: Management.EventStreamWebhookCustomHeaderAuthMethodEnum;
     /** HTTP header name. */
     header_key: string;
 }
@@ -29281,6 +30462,7 @@ export interface ExperimentListItem {
     authentication_flow: string;
     allocation_strategy: Management.AllocationStrategyEnum;
     status: Management.ExperimentStatusEnum;
+    /** Whether the experiment is valid and ready to activate, as of its last update. It can lag changes made later to related entities. Call POST /experiments/{id}/validate for the current result. */
     is_valid: boolean;
     default_config?: Management.DefaultConfigEnum | undefined;
     feature_flag_snapshot?: (Record<string, unknown> | null) | undefined;
@@ -29346,6 +30528,8 @@ export interface ExpressConfiguration {
     admin_login_domain: string;
     /** The identifier of the published application in the OKTA OIN. */
     oin_submission_id?: string | undefined;
+    /** URL of the application's listing in the Okta Integration Network (OIN) catalog, used to redirect customers into OIN Express Configuration. Must be an https URL on an okta.com domain with no query string or fragment. */
+    okta_oin_listing_url?: string | undefined;
 }
 
 /**
@@ -29370,6 +30554,8 @@ export interface ExpressConfigurationOrNull {
     admin_login_domain: string;
     /** The identifier of the published application in the OKTA OIN. */
     oin_submission_id?: string | undefined;
+    /** URL of the application's listing in the Okta Integration Network (OIN) catalog, used to redirect customers into OIN Express Configuration. Must be an https URL on an okta.com domain with no query string or fragment. */
+    okta_oin_listing_url?: string | undefined;
 }
 
 export interface ExtensibilityEmailProviderCredentials {}
@@ -29406,7 +30592,9 @@ export type FeatureFlagConfigParamTypeEnum =
 /**
  * Configuration parameters for this feature flag
  */
-export type FeatureFlagConfigParams = Record<string, Management.FeatureFlagConfigParam>;
+export type FeatureFlagConfigParams = {
+    [key: string]: Management.FeatureFlagConfigParam;
+};
 
 /** Filter by status. Exact match. */
 export const FeatureFlagStatusEnum = {
@@ -29481,23 +30669,14 @@ export type FlowAction =
     | Management.FlowActionZapier;
 
 export type FlowActionActivecampaign =
-    | Management.FlowActionActivecampaign.ListContacts
-    | Management.FlowActionActivecampaign.UpsertContact;
-
-export namespace FlowActionActivecampaign {
-    export interface ListContacts extends Management.FlowActionActivecampaignListContacts {
-        action: "LIST_CONTACTS";
-    }
-
-    export interface UpsertContact extends Management.FlowActionActivecampaignUpsertContact {
-        action: "UPSERT_CONTACT";
-    }
-}
+    | Management.FlowActionActivecampaignListContacts
+    | Management.FlowActionActivecampaignUpsertContact;
 
 export interface FlowActionActivecampaignListContacts {
     id: string;
     alias?: string | undefined;
     type: FlowActionActivecampaignListContacts.Type;
+    action: FlowActionActivecampaignListContacts.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionActivecampaignListContactsParams;
@@ -29508,6 +30687,10 @@ export namespace FlowActionActivecampaignListContacts {
         Activecampaign: "ACTIVECAMPAIGN",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        ListContacts: "LIST_CONTACTS",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionActivecampaignListContactsParams {
@@ -29519,6 +30702,7 @@ export interface FlowActionActivecampaignUpsertContact {
     id: string;
     alias?: string | undefined;
     type: FlowActionActivecampaignUpsertContact.Type;
+    action: FlowActionActivecampaignUpsertContact.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionActivecampaignUpsertContactParams;
@@ -29529,6 +30713,10 @@ export namespace FlowActionActivecampaignUpsertContact {
         Activecampaign: "ACTIVECAMPAIGN",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        UpsertContact: "UPSERT_CONTACT",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionActivecampaignUpsertContactParams {
@@ -29540,31 +30728,20 @@ export interface FlowActionActivecampaignUpsertContactParams {
     custom_fields?: Management.FlowActionActivecampaignUpsertContactParamsCustomFields | undefined;
 }
 
-export type FlowActionActivecampaignUpsertContactParamsCustomFields = Record<string, unknown>;
+export type FlowActionActivecampaignUpsertContactParamsCustomFields = {
+    [key: string]: unknown;
+};
 
 export type FlowActionAirtable =
-    | Management.FlowActionAirtable.CreateRecord
-    | Management.FlowActionAirtable.ListRecords
-    | Management.FlowActionAirtable.UpdateRecord;
-
-export namespace FlowActionAirtable {
-    export interface CreateRecord extends Management.FlowActionAirtableCreateRecord {
-        action: "CREATE_RECORD";
-    }
-
-    export interface ListRecords extends Management.FlowActionAirtableListRecords {
-        action: "LIST_RECORDS";
-    }
-
-    export interface UpdateRecord extends Management.FlowActionAirtableUpdateRecord {
-        action: "UPDATE_RECORD";
-    }
-}
+    | Management.FlowActionAirtableCreateRecord
+    | Management.FlowActionAirtableListRecords
+    | Management.FlowActionAirtableUpdateRecord;
 
 export interface FlowActionAirtableCreateRecord {
     id: string;
     alias?: string | undefined;
     type: FlowActionAirtableCreateRecord.Type;
+    action: FlowActionAirtableCreateRecord.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionAirtableCreateRecordParams;
@@ -29575,6 +30752,10 @@ export namespace FlowActionAirtableCreateRecord {
         Airtable: "AIRTABLE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        CreateRecord: "CREATE_RECORD",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionAirtableCreateRecordParams {
@@ -29584,12 +30765,15 @@ export interface FlowActionAirtableCreateRecordParams {
     fields?: Management.FlowActionAirtableCreateRecordParamsFields | undefined;
 }
 
-export type FlowActionAirtableCreateRecordParamsFields = Record<string, unknown>;
+export type FlowActionAirtableCreateRecordParamsFields = {
+    [key: string]: unknown;
+};
 
 export interface FlowActionAirtableListRecords {
     id: string;
     alias?: string | undefined;
     type: FlowActionAirtableListRecords.Type;
+    action: FlowActionAirtableListRecords.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionAirtableListRecordsParams;
@@ -29600,6 +30784,10 @@ export namespace FlowActionAirtableListRecords {
         Airtable: "AIRTABLE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        ListRecords: "LIST_RECORDS",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionAirtableListRecordsParams {
@@ -29614,6 +30802,7 @@ export interface FlowActionAirtableUpdateRecord {
     id: string;
     alias?: string | undefined;
     type: FlowActionAirtableUpdateRecord.Type;
+    action: FlowActionAirtableUpdateRecord.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionAirtableUpdateRecordParams;
@@ -29624,6 +30813,10 @@ export namespace FlowActionAirtableUpdateRecord {
         Airtable: "AIRTABLE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        UpdateRecord: "UPDATE_RECORD",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionAirtableUpdateRecordParams {
@@ -29634,51 +30827,24 @@ export interface FlowActionAirtableUpdateRecordParams {
     fields?: Management.FlowActionAirtableUpdateRecordParamsFields | undefined;
 }
 
-export type FlowActionAirtableUpdateRecordParamsFields = Record<string, unknown>;
+export type FlowActionAirtableUpdateRecordParamsFields = {
+    [key: string]: unknown;
+};
 
 export type FlowActionAuth0 =
-    | Management.FlowActionAuth0.CreateUser
-    | Management.FlowActionAuth0.GetUser
-    | Management.FlowActionAuth0.UpdateUser
-    | Management.FlowActionAuth0.SendRequest
-    | Management.FlowActionAuth0.SendEmail
-    | Management.FlowActionAuth0.SendSms
-    | Management.FlowActionAuth0.MakeCall;
-
-export namespace FlowActionAuth0 {
-    export interface CreateUser extends Management.FlowActionAuth0CreateUser {
-        action: "CREATE_USER";
-    }
-
-    export interface GetUser extends Management.FlowActionAuth0GetUser {
-        action: "GET_USER";
-    }
-
-    export interface UpdateUser extends Management.FlowActionAuth0UpdateUser {
-        action: "UPDATE_USER";
-    }
-
-    export interface SendRequest extends Management.FlowActionAuth0SendRequest {
-        action: "SEND_REQUEST";
-    }
-
-    export interface SendEmail extends Management.FlowActionAuth0SendEmail {
-        action: "SEND_EMAIL";
-    }
-
-    export interface SendSms extends Management.FlowActionAuth0SendSms {
-        action: "SEND_SMS";
-    }
-
-    export interface MakeCall extends Management.FlowActionAuth0MakeCall {
-        action: "MAKE_CALL";
-    }
-}
+    | Management.FlowActionAuth0CreateUser
+    | Management.FlowActionAuth0GetUser
+    | Management.FlowActionAuth0UpdateUser
+    | Management.FlowActionAuth0SendRequest
+    | Management.FlowActionAuth0SendEmail
+    | Management.FlowActionAuth0SendSms
+    | Management.FlowActionAuth0MakeCall;
 
 export interface FlowActionAuth0CreateUser {
     id: string;
     alias?: string | undefined;
     type: FlowActionAuth0CreateUser.Type;
+    action: FlowActionAuth0CreateUser.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionAuth0CreateUserParams;
@@ -29689,6 +30855,10 @@ export namespace FlowActionAuth0CreateUser {
         Auth0: "AUTH0",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        CreateUser: "CREATE_USER",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionAuth0CreateUserParams {
@@ -29696,12 +30866,15 @@ export interface FlowActionAuth0CreateUserParams {
     payload: Management.FlowActionAuth0CreateUserParamsPayload;
 }
 
-export type FlowActionAuth0CreateUserParamsPayload = Record<string, unknown>;
+export type FlowActionAuth0CreateUserParamsPayload = {
+    [key: string]: unknown;
+};
 
 export interface FlowActionAuth0GetUser {
     id: string;
     alias?: string | undefined;
     type: FlowActionAuth0GetUser.Type;
+    action: FlowActionAuth0GetUser.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionAuth0GetUserParams;
@@ -29712,6 +30885,10 @@ export namespace FlowActionAuth0GetUser {
         Auth0: "AUTH0",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        GetUser: "GET_USER",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionAuth0GetUserParams {
@@ -29723,6 +30900,7 @@ export interface FlowActionAuth0MakeCall {
     id: string;
     alias?: string | undefined;
     type: FlowActionAuth0MakeCall.Type;
+    action: FlowActionAuth0MakeCall.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionAuth0MakeCallParams;
@@ -29733,6 +30911,10 @@ export namespace FlowActionAuth0MakeCall {
         Auth0: "AUTH0",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        MakeCall: "MAKE_CALL",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionAuth0MakeCallParams {
@@ -29742,12 +30924,15 @@ export interface FlowActionAuth0MakeCallParams {
     custom_vars?: Management.FlowActionAuth0MakeCallParamsCustomVars | undefined;
 }
 
-export type FlowActionAuth0MakeCallParamsCustomVars = Record<string, unknown>;
+export type FlowActionAuth0MakeCallParamsCustomVars = {
+    [key: string]: unknown;
+};
 
 export interface FlowActionAuth0SendEmail {
     id: string;
     alias?: string | undefined;
     type: FlowActionAuth0SendEmail.Type;
+    action: FlowActionAuth0SendEmail.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionAuth0SendEmailParams;
@@ -29758,6 +30943,10 @@ export namespace FlowActionAuth0SendEmail {
         Auth0: "AUTH0",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        SendEmail: "SEND_EMAIL",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionAuth0SendEmailParams {
@@ -29781,6 +30970,7 @@ export interface FlowActionAuth0SendRequest {
     id: string;
     alias?: string | undefined;
     type: FlowActionAuth0SendRequest.Type;
+    action: FlowActionAuth0SendRequest.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionAuth0SendRequestParams;
@@ -29791,6 +30981,10 @@ export namespace FlowActionAuth0SendRequest {
         Auth0: "AUTH0",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        SendRequest: "SEND_REQUEST",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionAuth0SendRequestParams {
@@ -29813,21 +31007,26 @@ export namespace FlowActionAuth0SendRequestParams {
     export type Method = (typeof Method)[keyof typeof Method];
 }
 
-export type FlowActionAuth0SendRequestParamsCustomVars = Record<string, unknown>;
+export type FlowActionAuth0SendRequestParamsCustomVars = {
+    [key: string]: unknown;
+};
 
-export type FlowActionAuth0SendRequestParamsHeaders = Record<string, unknown>;
+export type FlowActionAuth0SendRequestParamsHeaders = {
+    [key: string]: unknown;
+};
 
 export type FlowActionAuth0SendRequestParamsPayload =
     | string
     | unknown[]
     | Management.FlowActionAuth0SendRequestParamsPayloadObject;
 
-export type FlowActionAuth0SendRequestParamsPayloadObject = Record<string, unknown>;
+export type FlowActionAuth0SendRequestParamsPayloadObject = {
+    [key: string]: unknown;
+};
 
-export type FlowActionAuth0SendRequestParamsQueryParams = Record<
-    string,
-    FlowActionAuth0SendRequestParamsQueryParams.Value | null
->;
+export type FlowActionAuth0SendRequestParamsQueryParams = {
+    [key: string]: (FlowActionAuth0SendRequestParamsQueryParams.Value | null) | undefined;
+};
 
 export namespace FlowActionAuth0SendRequestParamsQueryParams {
     export type Value = number | string;
@@ -29837,6 +31036,7 @@ export interface FlowActionAuth0SendSms {
     id: string;
     alias?: string | undefined;
     type: FlowActionAuth0SendSms.Type;
+    action: FlowActionAuth0SendSms.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionAuth0SendSmsParams;
@@ -29847,6 +31047,10 @@ export namespace FlowActionAuth0SendSms {
         Auth0: "AUTH0",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        SendSms: "SEND_SMS",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionAuth0SendSmsParams {
@@ -29856,12 +31060,15 @@ export interface FlowActionAuth0SendSmsParams {
     custom_vars?: Management.FlowActionAuth0SendSmsParamsCustomVars | undefined;
 }
 
-export type FlowActionAuth0SendSmsParamsCustomVars = Record<string, unknown>;
+export type FlowActionAuth0SendSmsParamsCustomVars = {
+    [key: string]: unknown;
+};
 
 export interface FlowActionAuth0UpdateUser {
     id: string;
     alias?: string | undefined;
     type: FlowActionAuth0UpdateUser.Type;
+    action: FlowActionAuth0UpdateUser.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionAuth0UpdateUserParams;
@@ -29872,6 +31079,10 @@ export namespace FlowActionAuth0UpdateUser {
         Auth0: "AUTH0",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        UpdateUser: "UPDATE_USER",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionAuth0UpdateUserParams {
@@ -29880,7 +31091,9 @@ export interface FlowActionAuth0UpdateUserParams {
     changes: Management.FlowActionAuth0UpdateUserParamsChanges;
 }
 
-export type FlowActionAuth0UpdateUserParamsChanges = Record<string, unknown>;
+export type FlowActionAuth0UpdateUserParamsChanges = {
+    [key: string]: unknown;
+};
 
 export type FlowActionBigquery = Management.FlowActionBigqueryInsertRows;
 
@@ -29912,24 +31125,17 @@ export interface FlowActionBigqueryInsertRowsParams {
     data?: Management.FlowActionBigqueryInsertRowsParamsData | undefined;
 }
 
-export type FlowActionBigqueryInsertRowsParamsData = Record<string, unknown>;
+export type FlowActionBigqueryInsertRowsParamsData = {
+    [key: string]: unknown;
+};
 
-export type FlowActionClearbit = Management.FlowActionClearbit.FindPerson | Management.FlowActionClearbit.FindCompany;
-
-export namespace FlowActionClearbit {
-    export interface FindPerson extends Management.FlowActionClearbitFindPerson {
-        action: "FIND_PERSON";
-    }
-
-    export interface FindCompany extends Management.FlowActionClearbitFindCompany {
-        action: "FIND_COMPANY";
-    }
-}
+export type FlowActionClearbit = Management.FlowActionClearbitFindPerson | Management.FlowActionClearbitFindCompany;
 
 export interface FlowActionClearbitFindCompany {
     id: string;
     alias?: string | undefined;
     type: FlowActionClearbitFindCompany.Type;
+    action: FlowActionClearbitFindCompany.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionClearbitFindCompanyParams;
@@ -29940,6 +31146,10 @@ export namespace FlowActionClearbitFindCompany {
         Clearbit: "CLEARBIT",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        FindCompany: "FIND_COMPANY",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionClearbitFindCompanyParams {
@@ -29951,6 +31161,7 @@ export interface FlowActionClearbitFindPerson {
     id: string;
     alias?: string | undefined;
     type: FlowActionClearbitFindPerson.Type;
+    action: FlowActionClearbitFindPerson.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionClearbitFindPersonParams;
@@ -29961,6 +31172,10 @@ export namespace FlowActionClearbitFindPerson {
         Clearbit: "CLEARBIT",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        FindPerson: "FIND_PERSON",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionClearbitFindPersonParams {
@@ -30006,48 +31221,19 @@ export interface FlowActionEmailVerifyEmailParamsRules {
 }
 
 export type FlowActionFlow =
-    | Management.FlowActionFlow.BooleanCondition
-    | Management.FlowActionFlow.DelayFlow
-    | Management.FlowActionFlow.DoNothing
-    | Management.FlowActionFlow.ErrorMessage
-    | Management.FlowActionFlow.MapValue
-    | Management.FlowActionFlow.ReturnJson
-    | Management.FlowActionFlow.StoreVars;
-
-export namespace FlowActionFlow {
-    export interface BooleanCondition extends Management.FlowActionFlowBooleanCondition {
-        action: "BOOLEAN_CONDITION";
-    }
-
-    export interface DelayFlow extends Management.FlowActionFlowDelayFlow {
-        action: "DELAY_FLOW";
-    }
-
-    export interface DoNothing extends Management.FlowActionFlowDoNothing {
-        action: "DO_NOTHING";
-    }
-
-    export interface ErrorMessage extends Management.FlowActionFlowErrorMessage {
-        action: "ERROR_MESSAGE";
-    }
-
-    export interface MapValue extends Management.FlowActionFlowMapValue {
-        action: "MAP_VALUE";
-    }
-
-    export interface ReturnJson extends Management.FlowActionFlowReturnJson {
-        action: "RETURN_JSON";
-    }
-
-    export interface StoreVars extends Management.FlowActionFlowStoreVars {
-        action: "STORE_VARS";
-    }
-}
+    | Management.FlowActionFlowBooleanCondition
+    | Management.FlowActionFlowDelayFlow
+    | Management.FlowActionFlowDoNothing
+    | Management.FlowActionFlowErrorMessage
+    | Management.FlowActionFlowMapValue
+    | Management.FlowActionFlowReturnJson
+    | Management.FlowActionFlowStoreVars;
 
 export interface FlowActionFlowBooleanCondition {
     id: string;
     alias?: string | undefined;
     type: FlowActionFlowBooleanCondition.Type;
+    action: FlowActionFlowBooleanCondition.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionFlowBooleanConditionParams;
@@ -30058,6 +31244,10 @@ export namespace FlowActionFlowBooleanCondition {
         Flow: "FLOW",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        BooleanCondition: "BOOLEAN_CONDITION",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionFlowBooleanConditionParams {
@@ -30069,6 +31259,7 @@ export interface FlowActionFlowDelayFlow {
     id: string;
     alias?: string | undefined;
     type: FlowActionFlowDelayFlow.Type;
+    action: FlowActionFlowDelayFlow.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionFlowDelayFlowParams;
@@ -30079,6 +31270,10 @@ export namespace FlowActionFlowDelayFlow {
         Flow: "FLOW",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        DelayFlow: "DELAY_FLOW",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionFlowDelayFlowParams {
@@ -30102,6 +31297,7 @@ export interface FlowActionFlowDoNothing {
     id: string;
     alias?: string | undefined;
     type: FlowActionFlowDoNothing.Type;
+    action: FlowActionFlowDoNothing.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params?: Management.FlowActionFlowDoNothingParams | undefined;
@@ -30112,6 +31308,10 @@ export namespace FlowActionFlowDoNothing {
         Flow: "FLOW",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        DoNothing: "DO_NOTHING",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionFlowDoNothingParams {}
@@ -30120,6 +31320,7 @@ export interface FlowActionFlowErrorMessage {
     id: string;
     alias?: string | undefined;
     type: FlowActionFlowErrorMessage.Type;
+    action: FlowActionFlowErrorMessage.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionFlowErrorMessageParams;
@@ -30130,6 +31331,10 @@ export namespace FlowActionFlowErrorMessage {
         Flow: "FLOW",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        ErrorMessage: "ERROR_MESSAGE",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionFlowErrorMessageParams {
@@ -30140,6 +31345,7 @@ export interface FlowActionFlowMapValue {
     id: string;
     alias?: string | undefined;
     type: FlowActionFlowMapValue.Type;
+    action: FlowActionFlowMapValue.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionFlowMapValueParams;
@@ -30150,6 +31356,10 @@ export namespace FlowActionFlowMapValue {
         Flow: "FLOW",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        MapValue: "MAP_VALUE",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionFlowMapValueParams {
@@ -30158,7 +31368,9 @@ export interface FlowActionFlowMapValueParams {
     fallback?: (Management.FlowActionFlowMapValueParamsFallback | null) | undefined;
 }
 
-export type FlowActionFlowMapValueParamsCases = Record<string, unknown>;
+export type FlowActionFlowMapValueParamsCases = {
+    [key: string]: unknown;
+};
 
 export type FlowActionFlowMapValueParamsFallback =
     | string
@@ -30166,7 +31378,9 @@ export type FlowActionFlowMapValueParamsFallback =
     | Management.FlowActionFlowMapValueParamsFallbackObject
     | unknown[];
 
-export type FlowActionFlowMapValueParamsFallbackObject = Record<string, unknown>;
+export type FlowActionFlowMapValueParamsFallbackObject = {
+    [key: string]: unknown;
+};
 
 export type FlowActionFlowMapValueParamsInput = string | number;
 
@@ -30174,6 +31388,7 @@ export interface FlowActionFlowReturnJson {
     id: string;
     alias?: string | undefined;
     type: FlowActionFlowReturnJson.Type;
+    action: FlowActionFlowReturnJson.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionFlowReturnJsonParams;
@@ -30184,6 +31399,10 @@ export namespace FlowActionFlowReturnJson {
         Flow: "FLOW",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        ReturnJson: "RETURN_JSON",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionFlowReturnJsonParams {
@@ -30192,12 +31411,15 @@ export interface FlowActionFlowReturnJsonParams {
 
 export type FlowActionFlowReturnJsonParamsPayload = Management.FlowActionFlowReturnJsonParamsPayloadObject | string;
 
-export type FlowActionFlowReturnJsonParamsPayloadObject = Record<string, unknown>;
+export type FlowActionFlowReturnJsonParamsPayloadObject = {
+    [key: string]: unknown;
+};
 
 export interface FlowActionFlowStoreVars {
     id: string;
     alias?: string | undefined;
     type: FlowActionFlowStoreVars.Type;
+    action: FlowActionFlowStoreVars.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionFlowStoreVarsParams;
@@ -30208,13 +31430,19 @@ export namespace FlowActionFlowStoreVars {
         Flow: "FLOW",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        StoreVars: "STORE_VARS",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionFlowStoreVarsParams {
     vars: Management.FlowActionFlowStoreVarsParamsVars;
 }
 
-export type FlowActionFlowStoreVarsParamsVars = Record<string, unknown>;
+export type FlowActionFlowStoreVarsParamsVars = {
+    [key: string]: unknown;
+};
 
 export type FlowActionGoogleSheets = Management.FlowActionGoogleSheetsAddRow;
 
@@ -30306,47 +31534,37 @@ export interface FlowActionHttpSendRequestParamsBasicAuth {
     password?: string | undefined;
 }
 
-export type FlowActionHttpSendRequestParamsHeaders = Record<string, unknown>;
+export type FlowActionHttpSendRequestParamsHeaders = {
+    [key: string]: unknown;
+};
 
 export type FlowActionHttpSendRequestParamsPayload =
     | string
     | unknown[]
     | Management.FlowActionHttpSendRequestParamsPayloadObject;
 
-export type FlowActionHttpSendRequestParamsPayloadObject = Record<string, unknown>;
+export type FlowActionHttpSendRequestParamsPayloadObject = {
+    [key: string]: unknown;
+};
 
-export type FlowActionHttpSendRequestParamsQueryParams = Record<
-    string,
-    FlowActionHttpSendRequestParamsQueryParams.Value | null
->;
+export type FlowActionHttpSendRequestParamsQueryParams = {
+    [key: string]: (FlowActionHttpSendRequestParamsQueryParams.Value | null) | undefined;
+};
 
 export namespace FlowActionHttpSendRequestParamsQueryParams {
     export type Value = number | string;
 }
 
 export type FlowActionHubspot =
-    | Management.FlowActionHubspot.EnrollContact
-    | Management.FlowActionHubspot.GetContact
-    | Management.FlowActionHubspot.UpsertContact;
-
-export namespace FlowActionHubspot {
-    export interface EnrollContact extends Management.FlowActionHubspotEnrollContact {
-        action: "ENROLL_CONTACT";
-    }
-
-    export interface GetContact extends Management.FlowActionHubspotGetContact {
-        action: "GET_CONTACT";
-    }
-
-    export interface UpsertContact extends Management.FlowActionHubspotUpsertContact {
-        action: "UPSERT_CONTACT";
-    }
-}
+    | Management.FlowActionHubspotEnrollContact
+    | Management.FlowActionHubspotGetContact
+    | Management.FlowActionHubspotUpsertContact;
 
 export interface FlowActionHubspotEnrollContact {
     id: string;
     alias?: string | undefined;
     type: FlowActionHubspotEnrollContact.Type;
+    action: FlowActionHubspotEnrollContact.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionHubspotEnrollContactParams;
@@ -30357,6 +31575,10 @@ export namespace FlowActionHubspotEnrollContact {
         Hubspot: "HUBSPOT",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        EnrollContact: "ENROLL_CONTACT",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionHubspotEnrollContactParams {
@@ -30371,6 +31593,7 @@ export interface FlowActionHubspotGetContact {
     id: string;
     alias?: string | undefined;
     type: FlowActionHubspotGetContact.Type;
+    action: FlowActionHubspotGetContact.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionHubspotGetContactParams;
@@ -30381,6 +31604,10 @@ export namespace FlowActionHubspotGetContact {
         Hubspot: "HUBSPOT",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        GetContact: "GET_CONTACT",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionHubspotGetContactParams {
@@ -30392,6 +31619,7 @@ export interface FlowActionHubspotUpsertContact {
     id: string;
     alias?: string | undefined;
     type: FlowActionHubspotUpsertContact.Type;
+    action: FlowActionHubspotUpsertContact.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionHubspotUpsertContactParams;
@@ -30402,6 +31630,10 @@ export namespace FlowActionHubspotUpsertContact {
         Hubspot: "HUBSPOT",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        UpsertContact: "UPSERT_CONTACT",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionHubspotUpsertContactParams {
@@ -30417,28 +31649,15 @@ export interface FlowActionHubspotUpsertContactParamsProperty {
 }
 
 export type FlowActionJson =
-    | Management.FlowActionJson.CreateJson
-    | Management.FlowActionJson.ParseJson
-    | Management.FlowActionJson.SerializeJson;
-
-export namespace FlowActionJson {
-    export interface CreateJson extends Management.FlowActionJsonCreateJson {
-        action: "CREATE_JSON";
-    }
-
-    export interface ParseJson extends Management.FlowActionJsonParseJson {
-        action: "PARSE_JSON";
-    }
-
-    export interface SerializeJson extends Management.FlowActionJsonSerializeJson {
-        action: "SERIALIZE_JSON";
-    }
-}
+    | Management.FlowActionJsonCreateJson
+    | Management.FlowActionJsonParseJson
+    | Management.FlowActionJsonSerializeJson;
 
 export interface FlowActionJsonCreateJson {
     id: string;
     alias?: string | undefined;
     type: FlowActionJsonCreateJson.Type;
+    action: FlowActionJsonCreateJson.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionJsonCreateJsonParams;
@@ -30449,18 +31668,25 @@ export namespace FlowActionJsonCreateJson {
         Json: "JSON",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        CreateJson: "CREATE_JSON",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionJsonCreateJsonParams {
     object: Management.FlowActionJsonCreateJsonParamsObject;
 }
 
-export type FlowActionJsonCreateJsonParamsObject = Record<string, unknown>;
+export type FlowActionJsonCreateJsonParamsObject = {
+    [key: string]: unknown;
+};
 
 export interface FlowActionJsonParseJson {
     id: string;
     alias?: string | undefined;
     type: FlowActionJsonParseJson.Type;
+    action: FlowActionJsonParseJson.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionJsonParseJsonParams;
@@ -30471,6 +31697,10 @@ export namespace FlowActionJsonParseJson {
         Json: "JSON",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        ParseJson: "PARSE_JSON",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionJsonParseJsonParams {
@@ -30481,6 +31711,7 @@ export interface FlowActionJsonSerializeJson {
     id: string;
     alias?: string | undefined;
     type: FlowActionJsonSerializeJson.Type;
+    action: FlowActionJsonSerializeJson.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionJsonSerializeJsonParams;
@@ -30491,6 +31722,10 @@ export namespace FlowActionJsonSerializeJson {
         Json: "JSON",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        SerializeJson: "SERIALIZE_JSON",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionJsonSerializeJsonParams {
@@ -30499,31 +31734,20 @@ export interface FlowActionJsonSerializeJsonParams {
 
 export type FlowActionJsonSerializeJsonParamsObject = string | Management.FlowActionJsonSerializeJsonParamsObjectObject;
 
-export type FlowActionJsonSerializeJsonParamsObjectObject = Record<string, unknown>;
+export type FlowActionJsonSerializeJsonParamsObjectObject = {
+    [key: string]: unknown;
+};
 
 export type FlowActionJwt =
-    | Management.FlowActionJwt.DecodeJwt
-    | Management.FlowActionJwt.SignJwt
-    | Management.FlowActionJwt.VerifyJwt;
-
-export namespace FlowActionJwt {
-    export interface DecodeJwt extends Management.FlowActionJwtDecodeJwt {
-        action: "DECODE_JWT";
-    }
-
-    export interface SignJwt extends Management.FlowActionJwtSignJwt {
-        action: "SIGN_JWT";
-    }
-
-    export interface VerifyJwt extends Management.FlowActionJwtVerifyJwt {
-        action: "VERIFY_JWT";
-    }
-}
+    | Management.FlowActionJwtDecodeJwt
+    | Management.FlowActionJwtSignJwt
+    | Management.FlowActionJwtVerifyJwt;
 
 export interface FlowActionJwtDecodeJwt {
     id: string;
     alias?: string | undefined;
     type: FlowActionJwtDecodeJwt.Type;
+    action: FlowActionJwtDecodeJwt.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionJwtDecodeJwtParams;
@@ -30534,6 +31758,10 @@ export namespace FlowActionJwtDecodeJwt {
         Jwt: "JWT",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        DecodeJwt: "DECODE_JWT",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionJwtDecodeJwtParams {
@@ -30544,6 +31772,7 @@ export interface FlowActionJwtSignJwt {
     id: string;
     alias?: string | undefined;
     type: FlowActionJwtSignJwt.Type;
+    action: FlowActionJwtSignJwt.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionJwtSignJwtParams;
@@ -30554,6 +31783,10 @@ export namespace FlowActionJwtSignJwt {
         Jwt: "JWT",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        SignJwt: "SIGN_JWT",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionJwtSignJwtParams {
@@ -30565,12 +31798,15 @@ export interface FlowActionJwtSignJwtParams {
     expires_in?: string | undefined;
 }
 
-export type FlowActionJwtSignJwtParamsPayload = Record<string, unknown>;
+export type FlowActionJwtSignJwtParamsPayload = {
+    [key: string]: unknown;
+};
 
 export interface FlowActionJwtVerifyJwt {
     id: string;
     alias?: string | undefined;
     type: FlowActionJwtVerifyJwt.Type;
+    action: FlowActionJwtVerifyJwt.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionJwtVerifyJwtParams;
@@ -30581,6 +31817,10 @@ export namespace FlowActionJwtVerifyJwt {
         Jwt: "JWT",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        VerifyJwt: "VERIFY_JWT",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionJwtVerifyJwtParams {
@@ -30625,7 +31865,9 @@ export interface FlowActionMailchimpUpsertMemberParamsMember {
     merge_fields?: Management.FlowActionMailchimpUpsertMemberParamsMemberMergeFields | undefined;
 }
 
-export type FlowActionMailchimpUpsertMemberParamsMemberMergeFields = Record<string, unknown>;
+export type FlowActionMailchimpUpsertMemberParamsMemberMergeFields = {
+    [key: string]: unknown;
+};
 
 export type FlowActionMailjet = Management.FlowActionMailjetSendEmail;
 
@@ -30661,22 +31903,13 @@ export type FlowActionMailjetSendEmailParams =
           [key: string]: any;
       };
 
-export type FlowActionOtp = Management.FlowActionOtp.GenerateCode | Management.FlowActionOtp.VerifyCode;
-
-export namespace FlowActionOtp {
-    export interface GenerateCode extends Management.FlowActionOtpGenerateCode {
-        action: "GENERATE_CODE";
-    }
-
-    export interface VerifyCode extends Management.FlowActionOtpVerifyCode {
-        action: "VERIFY_CODE";
-    }
-}
+export type FlowActionOtp = Management.FlowActionOtpGenerateCode | Management.FlowActionOtpVerifyCode;
 
 export interface FlowActionOtpGenerateCode {
     id: string;
     alias?: string | undefined;
     type: FlowActionOtpGenerateCode.Type;
+    action: FlowActionOtpGenerateCode.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionOtpGenerateCodeParams;
@@ -30687,6 +31920,10 @@ export namespace FlowActionOtpGenerateCode {
         Otp: "OTP",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        GenerateCode: "GENERATE_CODE",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionOtpGenerateCodeParams {
@@ -30698,6 +31935,7 @@ export interface FlowActionOtpVerifyCode {
     id: string;
     alias?: string | undefined;
     type: FlowActionOtpVerifyCode.Type;
+    action: FlowActionOtpVerifyCode.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionOtpVerifyCodeParams;
@@ -30708,6 +31946,10 @@ export namespace FlowActionOtpVerifyCode {
         Otp: "OTP",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        VerifyCode: "VERIFY_CODE",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionOtpVerifyCodeParams {
@@ -30718,28 +31960,15 @@ export interface FlowActionOtpVerifyCodeParams {
 export type FlowActionOtpVerifyCodeParamsCode = number | string;
 
 export type FlowActionPipedrive =
-    | Management.FlowActionPipedrive.AddDeal
-    | Management.FlowActionPipedrive.AddOrganization
-    | Management.FlowActionPipedrive.AddPerson;
-
-export namespace FlowActionPipedrive {
-    export interface AddDeal extends Management.FlowActionPipedriveAddDeal {
-        action: "ADD_DEAL";
-    }
-
-    export interface AddOrganization extends Management.FlowActionPipedriveAddOrganization {
-        action: "ADD_ORGANIZATION";
-    }
-
-    export interface AddPerson extends Management.FlowActionPipedriveAddPerson {
-        action: "ADD_PERSON";
-    }
-}
+    | Management.FlowActionPipedriveAddDeal
+    | Management.FlowActionPipedriveAddOrganization
+    | Management.FlowActionPipedriveAddPerson;
 
 export interface FlowActionPipedriveAddDeal {
     id: string;
     alias?: string | undefined;
     type: FlowActionPipedriveAddDeal.Type;
+    action: FlowActionPipedriveAddDeal.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionPipedriveAddDealParams;
@@ -30750,6 +31979,10 @@ export namespace FlowActionPipedriveAddDeal {
         Pipedrive: "PIPEDRIVE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        AddDeal: "ADD_DEAL",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionPipedriveAddDealParams {
@@ -30763,7 +31996,9 @@ export interface FlowActionPipedriveAddDealParams {
     fields?: Management.FlowActionPipedriveAddDealParamsFields | undefined;
 }
 
-export type FlowActionPipedriveAddDealParamsFields = Record<string, unknown>;
+export type FlowActionPipedriveAddDealParamsFields = {
+    [key: string]: unknown;
+};
 
 export type FlowActionPipedriveAddDealParamsOrganizationId = string | number;
 
@@ -30777,6 +32012,7 @@ export interface FlowActionPipedriveAddOrganization {
     id: string;
     alias?: string | undefined;
     type: FlowActionPipedriveAddOrganization.Type;
+    action: FlowActionPipedriveAddOrganization.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionPipedriveAddOrganizationParams;
@@ -30787,6 +32023,10 @@ export namespace FlowActionPipedriveAddOrganization {
         Pipedrive: "PIPEDRIVE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        AddOrganization: "ADD_ORGANIZATION",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionPipedriveAddOrganizationParams {
@@ -30796,7 +32036,9 @@ export interface FlowActionPipedriveAddOrganizationParams {
     fields?: Management.FlowActionPipedriveAddOrganizationParamsFields | undefined;
 }
 
-export type FlowActionPipedriveAddOrganizationParamsFields = Record<string, unknown>;
+export type FlowActionPipedriveAddOrganizationParamsFields = {
+    [key: string]: unknown;
+};
 
 export type FlowActionPipedriveAddOrganizationParamsOwnerId = string | number;
 
@@ -30804,6 +32046,7 @@ export interface FlowActionPipedriveAddPerson {
     id: string;
     alias?: string | undefined;
     type: FlowActionPipedriveAddPerson.Type;
+    action: FlowActionPipedriveAddPerson.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionPipedriveAddPersonParams;
@@ -30814,6 +32057,10 @@ export namespace FlowActionPipedriveAddPerson {
         Pipedrive: "PIPEDRIVE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        AddPerson: "ADD_PERSON",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionPipedriveAddPersonParams {
@@ -30826,40 +32073,25 @@ export interface FlowActionPipedriveAddPersonParams {
     fields?: Management.FlowActionPipedriveAddPersonParamsFields | undefined;
 }
 
-export type FlowActionPipedriveAddPersonParamsFields = Record<string, unknown>;
+export type FlowActionPipedriveAddPersonParamsFields = {
+    [key: string]: unknown;
+};
 
 export type FlowActionPipedriveAddPersonParamsOrganizationId = string | number;
 
 export type FlowActionPipedriveAddPersonParamsOwnerId = string | number;
 
 export type FlowActionSalesforce =
-    | Management.FlowActionSalesforce.CreateLead
-    | Management.FlowActionSalesforce.GetLead
-    | Management.FlowActionSalesforce.SearchLeads
-    | Management.FlowActionSalesforce.UpdateLead;
-
-export namespace FlowActionSalesforce {
-    export interface CreateLead extends Management.FlowActionSalesforceCreateLead {
-        action: "CREATE_LEAD";
-    }
-
-    export interface GetLead extends Management.FlowActionSalesforceGetLead {
-        action: "GET_LEAD";
-    }
-
-    export interface SearchLeads extends Management.FlowActionSalesforceSearchLeads {
-        action: "SEARCH_LEADS";
-    }
-
-    export interface UpdateLead extends Management.FlowActionSalesforceUpdateLead {
-        action: "UPDATE_LEAD";
-    }
-}
+    | Management.FlowActionSalesforceCreateLead
+    | Management.FlowActionSalesforceGetLead
+    | Management.FlowActionSalesforceSearchLeads
+    | Management.FlowActionSalesforceUpdateLead;
 
 export interface FlowActionSalesforceCreateLead {
     id: string;
     alias?: string | undefined;
     type: FlowActionSalesforceCreateLead.Type;
+    action: FlowActionSalesforceCreateLead.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionSalesforceCreateLeadParams;
@@ -30870,6 +32102,10 @@ export namespace FlowActionSalesforceCreateLead {
         Salesforce: "SALESFORCE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        CreateLead: "CREATE_LEAD",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionSalesforceCreateLeadParams {
@@ -30882,12 +32118,15 @@ export interface FlowActionSalesforceCreateLeadParams {
     payload?: Management.FlowActionSalesforceCreateLeadParamsPayload | undefined;
 }
 
-export type FlowActionSalesforceCreateLeadParamsPayload = Record<string, unknown>;
+export type FlowActionSalesforceCreateLeadParamsPayload = {
+    [key: string]: unknown;
+};
 
 export interface FlowActionSalesforceGetLead {
     id: string;
     alias?: string | undefined;
     type: FlowActionSalesforceGetLead.Type;
+    action: FlowActionSalesforceGetLead.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionSalesforceGetLeadParams;
@@ -30898,6 +32137,10 @@ export namespace FlowActionSalesforceGetLead {
         Salesforce: "SALESFORCE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        GetLead: "GET_LEAD",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionSalesforceGetLeadParams {
@@ -30909,6 +32152,7 @@ export interface FlowActionSalesforceSearchLeads {
     id: string;
     alias?: string | undefined;
     type: FlowActionSalesforceSearchLeads.Type;
+    action: FlowActionSalesforceSearchLeads.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionSalesforceSearchLeadsParams;
@@ -30919,6 +32163,10 @@ export namespace FlowActionSalesforceSearchLeads {
         Salesforce: "SALESFORCE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        SearchLeads: "SEARCH_LEADS",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionSalesforceSearchLeadsParams {
@@ -30942,6 +32190,7 @@ export interface FlowActionSalesforceUpdateLead {
     id: string;
     alias?: string | undefined;
     type: FlowActionSalesforceUpdateLead.Type;
+    action: FlowActionSalesforceUpdateLead.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionSalesforceUpdateLeadParams;
@@ -30952,6 +32201,10 @@ export namespace FlowActionSalesforceUpdateLead {
         Salesforce: "SALESFORCE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        UpdateLead: "UPDATE_LEAD",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionSalesforceUpdateLeadParams {
@@ -30960,7 +32213,9 @@ export interface FlowActionSalesforceUpdateLeadParams {
     payload?: Management.FlowActionSalesforceUpdateLeadParamsPayload | undefined;
 }
 
-export type FlowActionSalesforceUpdateLeadParamsPayload = Record<string, unknown>;
+export type FlowActionSalesforceUpdateLeadParamsPayload = {
+    [key: string]: unknown;
+};
 
 export type FlowActionSendgrid = Management.FlowActionSendgridSendEmail;
 
@@ -31050,48 +32305,19 @@ export interface FlowActionSlackPostMessageParamsAttachmentField {
 }
 
 export type FlowActionStripe =
-    | Management.FlowActionStripe.AddTaxId
-    | Management.FlowActionStripe.CreateCustomer
-    | Management.FlowActionStripe.CreatePortalSession
-    | Management.FlowActionStripe.DeleteTaxId
-    | Management.FlowActionStripe.FindCustomers
-    | Management.FlowActionStripe.GetCustomer
-    | Management.FlowActionStripe.UpdateCustomer;
-
-export namespace FlowActionStripe {
-    export interface AddTaxId extends Management.FlowActionStripeAddTaxId {
-        action: "ADD_TAX_ID";
-    }
-
-    export interface CreateCustomer extends Management.FlowActionStripeCreateCustomer {
-        action: "CREATE_CUSTOMER";
-    }
-
-    export interface CreatePortalSession extends Management.FlowActionStripeCreatePortalSession {
-        action: "CREATE_PORTAL_SESSION";
-    }
-
-    export interface DeleteTaxId extends Management.FlowActionStripeDeleteTaxId {
-        action: "DELETE_TAX_ID";
-    }
-
-    export interface FindCustomers extends Management.FlowActionStripeFindCustomers {
-        action: "FIND_CUSTOMERS";
-    }
-
-    export interface GetCustomer extends Management.FlowActionStripeGetCustomer {
-        action: "GET_CUSTOMER";
-    }
-
-    export interface UpdateCustomer extends Management.FlowActionStripeUpdateCustomer {
-        action: "UPDATE_CUSTOMER";
-    }
-}
+    | Management.FlowActionStripeAddTaxId
+    | Management.FlowActionStripeCreateCustomer
+    | Management.FlowActionStripeCreatePortalSession
+    | Management.FlowActionStripeDeleteTaxId
+    | Management.FlowActionStripeFindCustomers
+    | Management.FlowActionStripeGetCustomer
+    | Management.FlowActionStripeUpdateCustomer;
 
 export interface FlowActionStripeAddTaxId {
     id: string;
     alias?: string | undefined;
     type: FlowActionStripeAddTaxId.Type;
+    action: FlowActionStripeAddTaxId.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionStripeAddTaxIdParams;
@@ -31102,6 +32328,10 @@ export namespace FlowActionStripeAddTaxId {
         Stripe: "STRIPE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        AddTaxId: "ADD_TAX_ID",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionStripeAddTaxIdParams {
@@ -31124,6 +32354,7 @@ export interface FlowActionStripeCreateCustomer {
     id: string;
     alias?: string | undefined;
     type: FlowActionStripeCreateCustomer.Type;
+    action: FlowActionStripeCreateCustomer.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionStripeCreateCustomerParams;
@@ -31134,6 +32365,10 @@ export namespace FlowActionStripeCreateCustomer {
         Stripe: "STRIPE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        CreateCustomer: "CREATE_CUSTOMER",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionStripeCreateCustomerParams {
@@ -31152,6 +32387,7 @@ export interface FlowActionStripeCreatePortalSession {
     id: string;
     alias?: string | undefined;
     type: FlowActionStripeCreatePortalSession.Type;
+    action: FlowActionStripeCreatePortalSession.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionStripeCreatePortalSessionParams;
@@ -31162,6 +32398,10 @@ export namespace FlowActionStripeCreatePortalSession {
         Stripe: "STRIPE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        CreatePortalSession: "CREATE_PORTAL_SESSION",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionStripeCreatePortalSessionParams {
@@ -31174,6 +32414,7 @@ export interface FlowActionStripeDeleteTaxId {
     id: string;
     alias?: string | undefined;
     type: FlowActionStripeDeleteTaxId.Type;
+    action: FlowActionStripeDeleteTaxId.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionStripeDeleteTaxIdParams;
@@ -31184,6 +32425,10 @@ export namespace FlowActionStripeDeleteTaxId {
         Stripe: "STRIPE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        DeleteTaxId: "DELETE_TAX_ID",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionStripeDeleteTaxIdParams {
@@ -31196,6 +32441,7 @@ export interface FlowActionStripeFindCustomers {
     id: string;
     alias?: string | undefined;
     type: FlowActionStripeFindCustomers.Type;
+    action: FlowActionStripeFindCustomers.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionStripeFindCustomersParams;
@@ -31206,6 +32452,10 @@ export namespace FlowActionStripeFindCustomers {
         Stripe: "STRIPE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        FindCustomers: "FIND_CUSTOMERS",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionStripeFindCustomersParams {
@@ -31217,6 +32467,7 @@ export interface FlowActionStripeGetCustomer {
     id: string;
     alias?: string | undefined;
     type: FlowActionStripeGetCustomer.Type;
+    action: FlowActionStripeGetCustomer.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionStripeGetCustomerParams;
@@ -31227,6 +32478,10 @@ export namespace FlowActionStripeGetCustomer {
         Stripe: "STRIPE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        GetCustomer: "GET_CUSTOMER",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionStripeGetCustomerParams {
@@ -31234,7 +32489,9 @@ export interface FlowActionStripeGetCustomerParams {
     id: string;
 }
 
-export type FlowActionStripeMetadata = Record<string, string>;
+export type FlowActionStripeMetadata = {
+    [key: string]: string;
+};
 
 export interface FlowActionStripeTaxId {
     type: string;
@@ -31245,6 +32502,7 @@ export interface FlowActionStripeUpdateCustomer {
     id: string;
     alias?: string | undefined;
     type: FlowActionStripeUpdateCustomer.Type;
+    action: FlowActionStripeUpdateCustomer.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionStripeUpdateCustomerParams;
@@ -31255,6 +32513,10 @@ export namespace FlowActionStripeUpdateCustomer {
         Stripe: "STRIPE",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        UpdateCustomer: "UPDATE_CUSTOMER",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionStripeUpdateCustomerParams {
@@ -31298,22 +32560,13 @@ export interface FlowActionTelegramSendMessageParams {
     text: string;
 }
 
-export type FlowActionTwilio = Management.FlowActionTwilio.MakeCall | Management.FlowActionTwilio.SendSms;
-
-export namespace FlowActionTwilio {
-    export interface MakeCall extends Management.FlowActionTwilioMakeCall {
-        action: "MAKE_CALL";
-    }
-
-    export interface SendSms extends Management.FlowActionTwilioSendSms {
-        action: "SEND_SMS";
-    }
-}
+export type FlowActionTwilio = Management.FlowActionTwilioMakeCall | Management.FlowActionTwilioSendSms;
 
 export interface FlowActionTwilioMakeCall {
     id: string;
     alias?: string | undefined;
     type: FlowActionTwilioMakeCall.Type;
+    action: FlowActionTwilioMakeCall.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionTwilioMakeCallParams;
@@ -31324,6 +32577,10 @@ export namespace FlowActionTwilioMakeCall {
         Twilio: "TWILIO",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        MakeCall: "MAKE_CALL",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionTwilioMakeCallParams {
@@ -31337,6 +32594,7 @@ export interface FlowActionTwilioSendSms {
     id: string;
     alias?: string | undefined;
     type: FlowActionTwilioSendSms.Type;
+    action: FlowActionTwilioSendSms.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionTwilioSendSmsParams;
@@ -31347,6 +32605,10 @@ export namespace FlowActionTwilioSendSms {
         Twilio: "TWILIO",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        SendSms: "SEND_SMS",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionTwilioSendSmsParams {
@@ -31406,24 +32668,17 @@ export type FlowActionWhatsappSendMessageParamsPayload =
     | Management.FlowActionWhatsappSendMessageParamsPayloadObject
     | string;
 
-export type FlowActionWhatsappSendMessageParamsPayloadObject = Record<string, unknown>;
+export type FlowActionWhatsappSendMessageParamsPayloadObject = {
+    [key: string]: unknown;
+};
 
-export type FlowActionXml = Management.FlowActionXml.ParseXml | Management.FlowActionXml.SerializeXml;
-
-export namespace FlowActionXml {
-    export interface ParseXml extends Management.FlowActionXmlParseXml {
-        action: "PARSE_XML";
-    }
-
-    export interface SerializeXml extends Management.FlowActionXmlSerializeXml {
-        action: "SERIALIZE_XML";
-    }
-}
+export type FlowActionXml = Management.FlowActionXmlParseXml | Management.FlowActionXmlSerializeXml;
 
 export interface FlowActionXmlParseXml {
     id: string;
     alias?: string | undefined;
     type: FlowActionXmlParseXml.Type;
+    action: FlowActionXmlParseXml.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionXmlParseXmlParams;
@@ -31434,6 +32689,10 @@ export namespace FlowActionXmlParseXml {
         Xml: "XML",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        ParseXml: "PARSE_XML",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionXmlParseXmlParams {
@@ -31444,6 +32703,7 @@ export interface FlowActionXmlSerializeXml {
     id: string;
     alias?: string | undefined;
     type: FlowActionXmlSerializeXml.Type;
+    action: FlowActionXmlSerializeXml.Action;
     allow_failure?: boolean | undefined;
     mask_output?: boolean | undefined;
     params: Management.FlowActionXmlSerializeXmlParams;
@@ -31454,6 +32714,10 @@ export namespace FlowActionXmlSerializeXml {
         Xml: "XML",
     } as const;
     export type Type = (typeof Type)[keyof typeof Type];
+    export const Action = {
+        SerializeXml: "SERIALIZE_XML",
+    } as const;
+    export type Action = (typeof Action)[keyof typeof Action];
 }
 
 export interface FlowActionXmlSerializeXmlParams {
@@ -31462,7 +32726,9 @@ export interface FlowActionXmlSerializeXmlParams {
 
 export type FlowActionXmlSerializeXmlParamsObject = string | Management.FlowActionXmlSerializeXmlParamsObjectObject;
 
-export type FlowActionXmlSerializeXmlParamsObjectObject = Record<string, unknown>;
+export type FlowActionXmlSerializeXmlParamsObjectObject = {
+    [key: string]: unknown;
+};
 
 export type FlowActionZapier = Management.FlowActionZapierTriggerWebhook;
 
@@ -31506,7 +32772,9 @@ export namespace FlowActionZapierTriggerWebhookParams {
 /**
  * Flow execution debug.
  */
-export type FlowExecutionDebug = Record<string, unknown>;
+export type FlowExecutionDebug = {
+    [key: string]: unknown;
+};
 
 export interface FlowExecutionSummary {
     /** Flow execution identifier */
@@ -31916,52 +33184,19 @@ export namespace ForbiddenSchema {
 }
 
 export type FormBlock =
-    | Management.FormBlock.Divider
-    | Management.FormBlock.Html
-    | Management.FormBlock.Image
-    | Management.FormBlock.JumpButton
-    | Management.FormBlock.ResendButton
-    | Management.FormBlock.NextButton
-    | Management.FormBlock.PreviousButton
-    | Management.FormBlock.RichText;
-
-export namespace FormBlock {
-    export interface Divider extends Management.FormBlockDivider {
-        type: "DIVIDER";
-    }
-
-    export interface Html extends Management.FormBlockHtml {
-        type: "HTML";
-    }
-
-    export interface Image extends Management.FormBlockImage {
-        type: "IMAGE";
-    }
-
-    export interface JumpButton extends Management.FormBlockJumpButton {
-        type: "JUMP_BUTTON";
-    }
-
-    export interface ResendButton extends Management.FormBlockResendButton {
-        type: "RESEND_BUTTON";
-    }
-
-    export interface NextButton extends Management.FormBlockNextButton {
-        type: "NEXT_BUTTON";
-    }
-
-    export interface PreviousButton extends Management.FormBlockPreviousButton {
-        type: "PREVIOUS_BUTTON";
-    }
-
-    export interface RichText extends Management.FormBlockRichText {
-        type: "RICH_TEXT";
-    }
-}
+    | Management.FormBlockDivider
+    | Management.FormBlockHtml
+    | Management.FormBlockImage
+    | Management.FormBlockJumpButton
+    | Management.FormBlockResendButton
+    | Management.FormBlockNextButton
+    | Management.FormBlockPreviousButton
+    | Management.FormBlockRichText;
 
 export interface FormBlockDivider {
     id: string;
     category: Management.FormComponentCategoryBlockConst;
+    type: Management.FormBlockTypeDividerConst;
     config?: Management.FormBlockDividerConfig | undefined;
 }
 
@@ -31972,6 +33207,7 @@ export interface FormBlockDividerConfig {
 export interface FormBlockHtml {
     id: string;
     category: Management.FormComponentCategoryBlockConst;
+    type: Management.FormBlockTypeHtmlConst;
     config?: Management.FormBlockHtmlConfig | undefined;
 }
 
@@ -31982,6 +33218,7 @@ export interface FormBlockHtmlConfig {
 export interface FormBlockImage {
     id: string;
     category: Management.FormComponentCategoryBlockConst;
+    type: Management.FormBlockTypeImageConst;
     config?: Management.FormBlockImageConfig | undefined;
 }
 
@@ -32002,6 +33239,7 @@ export type FormBlockImageConfigPositionEnum =
 export interface FormBlockJumpButton {
     id: string;
     category: Management.FormComponentCategoryBlockConst;
+    type: Management.FormBlockTypeJumpButtonConst;
     config: Management.FormBlockJumpButtonConfig;
 }
 
@@ -32018,6 +33256,7 @@ export interface FormBlockJumpButtonConfigStyle {
 export interface FormBlockNextButton {
     id: string;
     category: Management.FormComponentCategoryBlockConst;
+    type: Management.FormBlockTypeNextButtonConst;
     config: Management.FormBlockNextButtonConfig;
 }
 
@@ -32028,6 +33267,7 @@ export interface FormBlockNextButtonConfig {
 export interface FormBlockPreviousButton {
     id: string;
     category: Management.FormComponentCategoryBlockConst;
+    type: Management.FormBlockTypePreviousButtonConst;
     config: Management.FormBlockPreviousButtonConfig;
 }
 
@@ -32038,6 +33278,7 @@ export interface FormBlockPreviousButtonConfig {
 export interface FormBlockResendButton {
     id: string;
     category: Management.FormComponentCategoryBlockConst;
+    type: Management.FormBlockTypeResendButtonConst;
     config: Management.FormBlockResendButtonConfig;
 }
 
@@ -32062,6 +33303,7 @@ export type FormBlockResendButtonConfigTextAlignmentEnum =
 export interface FormBlockRichText {
     id: string;
     category: Management.FormComponentCategoryBlockConst;
+    type: Management.FormBlockTypeRichTextConst;
     config?: Management.FormBlockRichTextConfig | undefined;
 }
 
@@ -32159,92 +33401,27 @@ export interface FormEndingNodeRedirection {
 export type FormEndingNodeResumeFlowTrueConst = boolean;
 
 export type FormField =
-    | Management.FormField.Boolean
-    | Management.FormField.Cards
-    | Management.FormField.Choice
-    | Management.FormField.Custom
-    | Management.FormField.Date
-    | Management.FormField.Dropdown
-    | Management.FormField.Email
-    | Management.FormField.File
-    | Management.FormField.Legal
-    | Management.FormField.Number
-    | Management.FormField.Password
-    | Management.FormField.Payment
-    | Management.FormField.Social
-    | Management.FormField.Tel
-    | Management.FormField.Text
-    | Management.FormField.Url;
-
-export namespace FormField {
-    export interface Boolean extends Management.FormFieldBoolean {
-        type: "BOOLEAN";
-    }
-
-    export interface Cards extends Management.FormFieldCards {
-        type: "CARDS";
-    }
-
-    export interface Choice extends Management.FormFieldChoice {
-        type: "CHOICE";
-    }
-
-    export interface Custom extends Management.FormFieldCustom {
-        type: "CUSTOM";
-    }
-
-    export interface Date extends Management.FormFieldDate {
-        type: "DATE";
-    }
-
-    export interface Dropdown extends Management.FormFieldDropdown {
-        type: "DROPDOWN";
-    }
-
-    export interface Email extends Management.FormFieldEmail {
-        type: "EMAIL";
-    }
-
-    export interface File extends Management.FormFieldFile {
-        type: "FILE";
-    }
-
-    export interface Legal extends Management.FormFieldLegal {
-        type: "LEGAL";
-    }
-
-    export interface Number extends Management.FormFieldNumber {
-        type: "NUMBER";
-    }
-
-    export interface Password extends Management.FormFieldPassword {
-        type: "PASSWORD";
-    }
-
-    export interface Payment extends Management.FormFieldPayment {
-        type: "PAYMENT";
-    }
-
-    export interface Social extends Management.FormFieldSocial {
-        type: "SOCIAL";
-    }
-
-    export interface Tel extends Management.FormFieldTel {
-        type: "TEL";
-    }
-
-    export interface Text extends Management.FormFieldText {
-        type: "TEXT";
-    }
-
-    export interface Url extends Management.FormFieldUrl {
-        type: "URL";
-    }
-}
+    | Management.FormFieldBoolean
+    | Management.FormFieldCards
+    | Management.FormFieldChoice
+    | Management.FormFieldCustom
+    | Management.FormFieldDate
+    | Management.FormFieldDropdown
+    | Management.FormFieldEmail
+    | Management.FormFieldFile
+    | Management.FormFieldLegal
+    | Management.FormFieldNumber
+    | Management.FormFieldPassword
+    | Management.FormFieldPayment
+    | Management.FormFieldSocial
+    | Management.FormFieldTel
+    | Management.FormFieldText
+    | Management.FormFieldUrl;
 
 export interface FormFieldBoolean {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeBooleanConst;
     config: Management.FormFieldBooleanConfig;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32265,6 +33442,7 @@ export interface FormFieldBooleanConfigOptions {
 export interface FormFieldCards {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeCardsConst;
     config?: Management.FormFieldCardsConfig | undefined;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32287,6 +33465,7 @@ export interface FormFieldCardsConfigOption {
 export interface FormFieldChoice {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeChoiceConst;
     config?: Management.FormFieldChoiceConfig | undefined;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32316,6 +33495,7 @@ export interface FormFieldChoiceConfigOption {
 export interface FormFieldCustom {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeCustomConst;
     config: Management.FormFieldCustomConfig;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32330,13 +33510,18 @@ export interface FormFieldCustomConfig {
     params?: Management.FormFieldCustomConfigParams | undefined;
 }
 
-export type FormFieldCustomConfigParams = Record<string, string>;
+export type FormFieldCustomConfigParams = {
+    [key: string]: string;
+};
 
-export type FormFieldCustomConfigSchema = Record<string, unknown>;
+export type FormFieldCustomConfigSchema = {
+    [key: string]: unknown;
+};
 
 export interface FormFieldDate {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeDateConst;
     config: Management.FormFieldDateConfig;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32359,6 +33544,7 @@ export type FormFieldDateConfigFormatEnum =
 export interface FormFieldDropdown {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeDropdownConst;
     config?: Management.FormFieldDropdownConfig | undefined;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32380,6 +33566,7 @@ export interface FormFieldDropdownConfigOption {
 export interface FormFieldEmail {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeEmailConst;
     config?: Management.FormFieldEmailConfig | undefined;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32395,6 +33582,7 @@ export interface FormFieldEmailConfig {
 export interface FormFieldFile {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeFileConst;
     config?: Management.FormFieldFileConfig | undefined;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32437,6 +33625,7 @@ export type FormFieldFileConfigStorageTypeEnum =
 export interface FormFieldLegal {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeLegalConst;
     config?: Management.FormFieldLegalConfig | undefined;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32451,6 +33640,7 @@ export interface FormFieldLegalConfig {
 export interface FormFieldNumber {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeNumberConst;
     config?: Management.FormFieldNumberConfig | undefined;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32468,6 +33658,7 @@ export interface FormFieldNumberConfig {
 export interface FormFieldPassword {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypePasswordConst;
     config: Management.FormFieldPasswordConfig;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32498,6 +33689,7 @@ export type FormFieldPasswordConfigHashEnum =
 export interface FormFieldPayment {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypePaymentConst;
     config: Management.FormFieldPaymentConfig;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32514,21 +33706,14 @@ export interface FormFieldPaymentConfig {
 }
 
 export type FormFieldPaymentConfigCharge =
-    | Management.FormFieldPaymentConfigCharge.OneOff
-    | Management.FormFieldPaymentConfigCharge.Subscription;
-
-export namespace FormFieldPaymentConfigCharge {
-    export interface OneOff extends Management.FormFieldPaymentConfigChargeOneOff {
-        type: "ONE_OFF";
-    }
-
-    export interface Subscription {
-        type: "SUBSCRIPTION";
-        subscription: Management.FormFieldPaymentConfigSubscription;
-    }
-}
+    | Management.FormFieldPaymentConfigChargeOneOff
+    | {
+          type: Management.FormFieldPaymentConfigChargeTypeSubscriptionConst;
+          subscription: Management.FormFieldPaymentConfigSubscription;
+      };
 
 export interface FormFieldPaymentConfigChargeOneOff {
+    type: Management.FormFieldPaymentConfigChargeTypeOneOffConst;
     one_off: Management.FormFieldPaymentConfigChargeOneOffOneOff;
 }
 
@@ -32572,7 +33757,9 @@ export interface FormFieldPaymentConfigCredentials {
     private_key: string;
 }
 
-export type FormFieldPaymentConfigCustomer = Record<string, unknown>;
+export type FormFieldPaymentConfigCustomer = {
+    [key: string]: unknown;
+};
 
 export interface FormFieldPaymentConfigFieldProperties {
     label?: string | undefined;
@@ -32592,11 +33779,14 @@ export const FormFieldPaymentConfigProviderEnum = {
 export type FormFieldPaymentConfigProviderEnum =
     (typeof FormFieldPaymentConfigProviderEnum)[keyof typeof FormFieldPaymentConfigProviderEnum];
 
-export type FormFieldPaymentConfigSubscription = Record<string, unknown>;
+export type FormFieldPaymentConfigSubscription = {
+    [key: string]: unknown;
+};
 
 export interface FormFieldSocial {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeSocialConst;
     config?: Management.FormFieldSocialConfig | undefined;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32609,6 +33799,7 @@ export interface FormFieldSocialConfig {}
 export interface FormFieldTel {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeTelConst;
     config?: Management.FormFieldTelConfig | undefined;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32632,6 +33823,7 @@ export interface FormFieldTelConfigStrings {
 export interface FormFieldText {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeTextConst;
     config?: Management.FormFieldTextConfig | undefined;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32730,6 +33922,7 @@ export type FormFieldTypeUrlConst = (typeof FormFieldTypeUrlConst)[keyof typeof 
 export interface FormFieldUrl {
     id: string;
     category: Management.FormComponentCategoryFieldConst;
+    type: Management.FormFieldTypeUrlConst;
     config?: Management.FormFieldUrlConfig | undefined;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32744,6 +33937,7 @@ export interface FormFieldUrlConfig {
 
 export interface FormFlow {
     id: string;
+    type: Management.FormNodeTypeFlowConst;
     coordinates?: Management.FormNodeCoordinates | undefined;
     alias?: string | undefined;
     config: Management.FormFlowConfig;
@@ -32771,27 +33965,17 @@ export interface FormMessages {
     custom?: Management.FormMessagesCustom | undefined;
 }
 
-export type FormMessagesCustom = Record<string, string>;
+export type FormMessagesCustom = {
+    [key: string]: string;
+};
 
-export type FormMessagesError = Record<string, string>;
+export type FormMessagesError = {
+    [key: string]: string;
+};
 
 export type FormMessagesNullable = (Management.FormMessages | null) | undefined;
 
-export type FormNode = Management.FormNode.Flow | Management.FormNode.Router | Management.FormNode.Step;
-
-export namespace FormNode {
-    export interface Flow extends Management.FormFlow {
-        type: "FLOW";
-    }
-
-    export interface Router extends Management.FormRouter {
-        type: "ROUTER";
-    }
-
-    export interface Step extends Management.FormStep {
-        type: "STEP";
-    }
-}
+export type FormNode = Management.FormFlow | Management.FormRouter | Management.FormStep;
 
 export interface FormNodeCoordinates {
     x: number;
@@ -32821,6 +34005,7 @@ export type FormNodeTypeStepConst = (typeof FormNodeTypeStepConst)[keyof typeof 
 
 export interface FormRouter {
     id: string;
+    type: Management.FormNodeTypeRouterConst;
     coordinates?: Management.FormNodeCoordinates | undefined;
     alias?: string | undefined;
     config?: Management.FormRouterConfig | undefined;
@@ -32847,6 +34032,7 @@ export type FormStartNodeNullable = (Management.FormStartNode | null) | undefine
 
 export interface FormStep {
     id: string;
+    type: Management.FormNodeTypeStepConst;
     coordinates?: Management.FormNodeCoordinates | undefined;
     alias?: string | undefined;
     config?: Management.FormStepConfig | undefined;
@@ -32874,32 +34060,21 @@ export interface FormSummary {
     submitted_at?: string | undefined;
 }
 
-export type FormTranslations = Record<string, Record<string, unknown>>;
+export type FormTranslations = {
+    [key: string]: Record<string, unknown>;
+};
 
 export type FormTranslationsNullable = (Management.FormTranslations | null) | undefined;
 
 export type FormWidget =
-    | Management.FormWidget.Auth0VerifiableCredentials
-    | Management.FormWidget.GmapsAddress
-    | Management.FormWidget.Recaptcha;
-
-export namespace FormWidget {
-    export interface Auth0VerifiableCredentials extends Management.FormWidgetAuth0VerifiableCredentials {
-        type: "AUTH0_VERIFIABLE_CREDENTIALS";
-    }
-
-    export interface GmapsAddress extends Management.FormWidgetGMapsAddress {
-        type: "GMAPS_ADDRESS";
-    }
-
-    export interface Recaptcha extends Management.FormWidgetRecaptcha {
-        type: "RECAPTCHA";
-    }
-}
+    | Management.FormWidgetAuth0VerifiableCredentials
+    | Management.FormWidgetGMapsAddress
+    | Management.FormWidgetRecaptcha;
 
 export interface FormWidgetAuth0VerifiableCredentials {
     id: string;
     category: Management.FormComponentCategoryWidgetConst;
+    type: Management.FormWidgetTypeAuth0VerifiableCredentialsConst;
     config: Management.FormWidgetAuth0VerifiableCredentialsConfig;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32919,6 +34094,7 @@ export interface FormWidgetAuth0VerifiableCredentialsConfig {
 export interface FormWidgetGMapsAddress {
     id: string;
     category: Management.FormComponentCategoryWidgetConst;
+    type: Management.FormWidgetTypeGMapsAddressConst;
     config: Management.FormWidgetGMapsAddressConfig;
     label?: string | undefined;
     hint?: string | undefined;
@@ -32934,6 +34110,7 @@ export interface FormWidgetGMapsAddressConfig {
 export interface FormWidgetRecaptcha {
     id: string;
     category: Management.FormComponentCategoryWidgetConst;
+    type: Management.FormWidgetTypeRecaptchaConst;
     config: Management.FormWidgetRecaptchaConfig;
     label?: string | undefined;
     hint?: string | undefined;
@@ -33184,7 +34361,7 @@ export interface GetBrandingDefaultThemeResponseContent {
     borders: Management.BrandingThemeBorders;
     colors: Management.BrandingThemeColors;
     /** Display Name */
-    displayName: string;
+    displayName?: string | undefined;
     fonts: Management.BrandingThemeFonts;
     identifiers?: Management.BrandingThemeIdentifiers | undefined;
     page_background: Management.BrandingThemePageBackground;
@@ -33226,7 +34403,7 @@ export interface GetBrandingThemeResponseContent {
     borders: Management.BrandingThemeBorders;
     colors: Management.BrandingThemeColors;
     /** Display Name */
-    displayName: string;
+    displayName?: string | undefined;
     fonts: Management.BrandingThemeFonts;
     identifiers?: Management.BrandingThemeIdentifiers | undefined;
     page_background: Management.BrandingThemePageBackground;
@@ -33263,9 +34440,9 @@ export interface GetBruteForceSettingsResponseContent {
     /** List of trusted IP addresses that will not have attack protection enforced against them. */
     allowlist?: string[] | undefined;
     mode?: Management.BruteForceProtectionModeEnum | undefined;
+    form_submission_mode?: Management.BruteForceProtectionFormSubmissionModeEnum | undefined;
     /** Maximum number of unsuccessful attempts. */
     max_attempts?: number | undefined;
-    form_submission_mode?: Management.BruteForceProtectionFormSubmissionModeEnum | undefined;
 }
 
 export interface GetClientCredentialResponseContent {
@@ -33393,6 +34570,7 @@ export interface GetClientResponseContent {
     require_pushed_authorization_requests?: boolean | undefined;
     /** Makes the use of Proof-of-Possession mandatory for this client */
     require_proof_of_possession?: boolean | undefined;
+    allow_personal_agent_browser_join?: Management.ClientAllowPersonalAgentBrowserJoin | undefined;
     signed_request_object?: Management.ClientSignedRequestObjectWithCredentialId | undefined;
     token_vault_privileged_access?: Management.ClientTokenVaultPrivilegedAccessWithCredentialId | undefined;
     compliance_level?: (Management.ClientComplianceLevelEnum | null) | undefined;
@@ -33409,12 +34587,14 @@ export interface GetClientResponseContent {
     express_configuration?: Management.ExpressConfiguration | undefined;
     b2b_integration_configuration?: Management.B2BIntegrationConfiguration | undefined;
     my_organization_configuration?: Management.ClientMyOrganizationResponseConfiguration | undefined;
+    google_account_linking?: Management.GoogleAccountLinkingConfiguration | undefined;
     identity_assertion_authorization_grant?: Management.IdentityAssertionAuthorizationGrant | undefined;
     anonymous_sessions?: Management.AnonymousSessions | undefined;
     enforce_anon_session_transfer_network_binding?:
         | Management.ClientAnonymousSessionTransferNetworkBindingEnum
         | undefined;
     third_party_security_mode?: Management.ClientThirdPartySecurityModeEnum | undefined;
+    oidc_support?: Management.ClientOidcSupport | undefined;
     redirection_policy?: Management.ClientRedirectionPolicyEnum | undefined;
     /** The identifier of the resource server that this client is linked to. */
     resource_server_identifier?: string | undefined;
@@ -33423,6 +34603,9 @@ export interface GetClientResponseContent {
         | undefined;
     external_metadata_type?: Management.ClientExternalMetadataTypeEnum | undefined;
     external_metadata_created_by?: Management.ClientExternalMetadataCreatedByEnum | undefined;
+    external_metadata_status?: Management.ClientExternalMetadataStatusEnum | undefined;
+    /** ID of the agent associated with this client. */
+    agent_id?: string | undefined;
     /** An alternate client identifier to be used during authorization flows. Only supports CIMD-based client identifiers. */
     external_client_id?: string | undefined;
     /** URL for the JSON Web Key Set (JWKS) containing the public keys used for private_key_jwt authentication. Only present for CIMD clients using private_key_jwt authentication. */
@@ -33449,6 +34632,7 @@ export interface GetConnectionProfileResponseContent {
     connection_config?: Management.ConnectionProfileConfig | undefined;
     strategy_overrides?: Management.ConnectionProfileStrategyOverrides | undefined;
     provisioning?: Management.ConnectionProfileProvisioning | undefined;
+    domain_aliases_config?: Management.ConnectionProfileDomainAliasesConfig | undefined;
     cross_app_access_resource_app?: Management.ConnectionProfileCrossAppAccessResourceApp | undefined;
 }
 
@@ -33520,7 +34704,9 @@ export interface GetCustomSigningKeysResponseContent {
 /**
  * An object containing custom dictionaries for a group of screens.
  */
-export type GetCustomTextsByLanguageResponseContent = Record<string, unknown>;
+export type GetCustomTextsByLanguageResponseContent = {
+    [key: string]: unknown;
+};
 
 export interface GetDefaultCanonicalDomainResponseContent {
     /** Domain name. */
@@ -33669,6 +34855,7 @@ export interface GetExperimentResponseContent {
     authentication_flow: string;
     allocation_strategy: Management.AllocationStrategyEnum;
     status: Management.ExperimentStatusEnum;
+    /** Whether the experiment is valid and ready to activate, as of its last update. It can lag changes made later to related entities. Call POST /experiments/{id}/validate for the current result. */
     is_valid: boolean;
     default_config?: Management.DefaultConfigEnum | undefined;
     feature_flag_snapshot?: (Record<string, unknown> | null) | undefined;
@@ -33919,7 +35106,9 @@ export interface GetHookResponseContent {
 /**
  * Hashmap of key-value pairs where the value must be a string.
  */
-export type GetHookSecretResponseContent = Record<string, string>;
+export type GetHookSecretResponseContent = {
+    [key: string]: string;
+};
 
 export interface GetJobErrorResponseContent {
     user?: Management.GetJobUserError | undefined;
@@ -33999,7 +35188,9 @@ export interface GetJobSummary {
 /**
  * User, as provided in the import file
  */
-export type GetJobUserError = Record<string, unknown>;
+export type GetJobUserError = {
+    [key: string]: unknown;
+};
 
 export interface GetLogResponseContent {
     date?: Management.LogDate | undefined;
@@ -34045,48 +35236,14 @@ export interface GetLogResponseContent {
 }
 
 export type GetLogStreamResponseContent =
-    | Management.GetLogStreamResponseContent.Http
-    | Management.GetLogStreamResponseContent.Eventbridge
-    | Management.GetLogStreamResponseContent.Eventgrid
-    | Management.GetLogStreamResponseContent.Datadog
-    | Management.GetLogStreamResponseContent.Splunk
-    | Management.GetLogStreamResponseContent.Sumo
-    | Management.GetLogStreamResponseContent.Segment
-    | Management.GetLogStreamResponseContent.Mixpanel;
-
-export namespace GetLogStreamResponseContent {
-    export interface Http extends Management.LogStreamHttpResponseSchema {
-        type: "http";
-    }
-
-    export interface Eventbridge extends Management.LogStreamEventBridgeResponseSchema {
-        type: "eventbridge";
-    }
-
-    export interface Eventgrid extends Management.LogStreamEventGridResponseSchema {
-        type: "eventgrid";
-    }
-
-    export interface Datadog extends Management.LogStreamDatadogResponseSchema {
-        type: "datadog";
-    }
-
-    export interface Splunk extends Management.LogStreamSplunkResponseSchema {
-        type: "splunk";
-    }
-
-    export interface Sumo extends Management.LogStreamSumoResponseSchema {
-        type: "sumo";
-    }
-
-    export interface Segment extends Management.LogStreamSegmentResponseSchema {
-        type: "segment";
-    }
-
-    export interface Mixpanel extends Management.LogStreamMixpanelResponseSchema {
-        type: "mixpanel";
-    }
-}
+    | Management.LogStreamHttpResponseSchema
+    | Management.LogStreamEventBridgeResponseSchema
+    | Management.LogStreamEventGridResponseSchema
+    | Management.LogStreamDatadogResponseSchema
+    | Management.LogStreamSplunkResponseSchema
+    | Management.LogStreamSumoResponseSchema
+    | Management.LogStreamSegmentResponseSchema
+    | Management.LogStreamMixpanelResponseSchema;
 
 export interface GetNetworkAclsResponseContent {
     id?: string | undefined;
@@ -34232,7 +35389,9 @@ export interface GetOrganizationResponseContent {
 /**
  * An object containing template partials for a group of screens.
  */
-export type GetPartialsResponseContent = Record<string, unknown>;
+export type GetPartialsResponseContent = {
+    [key: string]: unknown;
+};
 
 export interface GetPhoneFactorSettingsResponseContent {
     /** The length of the OTP code. */
@@ -34256,6 +35415,10 @@ export interface GetPhoneTemplateResponseContent {
     type: Management.PhoneTemplateNotificationTypeEnum;
     /** Whether the template is enabled (false) or disabled (true). */
     disabled: boolean;
+    /** The date and time the template was created, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    created_at: string;
+    /** The date and time the template was last updated, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    updated_at: string;
 }
 
 export interface GetRateLimitPolicyResponseContent {
@@ -34344,6 +35507,9 @@ export interface GetResourceServerResponseContent {
     authorization_policy?: (Management.ResourceServerAuthorizationPolicy | null) | undefined;
     /** The client ID of the client that this resource server is linked to */
     client_id?: string | undefined;
+    agent_subject_claims?: Management.ResourceServerAgentSubjectClaimsResponseEnum | undefined;
+    use_for_personal_agent_protocol?: Management.ResourceServerUseForPersonalAgentProtocol | undefined;
+    type?: (Management.ResourceServerTypeEnum | null) | undefined;
 }
 
 export interface GetRiskAssessmentsSettingsNewDeviceResponseContent {
@@ -34583,6 +35749,8 @@ export interface GetTenantSettingsResponseContent {
     resource_parameter_profile?: Management.TenantSettingsResourceParameterProfile | undefined;
     /** Whether the authorization server supports retrieving client metadata from a client_id URL. */
     client_id_metadata_document_supported?: boolean | undefined;
+    /** Whether the authorization server supports registering clients dynamically from a client_id URL. Requires client_id_metadata_document_supported to be enabled. */
+    client_id_metadata_document_dynamic_registration_supported?: boolean | undefined;
     /** Whether Phone Consolidated Experience is enabled for this tenant. */
     phone_consolidated_experience?: boolean | undefined;
     /** Whether Auth0 Guide (AI-powered assistance) is enabled for this tenant. */
@@ -34593,6 +35761,9 @@ export interface GetTenantSettingsResponseContent {
         | Management.TenantSettingsDynamicClientRegistrationSecurityMode
         | undefined;
     country_codes?: Management.TenantSettingsCountryCodesResponse | undefined;
+    personal_agent_protocol_company_domains?:
+        | Management.TenantSettingsPersonalAgentProtocolCompanyDomainsResponse
+        | undefined;
 }
 
 export interface GetTokenExchangeProfileResponseContent {
@@ -34774,6 +35945,39 @@ export interface GetVerifiableCredentialTemplateResponseContent {
 }
 
 /**
+ * A webtask in the tenant's container. Code and decrypted secrets are only included when requested.
+ */
+export interface GetWebtaskResponseContent extends Management.Webtask {
+    /** JavaScript code of the webtask. Only returned with <code>fetch_code=true</code>. */
+    code?: string | undefined;
+    secrets?: Management.WebtaskResponseSecrets | undefined;
+}
+
+/**
+ * Configuration for Google account linking.
+ */
+export interface GoogleAccountLinkingConfiguration {
+    /** Enables the Google streamlined account linking flow for this client. */
+    allow_streamlined_linking?: boolean | undefined;
+}
+
+/**
+ * Configuration for Google account linking.
+ */
+export interface GoogleAccountLinkingConfigurationCreate {
+    /** Enables the Google streamlined account linking flow for this client. */
+    allow_streamlined_linking?: boolean | undefined;
+}
+
+/**
+ * Configuration for Google account linking.
+ */
+export interface GoogleAccountLinkingConfigurationOrNull {
+    /** Enables the Google streamlined account linking flow for this client. */
+    allow_streamlined_linking?: boolean | undefined;
+}
+
+/**
  * Represents the metadata of a group. Member lists are retrieved via a separate endpoint.
  */
 export interface Group {
@@ -34859,7 +36063,7 @@ export interface GuardianFactor {
     settings?: Management.GuardianFactorSettings | undefined;
 }
 
-/** Factor name. Can be `sms`, `push-notification`, `email`, `duo` `otp` `webauthn-roaming`, `webauthn-platform`, or `recovery-code`. */
+/** Factor name. Can be `sms`, `push-notification`, `email`, `duo`, `otp`, `webauthn-roaming`, `webauthn-platform`, `recovery-code`, or `passkey`. */
 export const GuardianFactorNameEnum = {
     PushNotification: "push-notification",
     Sms: "sms",
@@ -34869,6 +36073,7 @@ export const GuardianFactorNameEnum = {
     WebauthnRoaming: "webauthn-roaming",
     WebauthnPlatform: "webauthn-platform",
     RecoveryCode: "recovery-code",
+    Passkey: "passkey",
 } as const;
 export type GuardianFactorNameEnum = (typeof GuardianFactorNameEnum)[keyof typeof GuardianFactorNameEnum];
 
@@ -34924,7 +36129,9 @@ export interface Hook {
 /**
  * Dependencies of this hook used by webtask server.
  */
-export type HookDependencies = Record<string, string>;
+export type HookDependencies = {
+    [key: string]: string;
+};
 
 /** Retrieves hooks that match the trigger */
 export const HookTriggerIdEnum = {
@@ -35048,6 +36255,13 @@ export interface ImportEncryptionKeyResponseContent {
     /** Public key in PEM format */
     public_key?: (string | null) | undefined;
 }
+
+/** Optional. When set to the exact string `true`, the server computes the stored BSON size of the full user profile and returns it in the `Auth0-User-Profile-Size` response header. When omitted, no size computation occurs and the response header is not emitted. Any present value other than `true` (including `false`, `1`, or an empty string) is rejected with `400 validation_error`. */
+export const IncludeUserProfileSizeHeaderEnum = {
+    True: "true",
+} as const;
+export type IncludeUserProfileSizeHeaderEnum =
+    (typeof IncludeUserProfileSizeHeaderEnum)[keyof typeof IncludeUserProfileSizeHeaderEnum];
 
 /**
  * Integration defines a self contained functioning unit which partners
@@ -35260,11 +36474,6 @@ export interface ListAgentsResponseContent {
     next?: string | undefined;
 }
 
-/**
- * List of CAPTCHA attack protection policies for the tenant, sorted by priority ascending.
- */
-export type ListAttackProtectionCaptchaPoliciesResponseContent = Management.AttackProtectionCaptchaPolicy[];
-
 export interface ListBrandingPhoneProvidersResponseContent {
     providers?: Management.PhoneProviderSchemaMasked[] | undefined;
 }
@@ -35287,6 +36496,15 @@ export interface ListClientGrantPaginatedResponseContent {
     /** Opaque identifier for use with the <i>from</i> query parameter for the next page of results.<br/>This identifier is valid for 24 hours. */
     next?: string | undefined;
     client_grants?: Management.ClientGrantResponseContent[] | undefined;
+}
+
+/**
+ * Checkpoint paginated list of client profiles.
+ */
+export interface ListClientProfilesPaginatedResponseContent {
+    /** A cursor to be used as the "from" query parameter for the next page of results. */
+    next?: string | undefined;
+    client_profiles: Management.ClientProfile[];
 }
 
 export interface ListClientsOffsetPaginatedResponseContent {
@@ -35531,6 +36749,12 @@ export interface ListOrganizationRoleMembersResponseContent {
     next?: string | undefined;
 }
 
+export interface ListOrganizationTemplatesPaginatedResponseContent {
+    /** A cursor to be used as the "from" query parameter for the next page of results. */
+    next?: string | undefined;
+    organization_templates?: Management.OrganizationTemplate[] | undefined;
+}
+
 export interface ListOrganizationsPaginatedResponseContent {
     next?: string | undefined;
     organizations?: Management.Organization[] | undefined;
@@ -35538,6 +36762,10 @@ export interface ListOrganizationsPaginatedResponseContent {
 
 export interface ListPhoneTemplatesResponseContent {
     templates?: Management.PhoneTemplate[] | undefined;
+}
+
+export interface ListPortalsResponseContent {
+    portals: Management.PortalSummary[];
 }
 
 export interface ListRateLimitPoliciesPaginatedResponseContent {
@@ -35583,6 +36811,8 @@ export interface ListRolesOffsetPaginatedResponseContent {
     start: number;
     limit: number;
     total: number;
+    /** True if counting stopped before reaching the true size of the result set, in which case `total` is a lower bound (the true size is `total` or greater). When false, `total` is the full count. This field may be omitted. */
+    total_is_capped?: boolean | undefined;
     roles?: Management.Role[] | undefined;
 }
 
@@ -35609,7 +36839,9 @@ export interface ListSegmentsResponseContent {
 /**
  * The list of custom text keys and values.
  */
-export type ListSelfServiceProfileCustomTextResponseContent = Record<string, string>;
+export type ListSelfServiceProfileCustomTextResponseContent = {
+    [key: string]: string;
+};
 
 export interface ListSelfServiceProfilesPaginatedResponseContent {
     start?: number | undefined;
@@ -35623,6 +36855,13 @@ export interface ListSynchronizedGroupsResponseContent {
     groups: Management.SynchronizedGroupPayload[];
     /** The cursor to be used as the "from" query parameter for the next page of results. */
     next?: string | undefined;
+}
+
+export interface ListTemplateOrganizationsPaginatedResponseContent {
+    /** A cursor to be used as the "from" query parameter for the next page of results. */
+    next?: string | undefined;
+    /** The list of organizations assigned to this template. */
+    organizations: Management.OrganizationTemplateAssignedOrganization[];
 }
 
 export interface ListTokenExchangeProfileResponseContent {
@@ -35666,6 +36905,11 @@ export interface ListUserConnectedAccountsResponseContent {
     connected_accounts: Management.ConnectedAccount[];
     /** The token to retrieve the next page of connected accounts (if there is one) */
     next?: string | undefined;
+}
+
+export interface ListUserConsentSigningKeysResponseContent {
+    /** The consent signing keys registered for the user. */
+    keys: Management.ConsentSigningKey[];
 }
 
 export interface ListUserEffectivePermissionRoleSourcesResponseContent {
@@ -35748,6 +36992,15 @@ export interface ListVerifiableCredentialTemplatesPaginatedResponseContent {
     templates?: Management.VerifiableCredentialTemplateResponse[] | undefined;
 }
 
+/**
+ * Checkpoint paginated list of workload identity issuers, newest first.
+ */
+export interface ListWorkloadIdentityIssuersPaginatedResponseContent {
+    /** A cursor to be used as the "from" query parameter for the next page of results. */
+    next?: string | undefined;
+    workload_identity_issuers: Management.WorkloadIdentityIssuer[];
+}
+
 export interface Log {
     date?: Management.LogDate | undefined;
     /** Type of event. */
@@ -35799,12 +37052,16 @@ export type LogDate =
 /**
  * Date when the event occurred in ISO 8601 format.
  */
-export type LogDateObject = Record<string, unknown>;
+export type LogDateObject = {
+    [key: string]: unknown;
+};
 
 /**
  * Additional useful details about this event (structure is dependent upon event type).
  */
-export type LogDetails = Record<string, unknown>;
+export type LogDetails = {
+    [key: string]: unknown;
+};
 
 /**
  * Information about the location that triggered this event based on the `ip`.
@@ -35862,6 +37119,7 @@ export interface LogStreamDatadogResponseSchema {
     /** log stream name */
     name?: string | undefined;
     status?: Management.LogStreamStatusEnum | undefined;
+    type?: Management.LogStreamDatadogEnum | undefined;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -35889,6 +37147,7 @@ export interface LogStreamEventBridgeResponseSchema {
     /** log stream name */
     name?: string | undefined;
     status?: Management.LogStreamStatusEnum | undefined;
+    type?: Management.LogStreamEventBridgeEnum | undefined;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -36000,6 +37259,7 @@ export interface LogStreamEventGridResponseSchema {
     /** log stream name */
     name?: string | undefined;
     status?: Management.LogStreamStatusEnum | undefined;
+    type?: Management.LogStreamEventGridEnum | undefined;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -36048,6 +37308,9 @@ export const LogStreamFilterGroupNameEnum = {
     UserNotification: "user.notification",
     UserSuccess: "user.success",
     Actions: "actions",
+    AgentGatewayAuthenticationFail: "agent_gateway.authentication.fail",
+    AgentGatewayOperationFail: "agent_gateway.operation.fail",
+    AgentGatewayOperationSuccess: "agent_gateway.operation.success",
     Other: "other",
 } as const;
 export type LogStreamFilterGroupNameEnum =
@@ -36079,6 +37342,7 @@ export interface LogStreamHttpResponseSchema {
     /** log stream name */
     name?: string | undefined;
     status?: Management.LogStreamStatusEnum | undefined;
+    type?: Management.LogStreamHttpEnum | undefined;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -36120,6 +37384,7 @@ export interface LogStreamMixpanelResponseSchema {
     /** log stream name */
     name?: string | undefined;
     status?: Management.LogStreamStatusEnum | undefined;
+    type?: Management.LogStreamMixpanelEnum | undefined;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -36178,48 +37443,14 @@ export const LogStreamPiiMethodEnum = {
 export type LogStreamPiiMethodEnum = (typeof LogStreamPiiMethodEnum)[keyof typeof LogStreamPiiMethodEnum];
 
 export type LogStreamResponseSchema =
-    | Management.LogStreamResponseSchema.Http
-    | Management.LogStreamResponseSchema.Eventbridge
-    | Management.LogStreamResponseSchema.Eventgrid
-    | Management.LogStreamResponseSchema.Datadog
-    | Management.LogStreamResponseSchema.Splunk
-    | Management.LogStreamResponseSchema.Sumo
-    | Management.LogStreamResponseSchema.Segment
-    | Management.LogStreamResponseSchema.Mixpanel;
-
-export namespace LogStreamResponseSchema {
-    export interface Http extends Management.LogStreamHttpResponseSchema {
-        type: "http";
-    }
-
-    export interface Eventbridge extends Management.LogStreamEventBridgeResponseSchema {
-        type: "eventbridge";
-    }
-
-    export interface Eventgrid extends Management.LogStreamEventGridResponseSchema {
-        type: "eventgrid";
-    }
-
-    export interface Datadog extends Management.LogStreamDatadogResponseSchema {
-        type: "datadog";
-    }
-
-    export interface Splunk extends Management.LogStreamSplunkResponseSchema {
-        type: "splunk";
-    }
-
-    export interface Sumo extends Management.LogStreamSumoResponseSchema {
-        type: "sumo";
-    }
-
-    export interface Segment extends Management.LogStreamSegmentResponseSchema {
-        type: "segment";
-    }
-
-    export interface Mixpanel extends Management.LogStreamMixpanelResponseSchema {
-        type: "mixpanel";
-    }
-}
+    | Management.LogStreamHttpResponseSchema
+    | Management.LogStreamEventBridgeResponseSchema
+    | Management.LogStreamEventGridResponseSchema
+    | Management.LogStreamDatadogResponseSchema
+    | Management.LogStreamSplunkResponseSchema
+    | Management.LogStreamSumoResponseSchema
+    | Management.LogStreamSegmentResponseSchema
+    | Management.LogStreamMixpanelResponseSchema;
 
 export const LogStreamSegmentEnum = {
     Segment: "segment",
@@ -36232,6 +37463,7 @@ export interface LogStreamSegmentResponseSchema {
     /** log stream name */
     name?: string | undefined;
     status?: Management.LogStreamStatusEnum | undefined;
+    type?: Management.LogStreamSegmentEnum | undefined;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -36271,6 +37503,7 @@ export interface LogStreamSplunkResponseSchema {
     /** log stream name */
     name?: string | undefined;
     status?: Management.LogStreamStatusEnum | undefined;
+    type?: Management.LogStreamSplunkEnum | undefined;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -36311,6 +37544,7 @@ export interface LogStreamSumoResponseSchema {
     /** log stream name */
     name?: string | undefined;
     status?: Management.LogStreamStatusEnum | undefined;
+    type?: Management.LogStreamSumoEnum | undefined;
     /** True for priority log streams, false for non-priority */
     isPriority?: boolean | undefined;
     /** Only logs events matching these filters will be delivered by the stream. If omitted or empty, all events will be delivered. */
@@ -36702,6 +37936,9 @@ export interface OrganizationClientGrant {
     organization_usage?: Management.OrganizationUsageEnum | undefined;
     /** If enabled, any organization can be used with this grant. If disabled (default), the grant must be explicitly assigned to the desired organizations. */
     allow_any_organization?: boolean | undefined;
+    subject_type: Management.ClientGrantSubjectTypeEnum;
+    /** If enabled, all scopes configured on the resource server are allowed for this grant. */
+    allow_all_scopes?: boolean | undefined;
 }
 
 /**
@@ -36750,6 +37987,14 @@ export interface OrganizationConnectionInformation {
     /** Accepts any additional properties */
     [key: string]: any;
 }
+
+/** Controls whether organizations using this template can be deleted. */
+export const OrganizationDeletionBehaviorEnum = {
+    Allow: "allow",
+    AllowIfEmpty: "allow_if_empty",
+} as const;
+export type OrganizationDeletionBehaviorEnum =
+    (typeof OrganizationDeletionBehaviorEnum)[keyof typeof OrganizationDeletionBehaviorEnum];
 
 export interface OrganizationDiscoveryDomain {
     /** Organization discovery domain identifier. */
@@ -36882,7 +38127,9 @@ export interface OrganizationMemberRole {
 /**
  * Metadata associated with the organization, in the form of an object with string values (max 255 chars). Maximum of 25 metadata properties allowed.
  */
-export type OrganizationMetadata = Record<string, string | null>;
+export type OrganizationMetadata = {
+    [key: string]: (string | null) | undefined;
+};
 
 /** Field name to sort results by in ascending order only. Defaults to insertion order (oldest first) if not provided. */
 export const OrganizationSortFieldEnum = {
@@ -36891,6 +38138,92 @@ export const OrganizationSortFieldEnum = {
     CreatedAt: "created_at",
 } as const;
 export type OrganizationSortFieldEnum = (typeof OrganizationSortFieldEnum)[keyof typeof OrganizationSortFieldEnum];
+
+export interface OrganizationTemplate {
+    /** Organization Template identifier. */
+    id?: string | undefined;
+    /** The name of the organization template. */
+    name?: string | undefined;
+    /** Whether this is the default template applied to new organizations. */
+    is_default?: boolean | undefined;
+    organization_deletion_behavior?: Management.OrganizationDeletionBehaviorEnum | undefined;
+    connection_deletion_behavior?: Management.ConnectionDeletionBehaviorEnum | undefined;
+    /** Whether to enforce permission ceiling for organizations using this template. */
+    enforce_permission_ceiling?: boolean | undefined;
+    /** Whether to enforce self-assignment restrictions for organizations using this template. */
+    enforce_self_assignment_restriction?: boolean | undefined;
+    /** The connection profile to apply to new connections. */
+    connection_profile_id?: string | undefined;
+    /** The user attribute profile to apply to organizations. */
+    user_attribute_profile_id?: string | undefined;
+    /** List of allowed connection strategies for this template. */
+    allowed_strategies?: Management.OrganizationTemplateAllowedStrategyEnum[] | undefined;
+    /** The client ID for the invitation landing page. */
+    invitation_landing_client_id?: string | undefined;
+    /** Default admin roles to assign to organization creators. */
+    admin_roles_assignment?: string[] | undefined;
+    use_for_organization_discovery?: (Management.OrganizationTemplateUseForOrganizationDiscovery | null) | undefined;
+    third_party_client_access?: Management.OrganizationTemplateThirdPartyClientAccess | undefined;
+    /** The ISO 8601 formatted timestamp representing when the template was created. */
+    created_at?: string | undefined;
+    /** The ISO 8601 formatted timestamp representing when the template was last updated. */
+    updated_at?: string | undefined;
+}
+
+/** An allowed enterprise connection strategy. */
+export const OrganizationTemplateAllowedStrategyEnum = {
+    Adfs: "adfs",
+    GoogleApps: "google-apps",
+    Oidc: "oidc",
+    Okta: "okta",
+    Pingfederate: "pingfederate",
+    Samlp: "samlp",
+    Waad: "waad",
+} as const;
+export type OrganizationTemplateAllowedStrategyEnum =
+    (typeof OrganizationTemplateAllowedStrategyEnum)[keyof typeof OrganizationTemplateAllowedStrategyEnum];
+
+/**
+ * An organization assigned to the template.
+ */
+export interface OrganizationTemplateAssignedOrganization {
+    /** Organization identifier. */
+    id: string;
+}
+
+/**
+ * Controls whether third-party clients can access organizations using this template.
+ */
+export interface OrganizationTemplateThirdPartyClientAccess {
+    default_value: Management.OrganizationTemplateThirdPartyClientAccessDefaultValueEnum;
+    /** The allowed third-party client access values. */
+    allowed_values: Management.OrganizationTemplateThirdPartyClientAccessEnum[];
+}
+
+/** The default third-party client access value. Must be one of allowed_values. */
+export const OrganizationTemplateThirdPartyClientAccessDefaultValueEnum = {
+    Block: "block",
+} as const;
+export type OrganizationTemplateThirdPartyClientAccessDefaultValueEnum =
+    (typeof OrganizationTemplateThirdPartyClientAccessDefaultValueEnum)[keyof typeof OrganizationTemplateThirdPartyClientAccessDefaultValueEnum];
+
+/** A third-party client access value. */
+export const OrganizationTemplateThirdPartyClientAccessEnum = {
+    Allow: "allow",
+    Block: "block",
+} as const;
+export type OrganizationTemplateThirdPartyClientAccessEnum =
+    (typeof OrganizationTemplateThirdPartyClientAccessEnum)[keyof typeof OrganizationTemplateThirdPartyClientAccessEnum];
+
+/**
+ * Controls whether connections from this template are used for organization discovery.
+ */
+export interface OrganizationTemplateUseForOrganizationDiscovery {
+    /** The default value for organization discovery. */
+    default_value: boolean;
+    /** The allowed values for organization discovery. */
+    allowed_values?: boolean[] | undefined;
+}
 
 /** Controls whether this organization can be used in user flows with third-party clients. Defaults to `block`. */
 export const OrganizationThirdPartyClientAccessEnum = {
@@ -36907,6 +38240,271 @@ export const OrganizationUsageEnum = {
     Require: "require",
 } as const;
 export type OrganizationUsageEnum = (typeof OrganizationUsageEnum)[keyof typeof OrganizationUsageEnum];
+
+export type PageComponent =
+    | Management.PageComponent.PageComponentAuth0Form
+    | Management.PageComponent.PageComponentAuth0TypographyHeading
+    | Management.PageComponent.PageComponentAuth0MediaImage
+    | Management.PageComponent.PageComponentAuth0TypographyRichText
+    | Management.PageComponent.PageComponentAuth0StructureSection
+    | Management.PageComponent.PageComponentAuth0StructureSeparator
+    | Management.PageComponent.PageComponentAuth0MyOrganizationDomainTable
+    | Management.PageComponent.PageComponentAuth0MyOrganizationMemberManagement
+    | Management.PageComponent.PageComponentAuth0MyOrganizationDetailsEdit
+    | Management.PageComponent.PageComponentAuth0MyOrganizationSsoProviderManagement
+    | Management.PageComponent.PageComponentAuth0MyAccountPasskeyManagement
+    | Management.PageComponent.PageComponentAuth0MyAccountMfaManagement;
+
+export namespace PageComponent {
+    export interface PageComponentAuth0Form extends Management.PageComponentAuth0Form {
+        type: "page:component:auth0:form";
+    }
+
+    export interface PageComponentAuth0TypographyHeading extends Management.PageComponentAuth0TypographyHeading {
+        type: "page:component:auth0:typography:heading";
+    }
+
+    export interface PageComponentAuth0MediaImage extends Management.PageComponentAuth0MediaImage {
+        type: "page:component:auth0:media:image";
+    }
+
+    export interface PageComponentAuth0TypographyRichText extends Management.PageComponentAuth0TypographyRichText {
+        type: "page:component:auth0:typography:rich_text";
+    }
+
+    export interface PageComponentAuth0StructureSection extends Management.PageComponentAuth0StructureSection {
+        type: "page:component:auth0:structure:section";
+    }
+
+    export interface PageComponentAuth0StructureSeparator extends Management.PageComponentAuth0StructureSeparator {
+        type: "page:component:auth0:structure:separator";
+    }
+
+    export interface PageComponentAuth0MyOrganizationDomainTable
+        extends Management.PageComponentAuth0MyOrganizationDomainTable {
+        type: "page:component:auth0:my_organization:domain_table";
+    }
+
+    export interface PageComponentAuth0MyOrganizationMemberManagement
+        extends Management.PageComponentAuth0MyOrganizationMemberManagement {
+        type: "page:component:auth0:my_organization:member_management";
+    }
+
+    export interface PageComponentAuth0MyOrganizationDetailsEdit
+        extends Management.PageComponentAuth0MyOrganizationDetailsEdit {
+        type: "page:component:auth0:my_organization:details_edit";
+    }
+
+    export interface PageComponentAuth0MyOrganizationSsoProviderManagement
+        extends Management.PageComponentAuth0MyOrganizationSsoProviderManagement {
+        type: "page:component:auth0:my_organization:sso_provider_management";
+    }
+
+    export interface PageComponentAuth0MyAccountPasskeyManagement
+        extends Management.PageComponentAuth0MyAccountPasskeyManagement {
+        type: "page:component:auth0:my_account:passkey_management";
+    }
+
+    export interface PageComponentAuth0MyAccountMfaManagement
+        extends Management.PageComponentAuth0MyAccountMfaManagement {
+        type: "page:component:auth0:my_account:mfa_management";
+    }
+}
+
+export interface PageComponentAuth0Form {
+    config: Management.PageComponentAuth0FormConfig;
+}
+
+export interface PageComponentAuth0FormConfig {
+    /** The identifier of the form you want to render. */
+    form_id: string;
+    /** Toast message displayed after successful form submission. */
+    completion_message: string;
+}
+
+export interface PageComponentAuth0MediaImage {
+    config: Management.PageComponentAuth0MediaImageConfig;
+}
+
+export interface PageComponentAuth0MediaImageConfig {
+    /** URL of the image to display. */
+    src: string;
+    position?: Management.Position | undefined;
+    /** Height of the image in pixels. Width scales automatically to preserve aspect ratio. */
+    height?: number | undefined;
+}
+
+/** Horizontal alignment of the image within its container. */
+export const Position = {
+    Left: "left",
+    Center: "center",
+    Right: "right",
+} as const;
+export type Position = (typeof Position)[keyof typeof Position];
+
+export interface PageComponentAuth0MyAccountMfaManagement {
+    config?: Management.PageComponentAuth0MyAccountMfaManagementConfig | undefined;
+}
+
+export interface PageComponentAuth0MyAccountMfaManagementConfig {}
+
+export interface PageComponentAuth0MyAccountPasskeyManagement {
+    config?: Management.PageComponentAuth0MyAccountPasskeyManagementConfig | undefined;
+}
+
+export interface PageComponentAuth0MyAccountPasskeyManagementConfig {}
+
+export interface PageComponentAuth0MyOrganizationDetailsEdit {
+    config?: Management.PageComponentAuth0MyOrganizationDetailsEditConfig | undefined;
+}
+
+export interface PageComponentAuth0MyOrganizationDetailsEditConfig {}
+
+export interface PageComponentAuth0MyOrganizationDomainTable {
+    config?: Management.PageComponentAuth0MyOrganizationDomainTableConfig | undefined;
+}
+
+export interface PageComponentAuth0MyOrganizationDomainTableConfig {}
+
+export interface PageComponentAuth0MyOrganizationMemberManagement {
+    config?: Management.PageComponentAuth0MyOrganizationMemberManagementConfig | undefined;
+}
+
+export interface PageComponentAuth0MyOrganizationMemberManagementConfig {}
+
+export interface PageComponentAuth0MyOrganizationSsoProviderManagement {
+    config?: Management.PageComponentAuth0MyOrganizationSsoProviderManagementConfig | undefined;
+}
+
+export interface PageComponentAuth0MyOrganizationSsoProviderManagementConfig {}
+
+export interface PageComponentAuth0StructureSection {
+    config: Management.PageComponentAuth0StructureSectionConfig;
+}
+
+export interface PageComponentAuth0StructureSectionConfig {
+    /** Heading displayed at the top of the section. */
+    title?: string | undefined;
+    /** Optional description displayed below the title. */
+    description?: string | undefined;
+    variant: Management.PageComponentAuth0StructureSectionVariantEnum;
+    /** Components to render inside the section. */
+    children: Management.PageComponentNoChildren[];
+}
+
+/** Controls the section container style. */
+export const PageComponentAuth0StructureSectionVariantEnum = {
+    Card: "card",
+    None: "none",
+} as const;
+export type PageComponentAuth0StructureSectionVariantEnum =
+    (typeof PageComponentAuth0StructureSectionVariantEnum)[keyof typeof PageComponentAuth0StructureSectionVariantEnum];
+
+export interface PageComponentAuth0StructureSeparator {
+    config?: Management.PageComponentAuth0StructureSeparatorConfig | undefined;
+}
+
+export interface PageComponentAuth0StructureSeparatorConfig {
+    variant?: Management.PageComponentAuth0StructureSeparatorVariantEnum | undefined;
+    /** Optional label centered within the separator line (ignored when variant is "none"). */
+    text?: string | undefined;
+}
+
+/** Controls the line style. Defaults to "solid". */
+export const PageComponentAuth0StructureSeparatorVariantEnum = {
+    Dashed: "dashed",
+    None: "none",
+    Solid: "solid",
+} as const;
+export type PageComponentAuth0StructureSeparatorVariantEnum =
+    (typeof PageComponentAuth0StructureSeparatorVariantEnum)[keyof typeof PageComponentAuth0StructureSeparatorVariantEnum];
+
+export interface PageComponentAuth0TypographyHeading {
+    config: Management.PageComponentAuth0TypographyHeadingConfig;
+}
+
+export interface PageComponentAuth0TypographyHeadingConfig {
+    /** Heading displayed. */
+    title: string;
+    /** Optional description displayed below the title. Supports basic HTML formatting: links, bold, italic, and underline. */
+    description?: string | undefined;
+}
+
+export interface PageComponentAuth0TypographyRichText {
+    config: Management.PageComponentAuth0TypographyRichTextConfig;
+}
+
+export interface PageComponentAuth0TypographyRichTextConfig {
+    /** HTML content to render. Supports headings, bold, italic, underline, links, text alignment, and lists. */
+    content: string;
+}
+
+export type PageComponentNoChildren =
+    | Management.PageComponentNoChildren.PageComponentAuth0Form
+    | Management.PageComponentNoChildren.PageComponentAuth0TypographyHeading
+    | Management.PageComponentNoChildren.PageComponentAuth0MediaImage
+    | Management.PageComponentNoChildren.PageComponentAuth0TypographyRichText
+    | Management.PageComponentNoChildren.PageComponentAuth0StructureSeparator
+    | Management.PageComponentNoChildren.PageComponentAuth0MyOrganizationDomainTable
+    | Management.PageComponentNoChildren.PageComponentAuth0MyOrganizationMemberManagement
+    | Management.PageComponentNoChildren.PageComponentAuth0MyOrganizationDetailsEdit
+    | Management.PageComponentNoChildren.PageComponentAuth0MyOrganizationSsoProviderManagement
+    | Management.PageComponentNoChildren.PageComponentAuth0MyAccountPasskeyManagement
+    | Management.PageComponentNoChildren.PageComponentAuth0MyAccountMfaManagement;
+
+export namespace PageComponentNoChildren {
+    export interface PageComponentAuth0Form extends Management.PageComponentAuth0Form {
+        type: "page:component:auth0:form";
+    }
+
+    export interface PageComponentAuth0TypographyHeading extends Management.PageComponentAuth0TypographyHeading {
+        type: "page:component:auth0:typography:heading";
+    }
+
+    export interface PageComponentAuth0MediaImage extends Management.PageComponentAuth0MediaImage {
+        type: "page:component:auth0:media:image";
+    }
+
+    export interface PageComponentAuth0TypographyRichText extends Management.PageComponentAuth0TypographyRichText {
+        type: "page:component:auth0:typography:rich_text";
+    }
+
+    export interface PageComponentAuth0StructureSeparator extends Management.PageComponentAuth0StructureSeparator {
+        type: "page:component:auth0:structure:separator";
+    }
+
+    export interface PageComponentAuth0MyOrganizationDomainTable
+        extends Management.PageComponentAuth0MyOrganizationDomainTable {
+        type: "page:component:auth0:my_organization:domain_table";
+    }
+
+    export interface PageComponentAuth0MyOrganizationMemberManagement
+        extends Management.PageComponentAuth0MyOrganizationMemberManagement {
+        type: "page:component:auth0:my_organization:member_management";
+    }
+
+    export interface PageComponentAuth0MyOrganizationDetailsEdit
+        extends Management.PageComponentAuth0MyOrganizationDetailsEdit {
+        type: "page:component:auth0:my_organization:details_edit";
+    }
+
+    export interface PageComponentAuth0MyOrganizationSsoProviderManagement
+        extends Management.PageComponentAuth0MyOrganizationSsoProviderManagement {
+        type: "page:component:auth0:my_organization:sso_provider_management";
+    }
+
+    export interface PageComponentAuth0MyAccountPasskeyManagement
+        extends Management.PageComponentAuth0MyAccountPasskeyManagement {
+        type: "page:component:auth0:my_account:passkey_management";
+    }
+
+    export interface PageComponentAuth0MyAccountMfaManagement
+        extends Management.PageComponentAuth0MyAccountMfaManagement {
+        type: "page:component:auth0:my_account:mfa_management";
+    }
+}
+
+export type PageSlug = string;
 
 /** Name of the prompt. */
 export const PartialGroupsEnum = {
@@ -36952,6 +38550,14 @@ export const PasswordDefaultDictionariesEnum = {
 } as const;
 export type PasswordDefaultDictionariesEnum =
     (typeof PasswordDefaultDictionariesEnum)[keyof typeof PasswordDefaultDictionariesEnum];
+
+/** How custom entries are compared against a password. "exact": a password is rejected if it equals an entry. "substring": a password is rejected if it contains an entry (every entry must then be at least 3 characters). */
+export const PasswordDictionaryMatchTypeEnum = {
+    Exact: "exact",
+    Substring: "substring",
+} as const;
+export type PasswordDictionaryMatchTypeEnum =
+    (typeof PasswordDictionaryMatchTypeEnum)[keyof typeof PasswordDictionaryMatchTypeEnum];
 
 /** Controls whether identical consecutive characters are allowed in passwords */
 export const PasswordIdenticalCharactersPolicyEnum = {
@@ -37126,6 +38732,10 @@ export interface PhoneTemplate {
     type: Management.PhoneTemplateNotificationTypeEnum;
     /** Whether the template is enabled (false) or disabled (true). */
     disabled: boolean;
+    /** The date and time the template was created, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    created_at: string;
+    /** The date and time the template was last updated, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    updated_at: string;
 }
 
 export interface PhoneTemplateBody {
@@ -37152,6 +38762,85 @@ export const PhoneTemplateNotificationTypeEnum = {
 export type PhoneTemplateNotificationTypeEnum =
     (typeof PhoneTemplateNotificationTypeEnum)[keyof typeof PhoneTemplateNotificationTypeEnum];
 
+export interface Portal {
+    id: Management.PortalId;
+    name: Management.PortalName;
+    navigation?: Management.PortalNavigation | undefined;
+    pages?: Management.PortalPagesByType | undefined;
+    slug: Management.PortalSlug;
+    client?: Management.PortalClientSecretPost | undefined;
+    custom_code?: Management.PortalCustomCode | undefined;
+    created_at: Management.PortalDateTime;
+    updated_at: Management.PortalDateTime;
+}
+
+export interface PortalClientSecretPost {
+    token_endpoint_auth_method: PortalClientSecretPost.TokenEndpointAuthMethod;
+    client_id: string;
+}
+
+export namespace PortalClientSecretPost {
+    export const TokenEndpointAuthMethod = {
+        ClientSecretPost: "client_secret_post",
+    } as const;
+    export type TokenEndpointAuthMethod = (typeof TokenEndpointAuthMethod)[keyof typeof TokenEndpointAuthMethod];
+}
+
+export interface PortalClientSecretPostRequest {
+    token_endpoint_auth_method: PortalClientSecretPostRequest.TokenEndpointAuthMethod;
+    client_id: string;
+    client_secret: string;
+}
+
+export namespace PortalClientSecretPostRequest {
+    export const TokenEndpointAuthMethod = {
+        ClientSecretPost: "client_secret_post",
+    } as const;
+    export type TokenEndpointAuthMethod = (typeof TokenEndpointAuthMethod)[keyof typeof TokenEndpointAuthMethod];
+}
+
+export interface PortalCustomCode {
+    /** Custom code injected into the <head> of the portal. Only injected when the portal is accessed via a custom domain; it is not injected on canonical domains. */
+    head?: string | undefined;
+}
+
+export type PortalCustomCodeNullable = (Management.PortalCustomCode | null) | undefined;
+
+export type PortalDateTime = string;
+
+export type PortalId = string;
+
+export type PortalName = string;
+
+export interface PortalNavigation {
+    sidebar?: Management.Sidebar | undefined;
+}
+
+export type PortalNavigationNullable = (Management.PortalNavigation | null) | undefined;
+
+export interface PortalPage {
+    title: string;
+    slug: Management.PageSlug;
+    components?: Management.PageComponent[] | undefined;
+}
+
+export interface PortalPagesByType {
+    default?: Management.PageSlug | undefined;
+    standard?: Management.PortalPage[] | undefined;
+}
+
+export type PortalPagesByTypeNullable = (Management.PortalPagesByType | null) | undefined;
+
+export type PortalSlug = string;
+
+export interface PortalSummary {
+    id: Management.PortalId;
+    name: Management.PortalName;
+    slug: Management.PortalSlug;
+    created_at: Management.PortalDateTime;
+    updated_at: Management.PortalDateTime;
+}
+
 export interface PostClientCredentialResponseContent {
     /** ID of the credential. Generated on creation. */
     id?: string | undefined;
@@ -37175,7 +38864,7 @@ export interface PostClientCredentialResponseContent {
     [key: string]: any;
 }
 
-/** Selected Signing Algorithm */
+/** Selected Signing Algorithm. Only applicable when key_use is "signing". */
 export const PostConnectionKeysAlgEnum = {
     Rs256: "RS256",
     Rs384: "RS384",
@@ -37188,15 +38877,19 @@ export const PostConnectionKeysAlgEnum = {
 export type PostConnectionKeysAlgEnum = (typeof PostConnectionKeysAlgEnum)[keyof typeof PostConnectionKeysAlgEnum];
 
 export interface PostConnectionKeysRequestContent {
+    /** Whether to provision a signing key (default) or an encryption key for the connection. */
+    key_use?: Management.ConnectionKeyUseEnum | undefined;
     signing_alg?: Management.PostConnectionKeysAlgEnum | undefined;
+    /** Selected key-management algorithm for the encryption key. Only applicable when key_use is "encryption". */
+    encryption_alg?: Management.ConnectionIdTokenEncryptedResponseAlgEnum | undefined;
 }
 
 export interface PostConnectionsKeysResponseContentItem {
-    /** The key id of the signing key */
+    /** The key id of the signing or encryption key */
     kid: string;
-    /** The public certificate of the signing key */
+    /** The public certificate of the signing or encryption key */
     cert: string;
-    /** The public certificate of the signing key in pkcs7 format */
+    /** The public certificate of the signing or encryption key in pkcs7 format */
     pkcs?: string | undefined;
     /** True if the key is the current key */
     current?: boolean | undefined;
@@ -37208,7 +38901,7 @@ export interface PostConnectionsKeysResponseContentItem {
     fingerprint: string;
     /** The cert thumbprint */
     thumbprint: string;
-    /** Signing key algorithm */
+    /** Key algorithm: a signing algorithm for signing keys, or a key-management algorithm for encryption keys */
     algorithm?: string | undefined;
     key_use?: Management.ConnectionKeyUseEnum | undefined;
     subject_dn?: string | undefined;
@@ -37229,6 +38922,7 @@ export type PreferredAuthenticationMethodEnum =
 export interface PreviewCimdMetadataResponseContent {
     /** The client_id of an existing client registered with this external_client_id, if one exists. */
     client_id?: string | undefined;
+    external_metadata_created_by?: Management.CimdExternalMetadataCreatedByEnum | undefined;
     /** Array of retrieval errors (populated when the metadata document could not be fetched). When present, validation is omitted. */
     errors?: string[] | undefined;
     validation?: Management.CimdValidationResult | undefined;
@@ -37450,7 +39144,9 @@ export type RefreshTokenDate =
 /**
  * The date and time when the refresh token was created
  */
-export type RefreshTokenDateObject = Record<string, unknown>;
+export type RefreshTokenDateObject = {
+    [key: string]: unknown;
+};
 
 /**
  * Device used while issuing/exchanging the refresh token
@@ -37548,8 +39244,6 @@ export interface RegisterCimdClientResponseContent {
     [key: string]: any;
 }
 
-export type ResetPhoneTemplateRequestContent = unknown;
-
 export interface ResetPhoneTemplateResponseContent {
     id?: string | undefined;
     channel?: string | undefined;
@@ -37559,6 +39253,10 @@ export interface ResetPhoneTemplateResponseContent {
     type: Management.PhoneTemplateNotificationTypeEnum;
     /** Whether the template is enabled (false) or disabled (true). */
     disabled: boolean;
+    /** The date and time the template was created, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    created_at: string;
+    /** The date and time the template was last updated, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    updated_at: string;
 }
 
 export interface ResourceServer {
@@ -37603,6 +39301,9 @@ export interface ResourceServer {
     authorization_policy?: (Management.ResourceServerAuthorizationPolicy | null) | undefined;
     /** The client ID of the client that this resource server is linked to */
     client_id?: string | undefined;
+    agent_subject_claims?: Management.ResourceServerAgentSubjectClaimsResponseEnum | undefined;
+    use_for_personal_agent_protocol?: Management.ResourceServerUseForPersonalAgentProtocol | undefined;
+    type?: (Management.ResourceServerTypeEnum | null) | undefined;
 }
 
 /**
@@ -37631,6 +39332,22 @@ export interface ResourceServerAccessTokenCustomClaimsMappingRule {
     /** Restricted dot-path expression read from the anonymous-session context (e.g. `anonymous_session.metadata.country`). */
     expression: string;
 }
+
+/** Controls whether access tokens issued for this API include agent subject claims. With <code>auth0-v1</code>, access tokens include additional claims that identify whether the subject is a <code>user</code>, <code>service</code>, or <code>ai_agent</code>. The <code>sub</code> claim can reference an agent ID, and the <code>@clients</code> suffix is no longer appended to client IDs. With <code>off</code>, these claims are not included and the <code>@clients</code> suffix is still appended. When not set, the API behaves as <code>off</code>. */
+export const ResourceServerAgentSubjectClaimsResponseEnum = {
+    Off: "off",
+    Auth0V1: "auth0-v1",
+} as const;
+export type ResourceServerAgentSubjectClaimsResponseEnum =
+    (typeof ResourceServerAgentSubjectClaimsResponseEnum)[keyof typeof ResourceServerAgentSubjectClaimsResponseEnum];
+
+/** Controls whether access tokens issued for this API include agent subject claims. With <code>auth0-v1</code>, access tokens include additional claims that identify whether the subject is a <code>user</code>, <code>service</code>, or <code>ai_agent</code>. The <code>sub</code> claim can reference an agent ID, and the <code>@clients</code> suffix is no longer appended to client IDs. With <code>off</code>, these claims are not included and the <code>@clients</code> suffix is still appended. When not set, the API behaves as <code>off</code>. */
+export const ResourceServerAgentSubjectClaimsSchemaEnum = {
+    Off: "off",
+    Auth0V1: "auth0-v1",
+} as const;
+export type ResourceServerAgentSubjectClaimsSchemaEnum =
+    (typeof ResourceServerAgentSubjectClaimsSchemaEnum)[keyof typeof ResourceServerAgentSubjectClaimsSchemaEnum];
 
 /**
  * Authorization policy for the resource server.
@@ -37719,6 +39436,9 @@ export interface ResourceServerSearchResponse {
     authorization_policy?: (Management.ResourceServerAuthorizationPolicy | null) | undefined;
     /** The client ID of the client that this resource server is linked to */
     client_id?: string | undefined;
+    agent_subject_claims?: Management.ResourceServerAgentSubjectClaimsResponseEnum | undefined;
+    use_for_personal_agent_protocol?: Management.ResourceServerUseForPersonalAgentProtocol | undefined;
+    type?: (Management.ResourceServerTypeEnum | null) | undefined;
 }
 
 /** Field name to sort results by in ascending order only. Defaults to insertion order (oldest first) if not provided. */
@@ -37841,6 +39561,18 @@ export interface ResourceServerTokenEncryptionKey {
     /** PEM-formatted public key. Must be JSON escaped. */
     pem: string;
 }
+
+/** The type of the resource server. */
+export const ResourceServerTypeEnum = {
+    UniversalCommerceProtocolServer: "universal_commerce_protocol_server",
+    ModelContextProtocolServer: "model_context_protocol_server",
+} as const;
+export type ResourceServerTypeEnum = (typeof ResourceServerTypeEnum)[keyof typeof ResourceServerTypeEnum];
+
+/**
+ * Whether this resource server is used for the Personal Agent Protocol.
+ */
+export type ResourceServerUseForPersonalAgentProtocol = boolean;
 
 /**
  * PEM-encoded certificate
@@ -38034,6 +39766,7 @@ export interface RotateClientSecretResponseContent {
     require_pushed_authorization_requests?: boolean | undefined;
     /** Makes the use of Proof-of-Possession mandatory for this client */
     require_proof_of_possession?: boolean | undefined;
+    allow_personal_agent_browser_join?: Management.ClientAllowPersonalAgentBrowserJoin | undefined;
     signed_request_object?: Management.ClientSignedRequestObjectWithCredentialId | undefined;
     token_vault_privileged_access?: Management.ClientTokenVaultPrivilegedAccessWithCredentialId | undefined;
     compliance_level?: (Management.ClientComplianceLevelEnum | null) | undefined;
@@ -38050,12 +39783,14 @@ export interface RotateClientSecretResponseContent {
     express_configuration?: Management.ExpressConfiguration | undefined;
     b2b_integration_configuration?: Management.B2BIntegrationConfiguration | undefined;
     my_organization_configuration?: Management.ClientMyOrganizationResponseConfiguration | undefined;
+    google_account_linking?: Management.GoogleAccountLinkingConfiguration | undefined;
     identity_assertion_authorization_grant?: Management.IdentityAssertionAuthorizationGrant | undefined;
     anonymous_sessions?: Management.AnonymousSessions | undefined;
     enforce_anon_session_transfer_network_binding?:
         | Management.ClientAnonymousSessionTransferNetworkBindingEnum
         | undefined;
     third_party_security_mode?: Management.ClientThirdPartySecurityModeEnum | undefined;
+    oidc_support?: Management.ClientOidcSupport | undefined;
     redirection_policy?: Management.ClientRedirectionPolicyEnum | undefined;
     /** The identifier of the resource server that this client is linked to. */
     resource_server_identifier?: string | undefined;
@@ -38064,6 +39799,9 @@ export interface RotateClientSecretResponseContent {
         | undefined;
     external_metadata_type?: Management.ClientExternalMetadataTypeEnum | undefined;
     external_metadata_created_by?: Management.ClientExternalMetadataCreatedByEnum | undefined;
+    external_metadata_status?: Management.ClientExternalMetadataStatusEnum | undefined;
+    /** ID of the agent associated with this client. */
+    agent_id?: string | undefined;
     /** An alternate client identifier to be used during authorization flows. Only supports CIMD-based client identifiers. */
     external_client_id?: string | undefined;
     /** URL for the JSON Web Key Set (JWKS) containing the public keys used for private_key_jwt authentication. Only present for CIMD clients using private_key_jwt authentication. */
@@ -38073,10 +39811,14 @@ export interface RotateClientSecretResponseContent {
 }
 
 export interface RotateConnectionKeysRequestContent {
+    /** Whether to rotate the signing key (default) or the encryption key for the connection. */
+    key_use?: Management.ConnectionKeyUseEnum | undefined;
     signing_alg?: Management.RotateConnectionKeysSigningAlgEnum | undefined;
+    /** Selected key-management algorithm for the encryption key. Only applicable when key_use is "encryption". */
+    encryption_alg?: Management.ConnectionIdTokenEncryptedResponseAlgEnum | undefined;
 }
 
-/** Selected Signing Algorithm */
+/** Selected Signing Algorithm. Only applicable when key_use is "signing". */
 export const RotateConnectionKeysSigningAlgEnum = {
     Rs256: "RS256",
     Rs384: "RS384",
@@ -38090,11 +39832,11 @@ export type RotateConnectionKeysSigningAlgEnum =
     (typeof RotateConnectionKeysSigningAlgEnum)[keyof typeof RotateConnectionKeysSigningAlgEnum];
 
 export interface RotateConnectionsKeysResponseContent {
-    /** The key id of the signing key */
+    /** The key id of the signing or encryption key */
     kid: string;
-    /** The public certificate of the signing key */
+    /** The public certificate of the signing or encryption key */
     cert: string;
-    /** The public certificate of the signing key in pkcs7 format */
+    /** The public certificate of the signing or encryption key in pkcs7 format */
     pkcs?: string | undefined;
     /** True if the key is the the next key */
     next?: boolean | undefined;
@@ -38102,7 +39844,7 @@ export interface RotateConnectionsKeysResponseContent {
     fingerprint: string;
     /** The cert thumbprint */
     thumbprint: string;
-    /** Signing key algorithm */
+    /** Key algorithm: a signing algorithm for signing keys, or a key-management algorithm for encryption keys */
     algorithm?: string | undefined;
     key_use?: Management.ConnectionKeyUseEnum | undefined;
     subject_dn?: string | undefined;
@@ -38216,6 +39958,7 @@ export const ScreenGroupNameEnum = {
     CustomForm: "custom-form",
     Consent: "consent",
     ConsentTenantScopes: "consent-tenant-scopes",
+    PendingConsent: "pending-consent",
     CustomizedConsent: "customized-consent",
     Logout: "logout",
     LogoutComplete: "logout-complete",
@@ -38416,6 +40159,7 @@ export interface SegmentStartsWithExpression {
     starts_with: string[];
 }
 
+/** Filter by status. Exact match. */
 export const SegmentStatusEnum = {
     Active: "active",
     Archived: "archived",
@@ -38627,6 +40371,14 @@ export const SelfServiceProfileSsoTicketProvisioningScopeEnum = {
 } as const;
 export type SelfServiceProfileSsoTicketProvisioningScopeEnum =
     (typeof SelfServiceProfileSsoTicketProvisioningScopeEnum)[keyof typeof SelfServiceProfileSsoTicketProvisioningScopeEnum];
+
+/**
+ * Configuration for the setup of Universal Logout in the Self-Service Enterprise Configuration flow.
+ */
+export interface SelfServiceProfileSsoTicketUniversalLogoutConfig {
+    /** Whether the end user can set up Universal Logout during the Self-Service Enterprise Configuration flow. */
+    allow_configuration: boolean;
+}
 
 export interface SelfServiceProfileUserAttribute {
     /** Identifier of this attribute. */
@@ -38862,9 +40614,13 @@ export interface SetGuardianFactorsProviderPushNotificationApnsResponseContent {
     bundle_id?: (string | null) | undefined;
 }
 
-export type SetGuardianFactorsProviderPushNotificationFcmResponseContent = Record<string, unknown>;
+export type SetGuardianFactorsProviderPushNotificationFcmResponseContent = {
+    [key: string]: unknown;
+};
 
-export type SetGuardianFactorsProviderPushNotificationFcmv1ResponseContent = Record<string, unknown>;
+export type SetGuardianFactorsProviderPushNotificationFcmv1ResponseContent = {
+    [key: string]: unknown;
+};
 
 export interface SetGuardianFactorsProviderPushNotificationResponseContent {
     provider?: Management.GuardianFactorsProviderPushNotificationProviderDataEnum | undefined;
@@ -38925,7 +40681,9 @@ export interface SetNetworkAclsResponseContent {
 /**
  * An object containing template partials for a group of screens.
  */
-export type SetPartialsRequestContent = Record<string, unknown>;
+export type SetPartialsRequestContent = {
+    [key: string]: unknown;
+};
 
 export interface SetPhoneFactorSettingsResponseContent {
     /** The length of the OTP code. */
@@ -38946,12 +40704,16 @@ export interface SetRulesConfigResponseContent {
 /**
  * The list of text keys and values to customize the Self-Service Enterprise Configuration flow page. Values can be plain text or rich HTML content limited to basic styling tags and hyperlinks.
  */
-export type SetSelfServiceProfileCustomTextRequestContent = Record<string, string>;
+export type SetSelfServiceProfileCustomTextRequestContent = {
+    [key: string]: string;
+};
 
 /**
  * The resulting list of custom text keys and values.
  */
-export type SetSelfServiceProfileCustomTextResponseContent = Record<string, string>;
+export type SetSelfServiceProfileCustomTextResponseContent = {
+    [key: string]: string;
+};
 
 /**
  * The successfully created authentication method.
@@ -39001,7 +40763,95 @@ export type SetUserAuthenticationMethodsRequestContent = Management.SetUserAuthe
 /**
  * An object containing custom dictionaries for a group of screens.
  */
-export type SetsCustomTextsByLanguageRequestContent = Record<string, unknown>;
+export type SetsCustomTextsByLanguageRequestContent = {
+    [key: string]: unknown;
+};
+
+export interface Sidebar {
+    components?: Management.SidebarComponent[] | undefined;
+}
+
+export type SidebarComponent =
+    | Management.SidebarComponent.SidebarComponentAuth0ExternalLink
+    | Management.SidebarComponent.SidebarComponentAuth0InternalLink
+    | Management.SidebarComponent.SidebarComponentAuth0ExternalLinkV2
+    | Management.SidebarComponent.SidebarComponentAuth0InternalLinkV2;
+
+export namespace SidebarComponent {
+    export interface SidebarComponentAuth0ExternalLink extends Management.SidebarComponentAuth0ExternalLink {
+        type: "sidebar:component:auth0:external_link";
+    }
+
+    export interface SidebarComponentAuth0InternalLink extends Management.SidebarComponentAuth0InternalLink {
+        type: "sidebar:component:auth0:internal_link";
+    }
+
+    export interface SidebarComponentAuth0ExternalLinkV2 extends Management.SidebarComponentAuth0ExternalLinkV2 {
+        type: "sidebar:component:auth0:external_link:v2";
+    }
+
+    export interface SidebarComponentAuth0InternalLinkV2 extends Management.SidebarComponentAuth0InternalLinkV2 {
+        type: "sidebar:component:auth0:internal_link:v2";
+    }
+}
+
+/**
+ * Deprecated. Use "sidebar:component:auth0:external_link:v2" instead.
+ */
+export interface SidebarComponentAuth0ExternalLink {
+    config: Management.SidebarComponentAuth0ExternalLinkConfig;
+}
+
+export interface SidebarComponentAuth0ExternalLinkConfig {
+    /** Text shown for the link. */
+    label: string;
+    /** External URL to navigate to. */
+    url: string;
+    /** Name of the icon displayed next to the link label. */
+    icon?: string | undefined;
+}
+
+export interface SidebarComponentAuth0ExternalLinkV2 {
+    config: Management.SidebarComponentAuth0ExternalLinkV2Config;
+}
+
+export interface SidebarComponentAuth0ExternalLinkV2Config {
+    /** Text shown for the link. */
+    label: string;
+    /** External URL to navigate to. */
+    href: string;
+    /** Name of the icon displayed next to the link label. */
+    icon?: string | undefined;
+}
+
+/**
+ * Deprecated. Use "sidebar:component:auth0:internal_link:v2" instead.
+ */
+export interface SidebarComponentAuth0InternalLink {
+    config: Management.SidebarComponentAuth0InternalLinkConfig;
+}
+
+export interface SidebarComponentAuth0InternalLinkConfig {
+    /** Text shown for the link. */
+    label: string;
+    /** Slug of the internal portal page to navigate to. */
+    to: string;
+    /** Name of the icon displayed next to the link label. */
+    icon?: string | undefined;
+}
+
+export interface SidebarComponentAuth0InternalLinkV2 {
+    config: Management.SidebarComponentAuth0InternalLinkV2Config;
+}
+
+export interface SidebarComponentAuth0InternalLinkV2Config {
+    /** Text shown for the link. */
+    label: string;
+    /** Slug of the internal portal page to navigate to. */
+    page_slug: string;
+    /** Name of the icon displayed next to the link label. */
+    icon?: string | undefined;
+}
 
 /** Algorithm used to sign JWTs. Can be `HS256` (default) or `RS256`. `PS256` available via addon. */
 export const SigningAlgorithmEnum = {
@@ -39325,7 +41175,7 @@ export interface TenantSettingsFlags {
     enable_client_connections?: boolean | undefined;
     /** Whether advanced API Authorization scenarios are enabled (true) or disabled (false). */
     enable_pipeline2?: boolean | undefined;
-    /** If enabled, clients are able to add legacy delegation grants. */
+    /** DEPRECATED property. If enabled, first-party applications can add the legacy delegation grant types. It does not enable the /delegation endpoint. */
     allow_legacy_delegation_grant_types?: boolean | undefined;
     /** If enabled, clients are able to add legacy RO grants. */
     allow_legacy_ro_grant_types?: boolean | undefined;
@@ -39353,7 +41203,7 @@ export interface TenantSettingsFlags {
     revoke_refresh_token_grant?: boolean | undefined;
     /** Enables beta access to log streaming changes */
     dashboard_log_streams_next?: boolean | undefined;
-    /** Enables new insights activity page view */
+    /** Deprecated. This flag has no effect and is retained only for backward compatibility */
     dashboard_insights_view?: boolean | undefined;
     /** Disables SAML fields map fix for bad mappings with repeated attributes */
     disable_fields_map_fix?: boolean | undefined;
@@ -39363,8 +41213,6 @@ export interface TenantSettingsFlags {
     remove_alg_from_jwks?: boolean | undefined;
     /** Improves bot detection during signup in classic universal login */
     improved_signup_bot_detection_in_classic?: boolean | undefined;
-    /** This tenant signed up for the Auth4GenAI trail */
-    genai_trial?: boolean | undefined;
     /** Whether the Local Resource Discovery endpoint is enabled (true) or disabled (false). */
     local_resource_discovery?: boolean | undefined;
     /** Whether third-party developers can <a href="https://auth0.com/docs/api-auth/dynamic-client-registration">dynamically register</a> applications for your APIs (true) or not (false). This flag enables dynamic client registration. */
@@ -39412,6 +41260,16 @@ export interface TenantSettingsPasswordPage {
     /** Custom change password HTML (<a href='https://github.com/Shopify/liquid/wiki/Liquid-for-Designers'>Liquid syntax</a> supported). */
     html?: string | undefined;
 }
+
+/**
+ * Company domains associated with the Personal Agent Protocol. Each entry must be a bare, lowercase hostname (no scheme, port, path, or trailing slash). The array must contain at most 5 unique entries.
+ */
+export type TenantSettingsPersonalAgentProtocolCompanyDomains = (string[] | null) | undefined;
+
+/**
+ * Company domains associated with the Personal Agent Protocol.
+ */
+export type TenantSettingsPersonalAgentProtocolCompanyDomainsResponse = string[];
 
 /** Profile that determines how the identity of the protected resource (i.e., API) can be specified in the OAuth endpoints when access is being requested. When set to audience (default), the audience parameter is used to specify the resource server. When set to compatibility, the audience parameter is still checked first, but if it not provided, then the resource parameter can be used to specify the resource server. */
 export const TenantSettingsResourceParameterProfile = {
@@ -39530,7 +41388,9 @@ export type TenantSettingsSupportedLocalesEnum =
 /**
  * The payload for the action.
  */
-export type TestActionPayload = Record<string, unknown>;
+export type TestActionPayload = {
+    [key: string]: unknown;
+};
 
 export interface TestActionResponseContent {
     payload?: Management.TestActionResultPayload | undefined;
@@ -39539,7 +41399,9 @@ export interface TestActionResponseContent {
 /**
  * The resulting payload after an action was executed.
  */
-export type TestActionResultPayload = Record<string, unknown>;
+export type TestActionResultPayload = {
+    [key: string]: unknown;
+};
 
 export interface TestCustomDomainResponseContent {
     /** Result of the operation. */
@@ -39551,7 +41413,9 @@ export interface TestCustomDomainResponseContent {
 /**
  * The raw payload of the test event.
  */
-export type TestEventDataContent = Record<string, unknown>;
+export type TestEventDataContent = {
+    [key: string]: unknown;
+};
 
 /**
  * Configuration for Third Party Client Access during the Self-Service Enterprise Configuration flow.
@@ -39845,7 +41709,7 @@ export interface UpdateBrandingThemeResponseContent {
     borders: Management.BrandingThemeBorders;
     colors: Management.BrandingThemeColors;
     /** Display Name */
-    displayName: string;
+    displayName?: string | undefined;
     fonts: Management.BrandingThemeFonts;
     identifiers?: Management.BrandingThemeIdentifiers | undefined;
     page_background: Management.BrandingThemePageBackground;
@@ -39882,9 +41746,9 @@ export interface UpdateBruteForceSettingsResponseContent {
     /** List of trusted IP addresses that will not have attack protection enforced against them. */
     allowlist?: string[] | undefined;
     mode?: Management.BruteForceProtectionModeEnum | undefined;
+    form_submission_mode?: Management.BruteForceProtectionFormSubmissionModeEnum | undefined;
     /** Maximum number of unsuccessful attempts. */
     max_attempts?: number | undefined;
-    form_submission_mode?: Management.BruteForceProtectionFormSubmissionModeEnum | undefined;
 }
 
 export interface UpdateClientGrantResponseContent {
@@ -39989,6 +41853,7 @@ export interface UpdateClientResponseContent {
     require_pushed_authorization_requests?: boolean | undefined;
     /** Makes the use of Proof-of-Possession mandatory for this client */
     require_proof_of_possession?: boolean | undefined;
+    allow_personal_agent_browser_join?: Management.ClientAllowPersonalAgentBrowserJoin | undefined;
     signed_request_object?: Management.ClientSignedRequestObjectWithCredentialId | undefined;
     token_vault_privileged_access?: Management.ClientTokenVaultPrivilegedAccessWithCredentialId | undefined;
     compliance_level?: (Management.ClientComplianceLevelEnum | null) | undefined;
@@ -40005,12 +41870,14 @@ export interface UpdateClientResponseContent {
     express_configuration?: Management.ExpressConfiguration | undefined;
     b2b_integration_configuration?: Management.B2BIntegrationConfiguration | undefined;
     my_organization_configuration?: Management.ClientMyOrganizationResponseConfiguration | undefined;
+    google_account_linking?: Management.GoogleAccountLinkingConfiguration | undefined;
     identity_assertion_authorization_grant?: Management.IdentityAssertionAuthorizationGrant | undefined;
     anonymous_sessions?: Management.AnonymousSessions | undefined;
     enforce_anon_session_transfer_network_binding?:
         | Management.ClientAnonymousSessionTransferNetworkBindingEnum
         | undefined;
     third_party_security_mode?: Management.ClientThirdPartySecurityModeEnum | undefined;
+    oidc_support?: Management.ClientOidcSupport | undefined;
     redirection_policy?: Management.ClientRedirectionPolicyEnum | undefined;
     /** The identifier of the resource server that this client is linked to. */
     resource_server_identifier?: string | undefined;
@@ -40019,6 +41886,9 @@ export interface UpdateClientResponseContent {
         | undefined;
     external_metadata_type?: Management.ClientExternalMetadataTypeEnum | undefined;
     external_metadata_created_by?: Management.ClientExternalMetadataCreatedByEnum | undefined;
+    external_metadata_status?: Management.ClientExternalMetadataStatusEnum | undefined;
+    /** ID of the agent associated with this client. */
+    agent_id?: string | undefined;
     /** An alternate client identifier to be used during authorization flows. Only supports CIMD-based client identifiers. */
     external_client_id?: string | undefined;
     /** URL for the JSON Web Key Set (JWKS) containing the public keys used for private_key_jwt authentication. Only present for CIMD clients using private_key_jwt authentication. */
@@ -40044,8 +41914,9 @@ export interface UpdateConnectionOptions {
     /** Enable this if you have a legacy user store and you want to gradually migrate those users to the Auth0 user store */
     import_mode?: boolean | undefined;
     /** Stores encrypted string only configurations for connections */
-    configuration?: (Record<string, string | null> | null) | undefined;
+    configuration?: (Record<string, (string | null) | undefined> | null) | undefined;
     customScripts?: Management.ConnectionCustomScripts | undefined;
+    otp_settings?: Management.ConnectionOtpSettings | undefined;
     authentication_methods?: (Management.ConnectionAuthenticationMethods | null) | undefined;
     passkey_options?: (Management.ConnectionPasskeyOptions | null) | undefined;
     passwordPolicy?: (Management.ConnectionPasswordPolicyEnum | null) | undefined;
@@ -40070,6 +41941,8 @@ export interface UpdateConnectionOptions {
     assertion_decryption_settings?: Management.ConnectionAssertionDecryptionSettings | undefined;
     id_token_signed_response_algs?: ((Management.ConnectionIdTokenSignedResponseAlgs | undefined) | null) | undefined;
     dpop_signing_alg?: Management.ConnectionDpopSigningAlgEnum | undefined;
+    id_token_encrypted_response_alg?: Management.ConnectionIdTokenEncryptedResponseAlgEnum | undefined;
+    id_token_encrypted_response_encs?: Management.ConnectionIdTokenEncryptedResponseEncs | undefined;
     enable_pushed_authorization_requests?: Management.ConnectionEnablePushedAuthorizationRequests | undefined;
     pushed_authorization_request_endpoint?: Management.ConnectionPushedAuthorizationRequestEndpoint | undefined;
     token_endpoint_auth_method?: (Management.ConnectionTokenEndpointAuthMethodEnum | null) | undefined;
@@ -40077,6 +41950,10 @@ export interface UpdateConnectionOptions {
     token_endpoint_jwtca_aud_format?: Management.ConnectionTokenEndpointJwtcaAudFormatEnumOidc | undefined;
     id_token_session_expiry_supported?: Management.ConnectionIdTokenSessionExpirySupported | undefined;
     useOauthSpecScope?: Management.ConnectionUseOauthSpecScope | undefined;
+    /** The client ID registered with the identity provider */
+    client_id?: (string | null) | undefined;
+    /** Additional Google client IDs accepted as the `aud` (audience) of Google ID tokens, used by Google native login and Google Streamlined Linking. */
+    allowed_audiences?: (string[] | null) | undefined;
     discovery_url?: ((Management.ConnectionsDiscoveryUrl | undefined) | null) | undefined;
     oidc_metadata?: (Management.ConnectionsOidcMetadata | null) | undefined;
     thumbprints?: Management.ConnectionThumbprints | undefined;
@@ -40094,6 +41971,7 @@ export interface UpdateConnectionProfileResponseContent {
     connection_config?: Management.ConnectionProfileConfig | undefined;
     strategy_overrides?: Management.ConnectionProfileStrategyOverrides | undefined;
     provisioning?: Management.ConnectionProfileProvisioning | undefined;
+    domain_aliases_config?: Management.ConnectionProfileDomainAliasesConfig | undefined;
     cross_app_access_resource_app?: Management.ConnectionProfileCrossAppAccessResourceApp | undefined;
 }
 
@@ -40378,6 +42256,7 @@ export interface UpdateConnectionRequestContentPlanningCenter extends Management
  */
 export interface UpdateConnectionRequestContentSaml extends Management.ConnectionCommon {
     options?: Management.ConnectionOptionsSaml | undefined;
+    cross_app_access_requesting_app?: Management.CrossAppAccessRequestingApp | undefined;
     cross_app_access_resource_app?: (Management.ConnectionCrossAppAccessResourceApp | null) | undefined;
     show_as_button?: Management.ConnectionShowAsButton | undefined;
 }
@@ -40677,6 +42556,7 @@ export interface UpdateExperimentResponseContent {
     authentication_flow: string;
     allocation_strategy: Management.AllocationStrategyEnum;
     status: Management.ExperimentStatusEnum;
+    /** Whether the experiment is valid and ready to activate, as of its last update. It can lag changes made later to related entities. Call POST /experiments/{id}/validate for the current result. */
     is_valid: boolean;
     default_config?: Management.DefaultConfigEnum | undefined;
     feature_flag_snapshot?: (Record<string, unknown> | null) | undefined;
@@ -40696,7 +42576,9 @@ export interface UpdateExperimentResponseContent {
 /**
  * Configuration parameters for this feature flag
  */
-export type UpdateFeatureFlagParameters = Record<string, Management.FeatureFlagConfigParam>;
+export type UpdateFeatureFlagParameters = {
+    [key: string]: Management.FeatureFlagConfigParam;
+};
 
 export interface UpdateFeatureFlagResponseContent {
     id: string;
@@ -40788,9 +42670,13 @@ export interface UpdateGuardianFactorsProviderPushNotificationApnsResponseConten
     bundle_id?: (string | null) | undefined;
 }
 
-export type UpdateGuardianFactorsProviderPushNotificationFcmResponseContent = Record<string, unknown>;
+export type UpdateGuardianFactorsProviderPushNotificationFcmResponseContent = {
+    [key: string]: unknown;
+};
 
-export type UpdateGuardianFactorsProviderPushNotificationFcmv1ResponseContent = Record<string, unknown>;
+export type UpdateGuardianFactorsProviderPushNotificationFcmv1ResponseContent = {
+    [key: string]: unknown;
+};
 
 export interface UpdateGuardianFactorsProviderPushNotificationSnsResponseContent {
     aws_access_key_id?: (string | null) | undefined;
@@ -40817,7 +42703,9 @@ export interface UpdateHookResponseContent {
 /**
  * Hashmap of key-value pairs where the value must be a string.
  */
-export type UpdateHookSecretRequestContent = Record<string, string>;
+export type UpdateHookSecretRequestContent = {
+    [key: string]: string;
+};
 
 /**
  * Configuration on the use of ID-JAGs for Cross App Access.
@@ -40828,48 +42716,14 @@ export interface UpdateIdentityAssertionAuthorizationGrant {
 }
 
 export type UpdateLogStreamResponseContent =
-    | Management.UpdateLogStreamResponseContent.Http
-    | Management.UpdateLogStreamResponseContent.Eventbridge
-    | Management.UpdateLogStreamResponseContent.Eventgrid
-    | Management.UpdateLogStreamResponseContent.Datadog
-    | Management.UpdateLogStreamResponseContent.Splunk
-    | Management.UpdateLogStreamResponseContent.Sumo
-    | Management.UpdateLogStreamResponseContent.Segment
-    | Management.UpdateLogStreamResponseContent.Mixpanel;
-
-export namespace UpdateLogStreamResponseContent {
-    export interface Http extends Management.LogStreamHttpResponseSchema {
-        type: "http";
-    }
-
-    export interface Eventbridge extends Management.LogStreamEventBridgeResponseSchema {
-        type: "eventbridge";
-    }
-
-    export interface Eventgrid extends Management.LogStreamEventGridResponseSchema {
-        type: "eventgrid";
-    }
-
-    export interface Datadog extends Management.LogStreamDatadogResponseSchema {
-        type: "datadog";
-    }
-
-    export interface Splunk extends Management.LogStreamSplunkResponseSchema {
-        type: "splunk";
-    }
-
-    export interface Sumo extends Management.LogStreamSumoResponseSchema {
-        type: "sumo";
-    }
-
-    export interface Segment extends Management.LogStreamSegmentResponseSchema {
-        type: "segment";
-    }
-
-    export interface Mixpanel extends Management.LogStreamMixpanelResponseSchema {
-        type: "mixpanel";
-    }
-}
+    | Management.LogStreamHttpResponseSchema
+    | Management.LogStreamEventBridgeResponseSchema
+    | Management.LogStreamEventGridResponseSchema
+    | Management.LogStreamDatadogResponseSchema
+    | Management.LogStreamSplunkResponseSchema
+    | Management.LogStreamSumoResponseSchema
+    | Management.LogStreamSegmentResponseSchema
+    | Management.LogStreamMixpanelResponseSchema;
 
 export interface UpdateNetworkAclResponseContent {
     id?: string | undefined;
@@ -40964,6 +42818,10 @@ export interface UpdatePhoneTemplateResponseContent {
     type: Management.PhoneTemplateNotificationTypeEnum;
     /** Whether the template is enabled (false) or disabled (true). */
     disabled: boolean;
+    /** The date and time the template was created, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    created_at: string;
+    /** The date and time the template was last updated, in ISO 8601 format. For a default template (one without an id), this is the time of the request. */
+    updated_at: string;
 }
 
 export interface UpdateRateLimitPolicyResponseContent {
@@ -41044,6 +42902,9 @@ export interface UpdateResourceServerResponseContent {
     authorization_policy?: (Management.ResourceServerAuthorizationPolicy | null) | undefined;
     /** The client ID of the client that this resource server is linked to */
     client_id?: string | undefined;
+    agent_subject_claims?: Management.ResourceServerAgentSubjectClaimsResponseEnum | undefined;
+    use_for_personal_agent_protocol?: Management.ResourceServerUseForPersonalAgentProtocol | undefined;
+    type?: (Management.ResourceServerTypeEnum | null) | undefined;
 }
 
 export interface UpdateRiskAssessmentsSettingsNewDeviceResponseContent {
@@ -41242,6 +43103,8 @@ export interface UpdateTenantSettingsResponseContent {
     resource_parameter_profile?: Management.TenantSettingsResourceParameterProfile | undefined;
     /** Whether the authorization server supports retrieving client metadata from a client_id URL. */
     client_id_metadata_document_supported?: boolean | undefined;
+    /** Whether the authorization server supports registering clients dynamically from a client_id URL. Requires client_id_metadata_document_supported to be enabled. */
+    client_id_metadata_document_dynamic_registration_supported?: boolean | undefined;
     /** Whether Phone Consolidated Experience is enabled for this tenant. */
     phone_consolidated_experience?: boolean | undefined;
     /** Whether Auth0 Guide (AI-powered assistance) is enabled for this tenant. */
@@ -41252,6 +43115,9 @@ export interface UpdateTenantSettingsResponseContent {
         | Management.TenantSettingsDynamicClientRegistrationSecurityMode
         | undefined;
     country_codes?: Management.TenantSettingsCountryCodesResponse | undefined;
+    personal_agent_protocol_company_domains?:
+        | Management.TenantSettingsPersonalAgentProtocolCompanyDomainsResponse
+        | undefined;
 }
 
 export interface UpdateTokenQuota {
@@ -41352,9 +43218,9 @@ export interface UpdateUserResponseContent {
 }
 
 /**
- * Configuration overrides for this variation; keys must exist in the parent flag parameters. Empty {} is the baseline (control) variation that overrides nothing.
+ * Top-level keys merge into the stored overrides. Set a key to `null` to remove it. Set `overrides` to `null` or `{}` to clear all. Keys must exist in the parent flag parameters.
  */
-export type UpdateVariationOverridesMap = Record<string, unknown>;
+export type UpdateVariationOverridesMap = (Record<string, unknown> | null) | undefined;
 
 export interface UpdateVariationResponseContent {
     id: string;
@@ -41391,7 +43257,9 @@ export interface UpdateVerifiableCredentialTemplateResponseContent {
 /**
  * User metadata to which this user has read-only access.
  */
-export type UserAppMetadataSchema = Record<string, unknown>;
+export type UserAppMetadataSchema = {
+    [key: string]: unknown;
+};
 
 export interface UserAttributeProfile {
     id?: Management.UserAttributeProfileId | undefined;
@@ -41507,10 +43375,9 @@ export interface UserAttributeProfileUserAttributeAdditionalProperties {
 /**
  * User attributes configuration map. Keys are attribute names, values are the mapping configuration for each attribute.
  */
-export type UserAttributeProfileUserAttributes = Record<
-    string,
-    Management.UserAttributeProfileUserAttributeAdditionalProperties
->;
+export type UserAttributeProfileUserAttributes = {
+    [key: string]: Management.UserAttributeProfileUserAttributeAdditionalProperties;
+};
 
 /**
  * User ID mapping configuration
@@ -41822,12 +43689,16 @@ export interface UserListLogOffsetPaginatedResponseContent {
 /**
  * Data related to the user that does not affect the application's core functionality.
  */
-export type UserMetadata = Record<string, unknown>;
+export type UserMetadata = {
+    [key: string]: unknown;
+};
 
 /**
  * User metadata to which this user has read/write access.
  */
-export type UserMetadataSchema = Record<string, unknown>;
+export type UserMetadataSchema = {
+    [key: string]: unknown;
+};
 
 /** The multi-factor provider. Supported values 'duo' or 'google-authenticator' */
 export const UserMultifactorProviderEnum = {
@@ -41988,7 +43859,9 @@ export interface Variation {
 /**
  * Configuration overrides for this variation
  */
-export type VariationOverridesMap = Record<string, unknown>;
+export type VariationOverridesMap = {
+    [key: string]: unknown;
+};
 
 export interface VerifiableCredentialTemplateResponse {
     /** The id of the template. */
@@ -42046,6 +43919,125 @@ export interface VerifyEmailTicketResponseContent {
     /** Accepts any additional properties */
     [key: string]: any;
 }
+
+/**
+ * A webtask in the tenant's container.
+ */
+export interface Webtask {
+    container: Management.WebtaskContainer;
+    name: Management.WebtaskName;
+    token?: Management.WebtaskToken | undefined;
+    meta: Management.WebtaskResponseMeta;
+    webtask_url?: Management.WebtaskUrl | undefined;
+    /** Accepts any additional properties */
+    [key: string]: any;
+}
+
+/**
+ * Webtask container of the tenant. Hooks run in the same container.
+ */
+export type WebtaskContainer = string;
+
+/**
+ * Name of the webtask. It is part of the webtask URL.
+ */
+export type WebtaskName = string;
+
+/**
+ * Metadata of the webtask. Values have no length limit, since webtasks written by other tools, such as hooks, are returned too.
+ */
+export type WebtaskResponseMeta = {
+    [key: string]: string;
+};
+
+/**
+ * Secrets of the webtask, decrypted. Only returned by <code>GET /api/v2/webtasks/{name}</code> with <code>decrypt=true</code>. Values have no length limit, since webtasks written by other tools are returned too.
+ */
+export type WebtaskResponseSecrets = {
+    [key: string]: string;
+};
+
+/**
+ * Webtask token issued for this webtask.
+ */
+export type WebtaskToken = string;
+
+/**
+ * URL the webtask runs at.
+ */
+export type WebtaskUrl = string;
+
+export interface WorkloadIdentityIssuer {
+    id?: Management.WorkloadIdentityIssuerId | undefined;
+    display_name?: Management.WorkloadIdentityIssuerDisplayName | undefined;
+    issuer: Management.WorkloadIdentityIssuerUrl;
+    jwks_uri: Management.WorkloadIdentityIssuerJwksUri;
+    mappings: Management.WorkloadIdentityIssuerMappings;
+    /** Timestamp of creation. */
+    created_at?: string | undefined;
+    /** Timestamp of last update. */
+    updated_at?: string | undefined;
+}
+
+/**
+ * A claim name.
+ */
+export type WorkloadIdentityIssuerClaim = string;
+
+/**
+ * Human-readable name for the issuer. Rejects control characters (C0, DEL, C1).
+ */
+export type WorkloadIdentityIssuerDisplayName = string;
+
+export type WorkloadIdentityIssuerDisplayNameNullable =
+    | (Management.WorkloadIdentityIssuerDisplayName | null)
+    | undefined;
+
+/**
+ * Read-only, opaque identifier of the workload identity issuer. Do not parse or rely on how it is derived.
+ */
+export type WorkloadIdentityIssuerId = string;
+
+/**
+ * HTTPS URL of the issuer's JWKS. Must resolve to a valid JWKS.
+ */
+export type WorkloadIdentityIssuerJwksUri = string;
+
+export interface WorkloadIdentityIssuerMapping {
+    /** The name of the claim in the token that the workload presents. */
+    source_claim: Management.WorkloadIdentityIssuerClaim;
+    /** The name the claim takes in Auth0. The rules of a client refer to this name. */
+    target_claim: Management.WorkloadIdentityIssuerClaim;
+}
+
+/**
+ * The issuer's claim mappings.
+ */
+export type WorkloadIdentityIssuerMappings = Management.WorkloadIdentityIssuerMapping[];
+
+/**
+ * A claim mapping in a request body. Unknown properties are ignored.
+ */
+export interface WorkloadIdentityIssuerRequestMapping {
+    /** The name of the claim in the token that the workload presents. */
+    source_claim: Management.WorkloadIdentityIssuerClaim;
+    /** The name the claim takes in Auth0. The rules of a client refer to this name. */
+    target_claim: Management.WorkloadIdentityIssuerClaim;
+}
+
+/**
+ * Claim mappings. target_claim is unique across mappings. When no mapping has target_claim set to subject, a mapping from sub to subject is added automatically, and it counts toward the 10-mapping limit.
+ */
+export type WorkloadIdentityIssuerRequestMappings = Management.WorkloadIdentityIssuerRequestMapping[];
+
+export type WorkloadIdentityIssuerRequestMappingsNullable =
+    | (Management.WorkloadIdentityIssuerRequestMappings | null)
+    | undefined;
+
+/**
+ * HTTPS URL that identifies the issuer. Unique per tenant.
+ */
+export type WorkloadIdentityIssuerUrl = string;
 
 export interface X509CertificateCredential {
     credential_type: Management.X509CertificateCredentialTypeEnum;
