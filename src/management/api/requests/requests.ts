@@ -313,6 +313,7 @@ export interface UpdateClientProfileRequestContent {
  *         app_type: "app_type",
  *         external_client_id: "external_client_id",
  *         agent_id: "agent_id",
+ *         workload_identity_issuer_id: "workload_identity_issuer_id",
  *         q: "q"
  *     }
  */
@@ -337,6 +338,8 @@ export interface ListClientsRequestParameters {
     external_client_id?: string | null;
     /** Optional filter by the agent associated with the client.<br /><b>Additional Restrictions</b>:<br /><ul><li>Cannot be used in combination with other filters</li><li>Only <i>fields</i>, <i>include_fields</i>, <i>page</i>, <i>per_page</i>, and <i>include_totals</i> are supported alongside it</li><li>Checkpoint pagination (<i>from</i>, <i>take</i>) is not supported</li></ul> */
     agent_id?: string | null;
+    /** Optional filter by the workload identity issuer associated with the client. */
+    workload_identity_issuer_id?: string | null;
     /** Advanced Query in <a href="https://lucene.apache.org/core/2_9_4/queryparsersyntax.html">Lucene</a> syntax.<br /><b>Permitted Queries</b>:<br /><ul><li><i>client_grant.organization_id:{organization_id}</i></li><li><i>client_grant.allow_any_organization:true</i></li></ul><b>Additional Restrictions</b>:<br /><ul><li>Cannot be used in combination with other filters</li><li>Requires use of the <i>from</i> and <i>take</i> paging parameters (checkpoint paginatinon)</li><li>Reduced rate limits apply. See <a href="https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy/rate-limit-configurations/enterprise-public">Rate Limit Configurations</a></li></ul><i><b>Note</b>: Recent updates may not be immediately reflected in query results</i> */
     q?: string | null;
 }
@@ -646,6 +649,7 @@ export interface CreateConnectionProfileRequestContent {
     connection_config?: Management.ConnectionProfileConfig;
     strategy_overrides?: Management.ConnectionProfileStrategyOverrides;
     provisioning?: Management.ConnectionProfileProvisioning;
+    domain_aliases_config?: Management.ConnectionProfileDomainAliasesConfig;
     cross_app_access_resource_app?: Management.ConnectionProfileCrossAppAccessResourceApp;
 }
 
@@ -661,6 +665,7 @@ export interface UpdateConnectionProfileRequestContent {
     connection_config?: Management.ConnectionProfileConfig;
     strategy_overrides?: Management.ConnectionProfileStrategyOverrides;
     provisioning?: Management.ConnectionProfileProvisioning;
+    domain_aliases_config?: Management.ConnectionProfileDomainAliasesConfig;
     cross_app_access_resource_app?: Management.ConnectionProfileCrossAppAccessResourceApp;
 }
 
@@ -1348,6 +1353,33 @@ export interface ListLogsRequestParameters {
 /**
  * @example
  *     {
+ *         from: "from",
+ *         take: 1
+ *     }
+ */
+export interface ListMetricStreamsRequestParameters {
+    /** Optional Id from which to start selection. */
+    from?: string | null;
+    /** Number of results per page. Defaults to 50. */
+    take?: number | null;
+}
+
+/**
+ * @example
+ *     {}
+ */
+export interface UpdateMetricStreamRequestContent {
+    /** Name of the metric stream. */
+    name?: string;
+    /** List of metric types subscribed to in this stream. */
+    subscriptions?: Management.MetricTypes[];
+    status?: Management.MetricStreamStatusEnum;
+    destination?: Management.MetricStreamDestinationPatch;
+}
+
+/**
+ * @example
+ *     {
  *         page: 1,
  *         per_page: 1,
  *         include_totals: true
@@ -1413,6 +1445,97 @@ export interface UpdateNetworkAclRequestContent {
     /** Indicates the order in which the ACL will be evaluated relative to other ACL rules. */
     priority?: number;
     rule?: Management.NetworkAclRule;
+}
+
+/**
+ * @example
+ *     {
+ *         from: "from",
+ *         take: 1
+ *     }
+ */
+export interface ListOrganizationTemplatesRequestParameters {
+    /** Optional Id from which to start selection. */
+    from?: string | null;
+    /** Number of results per page. Defaults to 5. Values greater than 10 are capped at 10. */
+    take?: number | null;
+}
+
+/**
+ * @example
+ *     {
+ *         name: "name",
+ *         organization_deletion_behavior: "allow",
+ *         enforce_permission_ceiling: true,
+ *         enforce_self_assignment_restriction: true
+ *     }
+ */
+export interface CreateOrganizationTemplateRequestContent {
+    /** The name of the organization template. */
+    name: string;
+    /** Whether this is the default template applied to new organizations. */
+    is_default?: boolean;
+    organization_deletion_behavior: Management.OrganizationDeletionBehaviorEnum;
+    connection_deletion_behavior?: Management.ConnectionDeletionBehaviorEnum;
+    /** Whether to enforce permission ceiling for organizations using this template. */
+    enforce_permission_ceiling: boolean;
+    /** Whether to enforce self-assignment restrictions for organizations using this template. */
+    enforce_self_assignment_restriction: boolean;
+    /** The connection profile to apply to new connections. */
+    connection_profile_id?: string | null;
+    /** The user attribute profile to apply to organizations. */
+    user_attribute_profile_id?: string | null;
+    /** List of allowed connection strategies for this template. */
+    allowed_strategies?: Management.OrganizationTemplateAllowedStrategyEnum[] | null;
+    /** The client ID for the invitation landing page. */
+    invitation_landing_client_id?: string | null;
+    /** Default admin roles to assign to organization creators. */
+    admin_roles_assignment?: string[] | null;
+    use_for_organization_discovery?: Management.OrganizationTemplateUseForOrganizationDiscovery | null;
+    third_party_client_access?: Management.OrganizationTemplateThirdPartyClientAccess;
+}
+
+/**
+ * @example
+ *     {}
+ */
+export interface UpdateOrganizationTemplateRequestContent {
+    /** The name of the organization template. */
+    name?: string;
+    /** Whether this is the default template applied to new organizations. */
+    is_default?: boolean;
+    organization_deletion_behavior?: Management.OrganizationDeletionBehaviorEnum;
+    connection_deletion_behavior?: Management.ConnectionDeletionBehaviorEnum;
+    /** Whether to enforce permission ceiling for organizations using this template. */
+    enforce_permission_ceiling?: boolean;
+    /** Whether to enforce self-assignment restrictions for organizations using this template. */
+    enforce_self_assignment_restriction?: boolean;
+    /** The connection profile to apply to new connections. */
+    connection_profile_id?: string | null;
+    /** The user attribute profile to apply to organizations. */
+    user_attribute_profile_id?: string | null;
+    /** List of allowed connection strategies for this template. */
+    allowed_strategies?: Management.OrganizationTemplateAllowedStrategyEnum[] | null;
+    /** The client ID for the invitation landing page. */
+    invitation_landing_client_id?: string | null;
+    /** Default admin roles to assign to organization creators. */
+    admin_roles_assignment?: string[] | null;
+    use_for_organization_discovery?: Management.OrganizationTemplateUseForOrganizationDiscovery | null;
+    third_party_client_access?: Management.OrganizationTemplateThirdPartyClientAccess;
+}
+
+/**
+ * @example
+ *     {
+ *         from: "from",
+ *         take: 1
+ *     }
+ */
+export interface ListTemplateOrganizationsRequestParameters {
+    /** Optional Id from which to start selection. */
+    from?: string | null;
+    /** Number of results per page. Defaults to 5. Values greater than 10 are capped at 10. */
+    take?: number | null;
 }
 
 /**
@@ -2368,6 +2491,45 @@ export interface RevokeUserAccessRequestContent {
 /**
  * @example
  *     {
+ *         from: "from",
+ *         take: 1
+ *     }
+ */
+export interface ListWorkloadIdentityIssuersRequestParameters {
+    /** Optional Id from which to start selection. */
+    from?: string | null;
+    /** Number of results per page. Defaults to 50; values that are not a positive integer fall back to 50 and values above 100 are capped at 100. */
+    take?: number | null;
+}
+
+/**
+ * @example
+ *     {
+ *         issuer: "issuer",
+ *         jwks_uri: "jwks_uri"
+ *     }
+ */
+export interface CreateWorkloadIdentityIssuerRequestContent {
+    display_name?: Management.WorkloadIdentityIssuerDisplayName;
+    issuer: Management.WorkloadIdentityIssuerUrl;
+    jwks_uri: Management.WorkloadIdentityIssuerJwksUri;
+    mappings?: Management.WorkloadIdentityIssuerRequestMappings;
+}
+
+/**
+ * @example
+ *     {}
+ */
+export interface UpdateWorkloadIdentityIssuerRequestContent {
+    display_name?: (Management.WorkloadIdentityIssuerDisplayNameNullable | undefined) | null;
+    issuer?: Management.WorkloadIdentityIssuerUrl;
+    jwks_uri?: Management.WorkloadIdentityIssuerJwksUri;
+    mappings?: (Management.WorkloadIdentityIssuerRequestMappingsNullable | undefined) | null;
+}
+
+/**
+ * @example
+ *     {
  *         page: 1,
  *         per_page: 1
  *     }
@@ -2840,6 +3002,12 @@ export interface UpdatePhoneTemplateRequestContent {
     /** Whether the template is enabled (false) or disabled (true). */
     disabled?: boolean;
 }
+
+/**
+ * @example
+ *     {}
+ */
+export interface ResetPhoneTemplateRequestContent {}
 
 /**
  * @example
