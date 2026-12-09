@@ -46,6 +46,8 @@ export class RolesClient {
      *
      * **Note**: The returned list does not include standard roles available for tenant members, such as Admin or Support Access.
      *
+     * **Note**: When `include_totals=true`, the response may include a `total_is_capped` boolean. When `true`, `total` is a lower bound and the actual number of roles may be greater.
+     *
      * @param {Management.ListRolesRequestParameters} request
      * @param {RolesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
