@@ -1,5 +1,13 @@
 # Change Log
 
+## [v7.10.0](https://github.com/auth0/node-auth0/tree/v7.10.0) (2026-12-09)
+
+[Full Changelog](https://github.com/auth0/node-auth0/compare/v7.9.0...v7.10.0)
+
+**Added**
+
+- feat: add Workload Federation, Organization Templates, Metric Streams and connection profile domain aliases [\#1450](https://github.com/auth0/node-auth0/pull/1450) ([fern-api[bot]](https://github.com/apps/fern-api))
+
 ## [v7.9.0](https://github.com/auth0/node-auth0/tree/v7.9.0) (2026-11-23)
 
 [Full Changelog](https://github.com/auth0/node-auth0/compare/v7.8.0...v7.9.0)
