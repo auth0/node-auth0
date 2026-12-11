@@ -312,6 +312,8 @@ export interface UpdateClientProfileRequestContent {
  *         is_first_party: true,
  *         app_type: "app_type",
  *         external_client_id: "external_client_id",
+ *         agent_id: "agent_id",
+ *         workload_identity_issuer_id: "workload_identity_issuer_id",
  *         q: "q"
  *     }
  */
@@ -334,6 +336,10 @@ export interface ListClientsRequestParameters {
     app_type?: string | null;
     /** Optional filter by the <a href="https://drafts.oauth.net/draft-ietf-oauth-client-id-metadata-document/draft-ietf-oauth-client-id-metadata-document.html">Client ID Metadata Document</a> URI for CIMD-registered clients. */
     external_client_id?: string | null;
+    /** Optional filter by the agent associated with the client.<br /><b>Additional Restrictions</b>:<br /><ul><li>Cannot be used in combination with other filters</li><li>Only <i>fields</i>, <i>include_fields</i>, <i>page</i>, <i>per_page</i>, and <i>include_totals</i> are supported alongside it</li><li>Checkpoint pagination (<i>from</i>, <i>take</i>) is not supported</li></ul> */
+    agent_id?: string | null;
+    /** Optional filter by the workload identity issuer associated with the client. */
+    workload_identity_issuer_id?: string | null;
     /** Advanced Query in <a href="https://lucene.apache.org/core/2_9_4/queryparsersyntax.html">Lucene</a> syntax.<br /><b>Permitted Queries</b>:<br /><ul><li><i>client_grant.organization_id:{organization_id}</i></li><li><i>client_grant.allow_any_organization:true</i></li></ul><b>Additional Restrictions</b>:<br /><ul><li>Cannot be used in combination with other filters</li><li>Requires use of the <i>from</i> and <i>take</i> paging parameters (checkpoint paginatinon)</li><li>Reduced rate limits apply. See <a href="https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy/rate-limit-configurations/enterprise-public">Rate Limit Configurations</a></li></ul><i><b>Note</b>: Recent updates may not be immediately reflected in query results</i> */
     q?: string | null;
 }
@@ -436,7 +442,10 @@ export interface CreateClientRequestContent {
     express_configuration?: Management.ExpressConfiguration;
     b2b_integration_configuration?: Management.B2BIntegrationConfiguration;
     my_organization_configuration?: Management.ClientMyOrganizationPostConfiguration;
+    google_account_linking?: Management.GoogleAccountLinkingConfigurationCreate;
     async_approval_notification_channels?: Management.ClientAsyncApprovalNotificationsChannelsApiPostConfiguration;
+    /** ID of the agent to associate with this client. */
+    agent_id?: string | null;
     oidc_support?: Management.ClientOidcSupportPost;
 }
 
@@ -601,11 +610,14 @@ export interface UpdateClientRequestContent {
     express_configuration?: Management.ExpressConfigurationOrNull | null;
     b2b_integration_configuration?: Management.B2BIntegrationConfiguration;
     my_organization_configuration?: Management.ClientMyOrganizationPatchConfiguration | null;
+    google_account_linking?: Management.GoogleAccountLinkingConfigurationOrNull | null;
     async_approval_notification_channels?:
         | (Management.ClientAsyncApprovalNotificationsChannelsApiPatchConfiguration | undefined)
         | null;
     third_party_security_mode?: Management.ClientThirdPartySecurityModeEnum;
     redirection_policy?: Management.ClientRedirectionPolicyEnum;
+    /** ID of the agent to associate with this client, or null to remove the association. */
+    agent_id?: string | null;
     oidc_support?: Management.ClientOidcSupportPatch | null;
 }
 
@@ -637,6 +649,7 @@ export interface CreateConnectionProfileRequestContent {
     connection_config?: Management.ConnectionProfileConfig;
     strategy_overrides?: Management.ConnectionProfileStrategyOverrides;
     provisioning?: Management.ConnectionProfileProvisioning;
+    domain_aliases_config?: Management.ConnectionProfileDomainAliasesConfig;
     cross_app_access_resource_app?: Management.ConnectionProfileCrossAppAccessResourceApp;
 }
 
@@ -652,6 +665,7 @@ export interface UpdateConnectionProfileRequestContent {
     connection_config?: Management.ConnectionProfileConfig;
     strategy_overrides?: Management.ConnectionProfileStrategyOverrides;
     provisioning?: Management.ConnectionProfileProvisioning;
+    domain_aliases_config?: Management.ConnectionProfileDomainAliasesConfig;
     cross_app_access_resource_app?: Management.ConnectionProfileCrossAppAccessResourceApp;
 }
 
@@ -1339,6 +1353,33 @@ export interface ListLogsRequestParameters {
 /**
  * @example
  *     {
+ *         from: "from",
+ *         take: 1
+ *     }
+ */
+export interface ListMetricStreamsRequestParameters {
+    /** Optional Id from which to start selection. */
+    from?: string | null;
+    /** Number of results per page. Defaults to 50. */
+    take?: number | null;
+}
+
+/**
+ * @example
+ *     {}
+ */
+export interface UpdateMetricStreamRequestContent {
+    /** Name of the metric stream. */
+    name?: string;
+    /** List of metric types subscribed to in this stream. */
+    subscriptions?: Management.MetricTypes[];
+    status?: Management.MetricStreamStatusEnum;
+    destination?: Management.MetricStreamDestinationPatch;
+}
+
+/**
+ * @example
+ *     {
  *         page: 1,
  *         per_page: 1,
  *         include_totals: true
@@ -1404,6 +1445,97 @@ export interface UpdateNetworkAclRequestContent {
     /** Indicates the order in which the ACL will be evaluated relative to other ACL rules. */
     priority?: number;
     rule?: Management.NetworkAclRule;
+}
+
+/**
+ * @example
+ *     {
+ *         from: "from",
+ *         take: 1
+ *     }
+ */
+export interface ListOrganizationTemplatesRequestParameters {
+    /** Optional Id from which to start selection. */
+    from?: string | null;
+    /** Number of results per page. Defaults to 5. Values greater than 10 are capped at 10. */
+    take?: number | null;
+}
+
+/**
+ * @example
+ *     {
+ *         name: "name",
+ *         organization_deletion_behavior: "allow",
+ *         enforce_permission_ceiling: true,
+ *         enforce_self_assignment_restriction: true
+ *     }
+ */
+export interface CreateOrganizationTemplateRequestContent {
+    /** The name of the organization template. */
+    name: string;
+    /** Whether this is the default template applied to new organizations. */
+    is_default?: boolean;
+    organization_deletion_behavior: Management.OrganizationDeletionBehaviorEnum;
+    connection_deletion_behavior?: Management.ConnectionDeletionBehaviorEnum;
+    /** Whether to enforce permission ceiling for organizations using this template. */
+    enforce_permission_ceiling: boolean;
+    /** Whether to enforce self-assignment restrictions for organizations using this template. */
+    enforce_self_assignment_restriction: boolean;
+    /** The connection profile to apply to new connections. */
+    connection_profile_id?: string | null;
+    /** The user attribute profile to apply to organizations. */
+    user_attribute_profile_id?: string | null;
+    /** List of allowed connection strategies for this template. */
+    allowed_strategies?: Management.OrganizationTemplateAllowedStrategyEnum[] | null;
+    /** The client ID for the invitation landing page. */
+    invitation_landing_client_id?: string | null;
+    /** Default admin roles to assign to organization creators. */
+    admin_roles_assignment?: string[] | null;
+    use_for_organization_discovery?: Management.OrganizationTemplateUseForOrganizationDiscovery | null;
+    third_party_client_access?: Management.OrganizationTemplateThirdPartyClientAccess;
+}
+
+/**
+ * @example
+ *     {}
+ */
+export interface UpdateOrganizationTemplateRequestContent {
+    /** The name of the organization template. */
+    name?: string;
+    /** Whether this is the default template applied to new organizations. */
+    is_default?: boolean;
+    organization_deletion_behavior?: Management.OrganizationDeletionBehaviorEnum;
+    connection_deletion_behavior?: Management.ConnectionDeletionBehaviorEnum;
+    /** Whether to enforce permission ceiling for organizations using this template. */
+    enforce_permission_ceiling?: boolean;
+    /** Whether to enforce self-assignment restrictions for organizations using this template. */
+    enforce_self_assignment_restriction?: boolean;
+    /** The connection profile to apply to new connections. */
+    connection_profile_id?: string | null;
+    /** The user attribute profile to apply to organizations. */
+    user_attribute_profile_id?: string | null;
+    /** List of allowed connection strategies for this template. */
+    allowed_strategies?: Management.OrganizationTemplateAllowedStrategyEnum[] | null;
+    /** The client ID for the invitation landing page. */
+    invitation_landing_client_id?: string | null;
+    /** Default admin roles to assign to organization creators. */
+    admin_roles_assignment?: string[] | null;
+    use_for_organization_discovery?: Management.OrganizationTemplateUseForOrganizationDiscovery | null;
+    third_party_client_access?: Management.OrganizationTemplateThirdPartyClientAccess;
+}
+
+/**
+ * @example
+ *     {
+ *         from: "from",
+ *         take: 1
+ *     }
+ */
+export interface ListTemplateOrganizationsRequestParameters {
+    /** Optional Id from which to start selection. */
+    from?: string | null;
+    /** Number of results per page. Defaults to 5. Values greater than 10 are capped at 10. */
+    take?: number | null;
 }
 
 /**
@@ -1488,6 +1620,40 @@ export interface UpdateOrganizationRequestContent {
     third_party_client_access?: Management.OrganizationThirdPartyClientAccessEnum;
     /** Whether app entitlement is active for this organization. */
     is_app_entitlement_active?: boolean;
+}
+
+/**
+ * @example
+ *     {
+ *         slug: "slug",
+ *         name: "name",
+ *         client: {
+ *             token_endpoint_auth_method: "client_secret_post",
+ *             client_id: "client_id",
+ *             client_secret: "client_secret"
+ *         }
+ *     }
+ */
+export interface CreatePortalRequestContent {
+    slug: Management.PortalSlug;
+    name: Management.PortalName;
+    client: Management.PortalClientSecretPostRequest;
+    navigation?: Management.PortalNavigation;
+    pages?: Management.PortalPagesByType;
+    custom_code?: Management.PortalCustomCode;
+}
+
+/**
+ * @example
+ *     {}
+ */
+export interface UpdatePortalRequestContent {
+    slug?: Management.PortalSlug;
+    name?: Management.PortalName;
+    client?: Management.PortalClientSecretPostRequest;
+    navigation?: (Management.PortalNavigationNullable | undefined) | null;
+    pages?: (Management.PortalPagesByTypeNullable | undefined) | null;
+    custom_code?: (Management.PortalCustomCodeNullable | undefined) | null;
 }
 
 /**
@@ -1669,6 +1835,8 @@ export interface CreateResourceServerRequestContent {
     proof_of_possession?: Management.ResourceServerProofOfPossession | null;
     subject_type_authorization?: Management.ResourceServerSubjectTypeAuthorization;
     authorization_policy?: Management.ResourceServerAuthorizationPolicy | null;
+    agent_subject_claims?: Management.ResourceServerAgentSubjectClaimsSchemaEnum;
+    type?: Management.ResourceServerTypeEnum | null;
 }
 
 /**
@@ -1747,6 +1915,8 @@ export interface UpdateResourceServerRequestContent {
     proof_of_possession?: Management.ResourceServerProofOfPossession | null;
     subject_type_authorization?: Management.ResourceServerSubjectTypeAuthorization;
     authorization_policy?: Management.ResourceServerAuthorizationPolicy | null;
+    agent_subject_claims?: Management.ResourceServerAgentSubjectClaimsSchemaEnum;
+    type?: Management.ResourceServerTypeEnum | null;
 }
 
 /**
@@ -2321,6 +2491,45 @@ export interface RevokeUserAccessRequestContent {
 /**
  * @example
  *     {
+ *         from: "from",
+ *         take: 1
+ *     }
+ */
+export interface ListWorkloadIdentityIssuersRequestParameters {
+    /** Optional Id from which to start selection. */
+    from?: string | null;
+    /** Number of results per page. Defaults to 50; values that are not a positive integer fall back to 50 and values above 100 are capped at 100. */
+    take?: number | null;
+}
+
+/**
+ * @example
+ *     {
+ *         issuer: "issuer",
+ *         jwks_uri: "jwks_uri"
+ *     }
+ */
+export interface CreateWorkloadIdentityIssuerRequestContent {
+    display_name?: Management.WorkloadIdentityIssuerDisplayName;
+    issuer: Management.WorkloadIdentityIssuerUrl;
+    jwks_uri: Management.WorkloadIdentityIssuerJwksUri;
+    mappings?: Management.WorkloadIdentityIssuerRequestMappings;
+}
+
+/**
+ * @example
+ *     {}
+ */
+export interface UpdateWorkloadIdentityIssuerRequestContent {
+    display_name?: (Management.WorkloadIdentityIssuerDisplayNameNullable | undefined) | null;
+    issuer?: Management.WorkloadIdentityIssuerUrl;
+    jwks_uri?: Management.WorkloadIdentityIssuerJwksUri;
+    mappings?: (Management.WorkloadIdentityIssuerRequestMappingsNullable | undefined) | null;
+}
+
+/**
+ * @example
+ *     {
  *         page: 1,
  *         per_page: 1
  *     }
@@ -2492,9 +2701,9 @@ export interface UpdateBruteForceSettingsRequestContent {
     /** List of trusted IP addresses that will not have attack protection enforced against them. */
     allowlist?: string[];
     mode?: Management.BruteForceProtectionModeEnum;
+    form_submission_mode?: Management.BruteForceProtectionFormSubmissionModeEnum;
     /** Maximum number of unsuccessful attempts. */
     max_attempts?: number;
-    form_submission_mode?: Management.BruteForceProtectionFormSubmissionModeEnum;
 }
 
 /**
@@ -2796,6 +3005,12 @@ export interface UpdatePhoneTemplateRequestContent {
 
 /**
  * @example
+ *     {}
+ */
+export interface ResetPhoneTemplateRequestContent {}
+
+/**
+ * @example
  *     {
  *         to: "to"
  *     }
@@ -3030,10 +3245,7 @@ export interface GetEmailProviderRequestParameters {
 /**
  * @example
  *     {
- *         name: "mailgun",
- *         credentials: {
- *             api_key: "api_key"
- *         }
+ *         name: "mailgun"
  *     }
  */
 export interface CreateEmailProviderRequestContent {
@@ -3042,7 +3254,7 @@ export interface CreateEmailProviderRequestContent {
     enabled?: boolean;
     /** Email address to use as "from" when no other address specified. */
     default_from_address?: string;
-    credentials: Management.EmailProviderCredentialsSchema;
+    credentials?: Management.EmailProviderCredentialsSchema;
     settings?: (Management.EmailSpecificProviderSettingsWithAdditionalProperties | undefined) | null;
 }
 
@@ -3236,7 +3448,8 @@ export interface UpdateFeatureFlagRequestContent {
  *     {
  *         from: "from",
  *         take: 1,
- *         type: "auth0"
+ *         type: "auth0",
+ *         status: "active"
  *     }
  */
 export interface ListSegmentsRequestParameters {
@@ -3246,6 +3459,8 @@ export interface ListSegmentsRequestParameters {
     take?: number | null;
     /** Filter by type. Exact match. */
     type?: Management.SegmentTypeFilterEnum | null;
+    /** Filter by status. Exact match. */
+    status?: Management.SegmentStatusEnum | null;
 }
 
 /**
@@ -4504,6 +4719,7 @@ export interface CreateSelfServiceProfileSsoTicketRequestContent {
     /** Indicates whether a verified domain should be used for organization discovery during authentication. */
     use_for_organization_discovery?: boolean;
     third_party_client_access_config?: Management.ThirdPartyClientAccessConfig;
+    universal_logout_config?: Management.SelfServiceProfileSsoTicketUniversalLogoutConfig;
     enabled_features?: Management.SelfServiceProfileSsoTicketEnabledFeatures;
 }
 
@@ -4736,7 +4952,7 @@ export interface GetUserGroupsRequestParameters {
     fields?: string | null;
     /** Whether specified fields are to be included (true) or excluded (false). */
     include_fields?: boolean | null;
-    /** Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). */
+    /** Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). The returned total reflects at most 1,000 results. */
     include_totals?: boolean | null;
     /** Optional Id from which to start selection. */
     from?: string | null;

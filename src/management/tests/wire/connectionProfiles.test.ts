@@ -17,6 +17,7 @@ describe("ConnectionProfilesClient", () => {
                     name: "name",
                     connection_name_prefix_template: "connection_name_prefix_template",
                     enabled_features: ["scim"],
+                    domain_aliases_config: { domain_verification: "none" },
                     cross_app_access_resource_app: { status: { default_value: "enabled" } },
                 },
             ],
@@ -139,6 +140,7 @@ describe("ConnectionProfilesClient", () => {
                 samlp: { enabled_features: ["scim"] },
             },
             provisioning: { scim: { tokens: { scopes: ["get:users"] } }, google_workspace: { sync_users: true } },
+            domain_aliases_config: { domain_verification: "none" },
             cross_app_access_resource_app: { status: { default_value: "enabled", allowed_values: ["enabled"] } },
         };
 
@@ -467,6 +469,7 @@ describe("ConnectionProfilesClient", () => {
                 samlp: { enabled_features: ["scim"] },
             },
             provisioning: { scim: { tokens: { scopes: ["get:users"] } }, google_workspace: { sync_users: true } },
+            domain_aliases_config: { domain_verification: "none" },
             cross_app_access_resource_app: { status: { default_value: "enabled", allowed_values: ["enabled"] } },
         };
 
@@ -646,6 +649,7 @@ describe("ConnectionProfilesClient", () => {
                 samlp: { enabled_features: ["scim"] },
             },
             provisioning: { scim: { tokens: { scopes: ["get:users"] } }, google_workspace: { sync_users: true } },
+            domain_aliases_config: { domain_verification: "none" },
             cross_app_access_resource_app: { status: { default_value: "enabled", allowed_values: ["enabled"] } },
         };
 
