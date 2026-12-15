@@ -50,7 +50,6 @@ import { UserAttributeProfilesClient } from "./api/resources/userAttributeProfil
 import { UserBlocksClient } from "./api/resources/userBlocks/client/Client.js";
 import { UserGrantsClient } from "./api/resources/userGrants/client/Client.js";
 import { UsersClient } from "./api/resources/users/client/Client.js";
-import { VerifiableCredentialsClient } from "./api/resources/verifiableCredentials/client/Client.js";
 import { WorkloadIdentityIssuersClient } from "./api/resources/workloadIdentityIssuers/client/Client.js";
 import type { BaseClientOptions, BaseRequestOptions } from "./BaseClient.js";
 import { normalizeClientOptionsWithAuth, type NormalizedClientOptionsWithAuth } from "./BaseClient.js";
@@ -116,7 +115,6 @@ export class ManagementClient {
     protected _keys: KeysClient | undefined;
     protected _riskAssessments: RiskAssessmentsClient | undefined;
     protected _tenants: TenantsClient | undefined;
-    protected _verifiableCredentials: VerifiableCredentialsClient | undefined;
 
     constructor(options: ManagementClient.Options) {
         this._options = normalizeClientOptionsWithAuth(options);
@@ -324,10 +322,6 @@ export class ManagementClient {
 
     public get tenants(): TenantsClient {
         return (this._tenants ??= new TenantsClient(this._options));
-    }
-
-    public get verifiableCredentials(): VerifiableCredentialsClient {
-        return (this._verifiableCredentials ??= new VerifiableCredentialsClient(this._options));
     }
 
     /**

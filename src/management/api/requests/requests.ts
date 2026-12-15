@@ -3224,7 +3224,7 @@ export interface DeleteConnectionUsersByEmailQueryParameters {
 export interface CreateScimTokenRequestContent {
     /** The scopes of the scim token */
     scopes?: string[];
-    /** Lifetime of the token in seconds. Must be greater than 900 */
+    /** Lifetime of the token in seconds. Must be greater than or equal to 900. */
     token_lifetime?: number | null;
 }
 
@@ -5179,54 +5179,4 @@ export interface ListUserRoleSourceGroupsRequestParameters {
     from?: string | null;
     /** Number of results per page. Defaults to 50. */
     take?: number | null;
-}
-
-/**
- * @example
- *     {
- *         from: "from",
- *         take: 1
- *     }
- */
-export interface ListVerifiableCredentialTemplatesRequestParameters {
-    /** Optional Id from which to start selection. */
-    from?: string | null;
-    /** Number of results per page. Defaults to 50. */
-    take?: number | null;
-}
-
-/**
- * @example
- *     {
- *         name: "name",
- *         type: "type",
- *         dialect: "dialect",
- *         presentation: {
- *             "org.iso.18013.5.1.mDL": {
- *                 "org.iso.18013.5.1": {}
- *             }
- *         },
- *         well_known_trusted_issuers: "well_known_trusted_issuers"
- *     }
- */
-export interface CreateVerifiableCredentialTemplateRequestContent {
-    name: string;
-    type: string;
-    dialect: string;
-    presentation: Management.MdlPresentationRequest;
-    custom_certificate_authority?: string | null;
-    well_known_trusted_issuers: string;
-}
-
-/**
- * @example
- *     {}
- */
-export interface UpdateVerifiableCredentialTemplateRequestContent {
-    name?: string | null;
-    type?: string | null;
-    dialect?: string | null;
-    presentation?: Management.MdlPresentationRequest;
-    well_known_trusted_issuers?: string | null;
-    version?: number | null;
 }

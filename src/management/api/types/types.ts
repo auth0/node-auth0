@@ -724,18 +724,6 @@ export const OauthScope = {
      * Update Users App Metadata */
     UpdateUsersAppMetadata: "update:users_app_metadata",
     /**
-     * Create Vdcs Templates */
-    CreateVdcsTemplates: "create:vdcs_templates",
-    /**
-     * Read Vdcs Templates */
-    ReadVdcsTemplates: "read:vdcs_templates",
-    /**
-     * Update Vdcs Templates */
-    UpdateVdcsTemplates: "update:vdcs_templates",
-    /**
-     * Delete Vdcs Templates */
-    DeleteVdcsTemplates: "delete:vdcs_templates",
-    /**
      * Create Client Profiles */
     CreateClientProfiles: "create:client_profiles",
     /**
@@ -780,6 +768,9 @@ export const OauthScope = {
     /**
      * Update Organization Templates */
     UpdateOrganizationTemplates: "update:organization_templates",
+    /**
+     * Delete Organization Templates */
+    DeleteOrganizationTemplates: "delete:organization_templates",
     /**
      * Create Universal Portals */
     CreatePortals: "create:portals",
@@ -5032,6 +5023,36 @@ export type ConnectionIconUrlSaml = Management.ConnectionIconUrl;
  */
 export type ConnectionId = string;
 
+/** Key-management algorithm the upstream IdP uses to encrypt the ID token. Also the algorithm of the encryption keys Auth0 creates or rotates when no algorithm is selected. Applicable when strategy=oidc or okta. */
+export const ConnectionIdTokenEncryptedResponseAlgEnum = {
+    RsaOaep256: "RSA-OAEP-256",
+    RsaOaep384: "RSA-OAEP-384",
+    RsaOaep512: "RSA-OAEP-512",
+    EcdhEs: "ECDH-ES",
+    EcdhEsA128Kw: "ECDH-ES+A128KW",
+    EcdhEsA192Kw: "ECDH-ES+A192KW",
+    EcdhEsA256Kw: "ECDH-ES+A256KW",
+} as const;
+export type ConnectionIdTokenEncryptedResponseAlgEnum =
+    (typeof ConnectionIdTokenEncryptedResponseAlgEnum)[keyof typeof ConnectionIdTokenEncryptedResponseAlgEnum];
+
+/** Content-encryption algorithm accepted from the upstream IdP. */
+export const ConnectionIdTokenEncryptedResponseEncEnum = {
+    A128CbcHs256: "A128CBC-HS256",
+    A192CbcHs384: "A192CBC-HS384",
+    A256CbcHs512: "A256CBC-HS512",
+    A128Gcm: "A128GCM",
+    A192Gcm: "A192GCM",
+    A256Gcm: "A256GCM",
+} as const;
+export type ConnectionIdTokenEncryptedResponseEncEnum =
+    (typeof ConnectionIdTokenEncryptedResponseEncEnum)[keyof typeof ConnectionIdTokenEncryptedResponseEncEnum];
+
+/**
+ * Allowlist of content-encryption algorithms accepted from the upstream IdP. If unset or empty, any supported content-encryption algorithm sent by the upstream IdP is accepted. Applicable when strategy=oidc or okta.
+ */
+export type ConnectionIdTokenEncryptedResponseEncs = Management.ConnectionIdTokenEncryptedResponseEncEnum[];
+
 /**
  * JSON array containing a list of the JWE encryption algorithms (alg values) supported by the OP for the ID Token to encode the Claims in a JWT
  */
@@ -5298,6 +5319,11 @@ export type ConnectionNamePrefixTemplate = string;
  * An array of user fields that should not be stored in the Auth0 database (https://auth0.com/docs/security/data-security/denylist)
  */
 export type ConnectionNonPersistentAttrs = string[];
+
+/**
+ * URL of the identity provider's Pushed Authorization Request (PAR) endpoint, as per https://datatracker.ietf.org/doc/html/rfc9126. Must use HTTPS scheme.
+ */
+export type ConnectionOidcMetadataPushedAuthorizationRequestEndpoint = string;
 
 /**
  * URL that the OpenID Provider provides to the person registering the Client to read about the OPs requirements on how the Relying Party can use the data provided by the OP. The registration process SHOULD display this URL to the person registering the Client if it is given.
@@ -5651,12 +5677,15 @@ export interface ConnectionOptionsCommonOidc {
     dpop_signing_alg?: Management.ConnectionDpopSigningAlgEnum | undefined;
     enable_pushed_authorization_requests?: Management.ConnectionEnablePushedAuthorizationRequests | undefined;
     icon_url?: Management.ConnectionIconUrl | undefined;
+    id_token_encrypted_response_alg?: Management.ConnectionIdTokenEncryptedResponseAlgEnum | undefined;
+    id_token_encrypted_response_encs?: Management.ConnectionIdTokenEncryptedResponseEncs | undefined;
     id_token_session_expiry_supported?: Management.ConnectionIdTokenSessionExpirySupported | undefined;
     id_token_signed_response_algs?: ((Management.ConnectionIdTokenSignedResponseAlgs | undefined) | null) | undefined;
     issuer?: Management.ConnectionIssuer | undefined;
     jwks_uri?: Management.ConnectionJwksUri | undefined;
     oidc_metadata?: Management.ConnectionOptionsOidcMetadata | undefined;
     pushed_authorization_request_endpoint?: Management.ConnectionPushedAuthorizationRequestEndpoint | undefined;
+    require_id_token_encrypted_response?: Management.ConnectionRequireIdTokenEncryptedResponse | undefined;
     scope?: Management.ConnectionScopeOidc | undefined;
     send_back_channel_nonce?: Management.ConnectionSendBackChannelNonce | undefined;
     set_user_root_attributes?: Management.ConnectionSetUserRootAttributesEnum | undefined;
@@ -6264,7 +6293,12 @@ export interface ConnectionOptionsOidc
     extends Management.ConnectionOptionsCommonOidc, Management.ConnectionOptionsCommon {
     attribute_map?: Management.ConnectionAttributeMapOidc | undefined;
     discovery_url?: Management.ConnectionDiscoveryUrl | undefined;
+    require_userinfo_encrypted_response?: Management.ConnectionRequireUserinfoEncryptedResponse | undefined;
+    require_userinfo_signed_response?: Management.ConnectionRequireUserinfoSignedResponse | undefined;
     type?: Management.ConnectionTypeEnumOidc | undefined;
+    userinfo_encrypted_response_alg?: Management.ConnectionUserinfoEncryptedResponseAlgEnum | undefined;
+    userinfo_encrypted_response_encs?: Management.ConnectionUserinfoEncryptedResponseEncs | undefined;
+    userinfo_signed_response_algs?: Management.ConnectionUserinfoSignedResponseAlgs | undefined;
     /** Accepts any additional properties */
     [key: string]: any;
 }
@@ -6290,7 +6324,9 @@ export interface ConnectionOptionsOidcMetadata {
     jwks_uri: Management.ConnectionJwksUri;
     op_policy_uri?: Management.ConnectionOpPolicyUri | undefined;
     op_tos_uri?: Management.ConnectionOpTosUri | undefined;
-    pushed_authorization_request_endpoint?: Management.ConnectionPushedAuthorizationRequestEndpoint | undefined;
+    pushed_authorization_request_endpoint?:
+        | Management.ConnectionOidcMetadataPushedAuthorizationRequestEndpoint
+        | undefined;
     registration_endpoint?: Management.ConnectionRegistrationEndpoint | undefined;
     request_object_encryption_alg_values_supported?:
         | Management.ConnectionRequestObjectEncryptionAlgValuesSupported
@@ -7189,6 +7225,14 @@ export interface ConnectionPropertiesOptions {
     assertion_decryption_settings?: Management.ConnectionAssertionDecryptionSettings | undefined;
     id_token_signed_response_algs?: ((Management.ConnectionIdTokenSignedResponseAlgs | undefined) | null) | undefined;
     dpop_signing_alg?: Management.ConnectionDpopSigningAlgEnum | undefined;
+    id_token_encrypted_response_alg?: Management.ConnectionIdTokenEncryptedResponseAlgEnum | undefined;
+    id_token_encrypted_response_encs?: Management.ConnectionIdTokenEncryptedResponseEncs | undefined;
+    require_id_token_encrypted_response?: Management.ConnectionRequireIdTokenEncryptedResponse | undefined;
+    require_userinfo_encrypted_response?: Management.ConnectionRequireUserinfoEncryptedResponse | undefined;
+    require_userinfo_signed_response?: Management.ConnectionRequireUserinfoSignedResponse | undefined;
+    userinfo_encrypted_response_alg?: Management.ConnectionUserinfoEncryptedResponseAlgEnum | undefined;
+    userinfo_encrypted_response_encs?: Management.ConnectionUserinfoEncryptedResponseEncs | undefined;
+    userinfo_signed_response_algs?: Management.ConnectionUserinfoSignedResponseAlgs | undefined;
     enable_pushed_authorization_requests?: Management.ConnectionEnablePushedAuthorizationRequests | undefined;
     pushed_authorization_request_endpoint?: Management.ConnectionPushedAuthorizationRequestEndpoint | undefined;
     token_endpoint_auth_method?: (Management.ConnectionTokenEndpointAuthMethodEnum | null) | undefined;
@@ -7246,10 +7290,8 @@ export interface ConnectionPurposes {
     connected_accounts?: Management.ConnectionConnectedAccountsPurpose | undefined;
 }
 
-/**
- * URL of the identity provider's Pushed Authorization Request (PAR) endpoint, as per https://datatracker.ietf.org/doc/html/rfc9126. Must use HTTPS scheme.
- */
-export type ConnectionPushedAuthorizationRequestEndpoint = string;
+export type ConnectionPushedAuthorizationRequestEndpoint =
+    Management.ConnectionOidcMetadataPushedAuthorizationRequestEndpoint;
 
 /**
  * Indicates whether to use realm fallback.
@@ -7307,6 +7349,11 @@ export type ConnectionRequestTokenUrloAuth1 = Management.ConnectionHttpsUrlWithH
 export type ConnectionRequestUriParameterSupported = boolean;
 
 /**
+ * When true, ID token encryption is required: ID tokens from the upstream IdP that are not encrypted are rejected. Requires options.id_token_encrypted_response_alg. Applicable when strategy=oidc or okta.
+ */
+export type ConnectionRequireIdTokenEncryptedResponse = boolean;
+
+/**
  * Boolean parameter indicating whether the identity provider requires Pushed Authorization Requests (PAR), as per https://datatracker.ietf.org/doc/html/rfc9126. Discovered from the identity provider's metadata; not used to decide whether the server performs PAR.
  */
 export type ConnectionRequirePushedAuthorizationRequests = boolean;
@@ -7315,6 +7362,16 @@ export type ConnectionRequirePushedAuthorizationRequests = boolean;
  * Boolean value specifying whether the OP requires use of the request_uri parameter. If omitted, the default value is false.
  */
 export type ConnectionRequireRequestUriRegistration = boolean;
+
+/**
+ * When true, userinfo responses from the upstream IdP must be signed and encrypted. Requires options.userinfo_encrypted_response_alg. Applicable when strategy=oidc.
+ */
+export type ConnectionRequireUserinfoEncryptedResponse = boolean;
+
+/**
+ * When true, userinfo responses from the upstream IdP must be signed. Ignored when options.require_userinfo_encrypted_response is set, since userinfo responses must then be signed. Applicable when strategy=oidc.
+ */
+export type ConnectionRequireUserinfoSignedResponse = boolean;
 
 /**
  * Indicates whether the user is required to provide a username in addition to an email address.
@@ -8806,6 +8863,36 @@ export const ConnectionUseridAttributeEnumAzureAd = {
 export type ConnectionUseridAttributeEnumAzureAd =
     (typeof ConnectionUseridAttributeEnumAzureAd)[keyof typeof ConnectionUseridAttributeEnumAzureAd];
 
+/** Key-management algorithm the upstream IdP uses to encrypt the userinfo response. Asymmetric algorithms only. Shares the connection encryption keys with options.id_token_encrypted_response_alg; when both are set they must be equal. Applicable when strategy=oidc. */
+export const ConnectionUserinfoEncryptedResponseAlgEnum = {
+    RsaOaep256: "RSA-OAEP-256",
+    RsaOaep384: "RSA-OAEP-384",
+    RsaOaep512: "RSA-OAEP-512",
+    EcdhEs: "ECDH-ES",
+    EcdhEsA128Kw: "ECDH-ES+A128KW",
+    EcdhEsA192Kw: "ECDH-ES+A192KW",
+    EcdhEsA256Kw: "ECDH-ES+A256KW",
+} as const;
+export type ConnectionUserinfoEncryptedResponseAlgEnum =
+    (typeof ConnectionUserinfoEncryptedResponseAlgEnum)[keyof typeof ConnectionUserinfoEncryptedResponseAlgEnum];
+
+/** Content-encryption algorithm accepted for the userinfo response. */
+export const ConnectionUserinfoEncryptedResponseEncEnum = {
+    A128CbcHs256: "A128CBC-HS256",
+    A192CbcHs384: "A192CBC-HS384",
+    A256CbcHs512: "A256CBC-HS512",
+    A128Gcm: "A128GCM",
+    A192Gcm: "A192GCM",
+    A256Gcm: "A256GCM",
+} as const;
+export type ConnectionUserinfoEncryptedResponseEncEnum =
+    (typeof ConnectionUserinfoEncryptedResponseEncEnum)[keyof typeof ConnectionUserinfoEncryptedResponseEncEnum];
+
+/**
+ * Allowlist of content-encryption algorithms accepted for the userinfo response from the upstream IdP. If not set, any supported content-encryption algorithm is accepted. Values must be unique. Applicable when strategy=oidc.
+ */
+export type ConnectionUserinfoEncryptedResponseEncs = Management.ConnectionUserinfoEncryptedResponseEncEnum[];
+
 /**
  * JSON array containing a list of the JWE [JWE] encryption algorithms (alg values) [JWA] supported by the UserInfo Endpoint to encode the Claims in a JWT [JWT].
  */
@@ -8820,6 +8907,24 @@ export type ConnectionUserinfoEncryptionEncValuesSupported = string[];
  * Optional URL of the identity provider's UserInfo endpoint. When configured with attribute mapping, Auth0 calls this endpoint to retrieve additional user profile claims using the access token.
  */
 export type ConnectionUserinfoEndpoint = string;
+
+/** Algorithm the userinfo response may be signed with. */
+export const ConnectionUserinfoSignedResponseAlgEnum = {
+    Es256: "ES256",
+    Es384: "ES384",
+    Ps256: "PS256",
+    Ps384: "PS384",
+    Rs256: "RS256",
+    Rs384: "RS384",
+    Rs512: "RS512",
+} as const;
+export type ConnectionUserinfoSignedResponseAlgEnum =
+    (typeof ConnectionUserinfoSignedResponseAlgEnum)[keyof typeof ConnectionUserinfoSignedResponseAlgEnum];
+
+/**
+ * Allowlist of algorithms the userinfo response JWS may be signed with. Applicable when strategy=oidc.
+ */
+export type ConnectionUserinfoSignedResponseAlgs = Management.ConnectionUserinfoSignedResponseAlgEnum[];
 
 /**
  * JSON array containing a list of the JWS [JWS] signing algorithms (alg values) [JWA] supported by the UserInfo Endpoint to encode the Claims in a JWT [JWT]. The value none MAY be included.
@@ -11538,28 +11643,6 @@ export interface CreateVariationResponseContent {
     updated_at: string;
 }
 
-export interface CreateVerifiableCredentialTemplateResponseContent {
-    /** The id of the template. */
-    id?: string | undefined;
-    /** The name of the template. */
-    name?: string | undefined;
-    /** The type of the template. */
-    type?: string | undefined;
-    /** The dialect of the template. */
-    dialect?: string | undefined;
-    presentation?: Management.MdlPresentationRequest | undefined;
-    /** The custom certificate authority. */
-    custom_certificate_authority?: (string | null) | undefined;
-    /** The well-known trusted issuers, comma separated. */
-    well_known_trusted_issuers?: (string | null) | undefined;
-    /** The date and time the template was created. */
-    created_at?: string | undefined;
-    /** The date and time the template was created. */
-    updated_at?: string | undefined;
-    /** Accepts any additional properties */
-    [key: string]: any;
-}
-
 export interface CreateVerificationEmailResponseContent {
     /** Status of this job. */
     status: string;
@@ -11608,7 +11691,7 @@ export interface CredentialId {
  * Configure the connection to be used as a Requesting Application for Cross App Access.
  */
 export interface CrossAppAccessRequestingApp {
-    /** Set to `true` to enable the connection as a Requesting Application for Cross App Access. On `oidc` connections this requires `options.type` to be `back_channel`. Setting `false` is always accepted, so the role can be turned off even if the tenant or connection no longer supports it. */
+    /** Set to `true` to enable the connection as a Requesting Application for Cross App Access. On `oidc` connections this requires `options.type` to be `back_channel`. On `samlp` connections with `options.oidc_metadata`, this requires `options.oidc_metadata.token_endpoint`. Setting `false` is always accepted, so the role can be turned off even if the tenant or connection no longer supports it. */
     active: boolean;
 }
 
@@ -33087,6 +33170,33 @@ export type FlowsVaultConnectionAppIdDocusignEnum =
     (typeof FlowsVaultConnectionAppIdDocusignEnum)[keyof typeof FlowsVaultConnectionAppIdDocusignEnum];
 
 /** Flows Vault Connection app identifier. */
+export const FlowsVaultConnectionAppIdEnum = {
+    Activecampaign: "ACTIVECAMPAIGN",
+    Airtable: "AIRTABLE",
+    Auth0: "AUTH0",
+    Bigquery: "BIGQUERY",
+    Clearbit: "CLEARBIT",
+    Docusign: "DOCUSIGN",
+    GoogleSheets: "GOOGLE_SHEETS",
+    Http: "HTTP",
+    Hubspot: "HUBSPOT",
+    Jwt: "JWT",
+    Mailchimp: "MAILCHIMP",
+    Mailjet: "MAILJET",
+    Pipedrive: "PIPEDRIVE",
+    Salesforce: "SALESFORCE",
+    Sendgrid: "SENDGRID",
+    Slack: "SLACK",
+    Stripe: "STRIPE",
+    Telegram: "TELEGRAM",
+    Twilio: "TWILIO",
+    Whatsapp: "WHATSAPP",
+    Zapier: "ZAPIER",
+} as const;
+export type FlowsVaultConnectionAppIdEnum =
+    (typeof FlowsVaultConnectionAppIdEnum)[keyof typeof FlowsVaultConnectionAppIdEnum];
+
+/** Flows Vault Connection app identifier. */
 export const FlowsVaultConnectionAppIdGoogleSheetsEnum = {
     GoogleSheets: "GOOGLE_SHEETS",
 } as const;
@@ -33408,6 +33518,18 @@ export const FormBlockTypeDividerConst = {
 } as const;
 export type FormBlockTypeDividerConst = (typeof FormBlockTypeDividerConst)[keyof typeof FormBlockTypeDividerConst];
 
+export const FormBlockTypeEnum = {
+    Divider: "DIVIDER",
+    Html: "HTML",
+    Image: "IMAGE",
+    JumpButton: "JUMP_BUTTON",
+    ResendButton: "RESEND_BUTTON",
+    NextButton: "NEXT_BUTTON",
+    PreviousButton: "PREVIOUS_BUTTON",
+    RichText: "RICH_TEXT",
+} as const;
+export type FormBlockTypeEnum = (typeof FormBlockTypeEnum)[keyof typeof FormBlockTypeEnum];
+
 export const FormBlockTypeHtmlConst = {
     Html: "HTML",
 } as const;
@@ -33454,6 +33576,13 @@ export const FormComponentCategoryBlockConst = {
 } as const;
 export type FormComponentCategoryBlockConst =
     (typeof FormComponentCategoryBlockConst)[keyof typeof FormComponentCategoryBlockConst];
+
+export const FormComponentCategoryEnum = {
+    Block: "BLOCK",
+    Widget: "WIDGET",
+    Field: "FIELD",
+} as const;
+export type FormComponentCategoryEnum = (typeof FormComponentCategoryEnum)[keyof typeof FormComponentCategoryEnum];
 
 export const FormComponentCategoryFieldConst = {
     Field: "FIELD",
@@ -33832,6 +33961,13 @@ export interface FormFieldPaymentConfigChargeOneOffOneOff {
 
 export type FormFieldPaymentConfigChargeOneOffOneOffAmount = string | number;
 
+export const FormFieldPaymentConfigChargeTypeEnum = {
+    OneOff: "ONE_OFF",
+    Subscription: "SUBSCRIPTION",
+} as const;
+export type FormFieldPaymentConfigChargeTypeEnum =
+    (typeof FormFieldPaymentConfigChargeTypeEnum)[keyof typeof FormFieldPaymentConfigChargeTypeEnum];
+
 export const FormFieldPaymentConfigChargeTypeOneOffConst = {
     OneOff: "ONE_OFF",
 } as const;
@@ -33966,6 +34102,26 @@ export const FormFieldTypeEmailConst = {
 } as const;
 export type FormFieldTypeEmailConst = (typeof FormFieldTypeEmailConst)[keyof typeof FormFieldTypeEmailConst];
 
+export const FormFieldTypeEnum = {
+    Boolean: "BOOLEAN",
+    Cards: "CARDS",
+    Choice: "CHOICE",
+    Custom: "CUSTOM",
+    Date: "DATE",
+    Dropdown: "DROPDOWN",
+    Email: "EMAIL",
+    File: "FILE",
+    Legal: "LEGAL",
+    Number: "NUMBER",
+    Password: "PASSWORD",
+    Payment: "PAYMENT",
+    Social: "SOCIAL",
+    Tel: "TEL",
+    Text: "TEXT",
+    Url: "URL",
+} as const;
+export type FormFieldTypeEnum = (typeof FormFieldTypeEnum)[keyof typeof FormFieldTypeEnum];
+
 export const FormFieldTypeFileConst = {
     File: "FILE",
 } as const;
@@ -34079,6 +34235,13 @@ export type FormNodeList = Management.FormNode[];
 export type FormNodeListNullable = (Management.FormNodeList | null) | undefined;
 
 export type FormNodePointer = string | Management.FormEndingNodeId;
+
+export const FormNodeTypeEnum = {
+    Flow: "FLOW",
+    Router: "ROUTER",
+    Step: "STEP",
+} as const;
+export type FormNodeTypeEnum = (typeof FormNodeTypeEnum)[keyof typeof FormNodeTypeEnum];
 
 export const FormNodeTypeFlowConst = {
     Flow: "FLOW",
@@ -34220,6 +34383,13 @@ export const FormWidgetTypeAuth0VerifiableCredentialsConst = {
 } as const;
 export type FormWidgetTypeAuth0VerifiableCredentialsConst =
     (typeof FormWidgetTypeAuth0VerifiableCredentialsConst)[keyof typeof FormWidgetTypeAuth0VerifiableCredentialsConst];
+
+export const FormWidgetTypeEnum = {
+    Auth0VerifiableCredentials: "AUTH0_VERIFIABLE_CREDENTIALS",
+    GmapsAddress: "GMAPS_ADDRESS",
+    Recaptcha: "RECAPTCHA",
+} as const;
+export type FormWidgetTypeEnum = (typeof FormWidgetTypeEnum)[keyof typeof FormWidgetTypeEnum];
 
 export const FormWidgetTypeGMapsAddressConst = {
     GmapsAddress: "GMAPS_ADDRESS",
@@ -36014,28 +36184,6 @@ export interface GetVariationResponseContent {
     updated_at: string;
 }
 
-export interface GetVerifiableCredentialTemplateResponseContent {
-    /** The id of the template. */
-    id?: string | undefined;
-    /** The name of the template. */
-    name?: string | undefined;
-    /** The type of the template. */
-    type?: string | undefined;
-    /** The dialect of the template. */
-    dialect?: string | undefined;
-    presentation?: Management.MdlPresentationRequest | undefined;
-    /** The custom certificate authority. */
-    custom_certificate_authority?: (string | null) | undefined;
-    /** The well-known trusted issuers, comma separated. */
-    well_known_trusted_issuers?: (string | null) | undefined;
-    /** The date and time the template was created. */
-    created_at?: string | undefined;
-    /** The date and time the template was created. */
-    updated_at?: string | undefined;
-    /** Accepts any additional properties */
-    [key: string]: any;
-}
-
 /**
  * A webtask in the tenant's container. Code and decrypted secrets are only included when requested.
  */
@@ -37084,12 +37232,6 @@ export interface ListVariationsResponseContent {
     variations: Management.Variation[];
 }
 
-export interface ListVerifiableCredentialTemplatesPaginatedResponseContent {
-    /** Opaque identifier for use with the <i>from</i> query parameter for the next page of results.<br/>This identifier is valid for 24 hours. */
-    next?: (string | null) | undefined;
-    templates?: Management.VerifiableCredentialTemplateResponse[] | undefined;
-}
-
 /**
  * Checkpoint paginated list of workload identity issuers, newest first.
  */
@@ -37664,64 +37806,6 @@ export const MfaPolicyEnum = {
     ConfidenceScore: "confidence-score",
 } as const;
 export type MfaPolicyEnum = (typeof MfaPolicyEnum)[keyof typeof MfaPolicyEnum];
-
-export interface MdlPresentationProperties {
-    /** Family Name */
-    family_name?: boolean | undefined;
-    /** Given Name */
-    given_name?: boolean | undefined;
-    /** Birth Date */
-    birth_date?: boolean | undefined;
-    /** Issue Date */
-    issue_date?: boolean | undefined;
-    /** Expiry Date */
-    expiry_date?: boolean | undefined;
-    /** Issuing Country */
-    issuing_country?: boolean | undefined;
-    /** Issuing Authority */
-    issuing_authority?: boolean | undefined;
-    /** Portrait */
-    portrait?: boolean | undefined;
-    /** Driving Privileges */
-    driving_privileges?: boolean | undefined;
-    /** Resident Address */
-    resident_address?: boolean | undefined;
-    /** Portrait Capture Date */
-    portrait_capture_date?: boolean | undefined;
-    /** Age in Years */
-    age_in_years?: boolean | undefined;
-    /** Age Birth Year */
-    age_birth_year?: boolean | undefined;
-    /** Issuing Jurisdiction */
-    issuing_jurisdiction?: boolean | undefined;
-    /** Nationality */
-    nationality?: boolean | undefined;
-    /** Resident City */
-    resident_city?: boolean | undefined;
-    /** Resident State */
-    resident_state?: boolean | undefined;
-    /** Resident Postal Code */
-    resident_postal_code?: boolean | undefined;
-    /** Resident Country */
-    resident_country?: boolean | undefined;
-    /** Family Name National Character */
-    family_name_national_character?: boolean | undefined;
-    /** Given Name National Character */
-    given_name_national_character?: boolean | undefined;
-    /** Accepts any additional properties */
-    [key: string]: any;
-}
-
-/**
- * A simplified presentation request
- */
-export interface MdlPresentationRequest {
-    "org.iso.18013.5.1.mDL": Management.MdlPresentationRequestProperties;
-}
-
-export interface MdlPresentationRequestProperties {
-    "org.iso.18013.5.1": Management.MdlPresentationProperties;
-}
 
 export type MetricStreamDestinationPatch =
     | Management.DatadogMetricStreamDestination
@@ -39095,6 +39179,8 @@ export interface PostConnectionKeysRequestContent {
     /** Whether to provision a signing key (default) or an encryption key for the connection. */
     key_use?: Management.ConnectionKeyUseEnum | undefined;
     signing_alg?: Management.PostConnectionKeysAlgEnum | undefined;
+    /** Selected key-management algorithm for the encryption key. Only applicable when key_use is "encryption". */
+    encryption_alg?: Management.ConnectionIdTokenEncryptedResponseAlgEnum | undefined;
 }
 
 export interface PostConnectionsKeysResponseContentItem {
@@ -40019,6 +40105,8 @@ export interface RotateConnectionKeysRequestContent {
     /** Whether to rotate the signing key (default) or the encryption key for the connection. */
     key_use?: Management.ConnectionKeyUseEnum | undefined;
     signing_alg?: Management.RotateConnectionKeysSigningAlgEnum | undefined;
+    /** Selected key-management algorithm for the encryption key. Only applicable when key_use is "encryption". */
+    encryption_alg?: Management.ConnectionIdTokenEncryptedResponseAlgEnum | undefined;
 }
 
 /** Selected Signing Algorithm. Only applicable when key_use is "signing". */
@@ -40556,7 +40644,7 @@ export interface SelfServiceProfileSsoTicketProvisioningConfig {
     /** The scopes of the SCIM tokens generated during the self-service flow. */
     scopes?: Management.SelfServiceProfileSsoTicketProvisioningScopeEnum[] | undefined;
     google_workspace?: Management.SelfServiceProfileSsoTicketGoogleWorkspaceConfig | undefined;
-    /** Lifetime of the tokens in seconds. Must be greater than 900. If not provided, the tokens don't expire. */
+    /** Lifetime of the tokens in seconds. Must be greater than or equal to 900. If not provided, the tokens don't expire. */
     token_lifetime?: (number | null) | undefined;
 }
 
@@ -42133,6 +42221,14 @@ export interface UpdateConnectionOptions {
     assertion_decryption_settings?: Management.ConnectionAssertionDecryptionSettings | undefined;
     id_token_signed_response_algs?: ((Management.ConnectionIdTokenSignedResponseAlgs | undefined) | null) | undefined;
     dpop_signing_alg?: Management.ConnectionDpopSigningAlgEnum | undefined;
+    id_token_encrypted_response_alg?: Management.ConnectionIdTokenEncryptedResponseAlgEnum | undefined;
+    id_token_encrypted_response_encs?: Management.ConnectionIdTokenEncryptedResponseEncs | undefined;
+    require_id_token_encrypted_response?: Management.ConnectionRequireIdTokenEncryptedResponse | undefined;
+    require_userinfo_encrypted_response?: Management.ConnectionRequireUserinfoEncryptedResponse | undefined;
+    require_userinfo_signed_response?: Management.ConnectionRequireUserinfoSignedResponse | undefined;
+    userinfo_encrypted_response_alg?: Management.ConnectionUserinfoEncryptedResponseAlgEnum | undefined;
+    userinfo_encrypted_response_encs?: Management.ConnectionUserinfoEncryptedResponseEncs | undefined;
+    userinfo_signed_response_algs?: Management.ConnectionUserinfoSignedResponseAlgs | undefined;
     enable_pushed_authorization_requests?: Management.ConnectionEnablePushedAuthorizationRequests | undefined;
     pushed_authorization_request_endpoint?: Management.ConnectionPushedAuthorizationRequestEndpoint | undefined;
     token_endpoint_auth_method?: (Management.ConnectionTokenEndpointAuthMethodEnum | null) | undefined;
@@ -43423,28 +43519,6 @@ export interface UpdateVariationResponseContent {
     updated_at: string;
 }
 
-export interface UpdateVerifiableCredentialTemplateResponseContent {
-    /** The id of the template. */
-    id?: string | undefined;
-    /** The name of the template. */
-    name?: string | undefined;
-    /** The type of the template. */
-    type?: string | undefined;
-    /** The dialect of the template. */
-    dialect?: string | undefined;
-    presentation?: Management.MdlPresentationRequest | undefined;
-    /** The custom certificate authority. */
-    custom_certificate_authority?: (string | null) | undefined;
-    /** The well-known trusted issuers, comma separated. */
-    well_known_trusted_issuers?: (string | null) | undefined;
-    /** The date and time the template was created. */
-    created_at?: string | undefined;
-    /** The date and time the template was created. */
-    updated_at?: string | undefined;
-    /** Accepts any additional properties */
-    [key: string]: any;
-}
-
 /**
  * User metadata to which this user has read-only access.
  */
@@ -44053,28 +44127,6 @@ export interface Variation {
 export type VariationOverridesMap = {
     [key: string]: unknown;
 };
-
-export interface VerifiableCredentialTemplateResponse {
-    /** The id of the template. */
-    id?: string | undefined;
-    /** The name of the template. */
-    name?: string | undefined;
-    /** The type of the template. */
-    type?: string | undefined;
-    /** The dialect of the template. */
-    dialect?: string | undefined;
-    presentation?: Management.MdlPresentationRequest | undefined;
-    /** The custom certificate authority. */
-    custom_certificate_authority?: (string | null) | undefined;
-    /** The well-known trusted issuers, comma separated. */
-    well_known_trusted_issuers?: (string | null) | undefined;
-    /** The date and time the template was created. */
-    created_at?: string | undefined;
-    /** The date and time the template was created. */
-    updated_at?: string | undefined;
-    /** Accepts any additional properties */
-    [key: string]: any;
-}
 
 export const VerificationMethodEnum = {
     Link: "link",
