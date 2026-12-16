@@ -386,41 +386,36 @@ The tables below show all method changes organized by category. Note these metho
 
 ## New Methods in v5
 
-| Before                    | After                                                   |
-| ------------------------- | ------------------------------------------------------- |
-| `No method existed in v4` | `branding.phone.providers.test()`                       |
-| `No method existed in v4` | `branding.phone.templates.reset()`                      |
-| `No method existed in v4` | `branding.phone.templates.test()`                       |
-| `No method existed in v4` | `clientGrants.organizations.list()`                     |
-| `No method existed in v4` | `customDomains.test()`                                  |
-| `No method existed in v4` | `emails.provider.delete()`                              |
-| `No method existed in v4` | `eventStreams.list()`                                   |
-| `No method existed in v4` | `eventStreams.create()`                                 |
-| `No method existed in v4` | `eventStreams.get()`                                    |
-| `No method existed in v4` | `eventStreams.delete()`                                 |
-| `No method existed in v4` | `eventStreams.update()`                                 |
-| `No method existed in v4` | `eventStreams.deliveries.list()`                        |
-| `No method existed in v4` | `eventStreams.deliveries.getHistory()`                  |
-| `No method existed in v4` | `eventStreams.redeliveries.create()`                    |
-| `No method existed in v4` | `eventStreams.redeliveries.createById()`                |
-| `No method existed in v4` | `eventStreams.getStats()`                               |
-| `No method existed in v4` | `eventStreams.test()`                                   |
-| `No method existed in v4` | `guardian.factors.duo.settings.get()`                   |
-| `No method existed in v4` | `guardian.factors.duo.settings.update()`                |
-| `No method existed in v4` | `guardian.factors.duo.settings.set()`                   |
-| `No method existed in v4` | `guardian.factors.pushNotification.setFcmv1Provider()`  |
-| `No method existed in v4` | `guardian.factors.pushNotification.setFcmv1Provider()`  |
-| `No method existed in v4` | `keys.customSigning.get()`                              |
-| `No method existed in v4` | `keys.customSigning.delete()`                           |
-| `No method existed in v4` | `keys.customSigning.set()`                              |
-| `No method existed in v4` | `networkAcls.update()`                                  |
-| `No method existed in v4` | `sessions.revoke()`                                     |
-| `No method existed in v4` | `users.revokeAccess()`                                  |
-| `No method existed in v4` | `verifiableCredentials.verification.templates.list()`   |
-| `No method existed in v4` | `verifiableCredentials.verification.templates.create()` |
-| `No method existed in v4` | `verifiableCredentials.verification.templates.get()`    |
-| `No method existed in v4` | `verifiableCredentials.verification.templates.delete()` |
-| `No method existed in v4` | `verifiableCredentials.verification.templates.update()` |
+| Before                    | After                                                  |
+| ------------------------- | ------------------------------------------------------ |
+| `No method existed in v4` | `branding.phone.providers.test()`                      |
+| `No method existed in v4` | `branding.phone.templates.reset()`                     |
+| `No method existed in v4` | `branding.phone.templates.test()`                      |
+| `No method existed in v4` | `clientGrants.organizations.list()`                    |
+| `No method existed in v4` | `customDomains.test()`                                 |
+| `No method existed in v4` | `emails.provider.delete()`                             |
+| `No method existed in v4` | `eventStreams.list()`                                  |
+| `No method existed in v4` | `eventStreams.create()`                                |
+| `No method existed in v4` | `eventStreams.get()`                                   |
+| `No method existed in v4` | `eventStreams.delete()`                                |
+| `No method existed in v4` | `eventStreams.update()`                                |
+| `No method existed in v4` | `eventStreams.deliveries.list()`                       |
+| `No method existed in v4` | `eventStreams.deliveries.getHistory()`                 |
+| `No method existed in v4` | `eventStreams.redeliveries.create()`                   |
+| `No method existed in v4` | `eventStreams.redeliveries.createById()`               |
+| `No method existed in v4` | `eventStreams.getStats()`                              |
+| `No method existed in v4` | `eventStreams.test()`                                  |
+| `No method existed in v4` | `guardian.factors.duo.settings.get()`                  |
+| `No method existed in v4` | `guardian.factors.duo.settings.update()`               |
+| `No method existed in v4` | `guardian.factors.duo.settings.set()`                  |
+| `No method existed in v4` | `guardian.factors.pushNotification.setFcmv1Provider()` |
+| `No method existed in v4` | `guardian.factors.pushNotification.setFcmv1Provider()` |
+| `No method existed in v4` | `keys.customSigning.get()`                             |
+| `No method existed in v4` | `keys.customSigning.delete()`                          |
+| `No method existed in v4` | `keys.customSigning.set()`                             |
+| `No method existed in v4` | `networkAcls.update()`                                 |
+| `No method existed in v4` | `sessions.revoke()`                                    |
+| `No method existed in v4` | `users.revokeAccess()`                                 |
 
 ## Removed Methods from v4
 
