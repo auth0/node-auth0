@@ -1,5 +1,13 @@
 # Change Log
 
+## [v7.11.0](https://github.com/auth0/node-auth0/tree/v7.11.0) (2026-12-16)
+
+[Full Changelog](https://github.com/auth0/node-auth0/compare/v7.10.0...v7.11.0)
+
+**Added**
+
+- feat: add Organization Templates delete and OIDC encryption options; remove Verifiable Credentials templates API [\#1456](https://github.com/auth0/node-auth0/pull/1456) ([fern-api[bot]](https://github.com/apps/fern-api))
+
 ## [v7.10.0](https://github.com/auth0/node-auth0/tree/v7.10.0) (2026-12-09)
 
 [Full Changelog](https://github.com/auth0/node-auth0/compare/v7.9.0...v7.10.0)
