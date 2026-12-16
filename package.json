@@ -1750,39 +1750,6 @@
             },
             "default": "./dist/cjs/management/api/resources/users/resources/effectiveRoles/resources/sources/resources/groups/exports.js"
         },
-        "./verifiableCredentials": {
-            "import": {
-                "types": "./dist/esm/management/api/resources/verifiableCredentials/exports.d.mts",
-                "default": "./dist/esm/management/api/resources/verifiableCredentials/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/management/api/resources/verifiableCredentials/exports.d.ts",
-                "default": "./dist/cjs/management/api/resources/verifiableCredentials/exports.js"
-            },
-            "default": "./dist/cjs/management/api/resources/verifiableCredentials/exports.js"
-        },
-        "./verifiableCredentials/verification": {
-            "import": {
-                "types": "./dist/esm/management/api/resources/verifiableCredentials/resources/verification/exports.d.mts",
-                "default": "./dist/esm/management/api/resources/verifiableCredentials/resources/verification/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/management/api/resources/verifiableCredentials/resources/verification/exports.d.ts",
-                "default": "./dist/cjs/management/api/resources/verifiableCredentials/resources/verification/exports.js"
-            },
-            "default": "./dist/cjs/management/api/resources/verifiableCredentials/resources/verification/exports.js"
-        },
-        "./verifiableCredentials/verification/templates": {
-            "import": {
-                "types": "./dist/esm/management/api/resources/verifiableCredentials/resources/verification/resources/templates/exports.d.mts",
-                "default": "./dist/esm/management/api/resources/verifiableCredentials/resources/verification/resources/templates/exports.mjs"
-            },
-            "require": {
-                "types": "./dist/cjs/management/api/resources/verifiableCredentials/resources/verification/resources/templates/exports.d.ts",
-                "default": "./dist/cjs/management/api/resources/verifiableCredentials/resources/verification/resources/templates/exports.js"
-            },
-            "default": "./dist/cjs/management/api/resources/verifiableCredentials/resources/verification/resources/templates/exports.js"
-        },
         "./package.json": "./package.json",
         "./legacy": {
             "types": "./legacy/exports/index.d.ts",
