@@ -1,5 +1,20 @@
 # Change Log
 
+## [v7.11.0](https://github.com/auth0/node-auth0/tree/v7.11.0) (2026-12-16)
+
+[Full Changelog](https://github.com/auth0/node-auth0/compare/v7.10.0...v7.11.0)
+
+**⚠️ Breaking Changes**
+
+- Removed the `verifiableCredentials.verification.templates` resource from `ManagementClient`, together with its request and response types (`CreateVerifiableCredentialTemplateRequestContent`, `UpdateVerifiableCredentialTemplateRequestContent`, `ListVerifiableCredentialTemplatesRequestParameters`, `VerifiableCredentialTemplateResponse`, the `MdlPresentation*` types and the related response contents), the `*:vdcs_templates` OAuth scopes, and the `auth0/verifiableCredentials*` sub-path exports, as the verifiable credentials templates endpoints are no longer available in the Management API; TypeScript code referencing them will no longer compile [\#1456](https://github.com/auth0/node-auth0/pull/1456) ([fern-api[bot]](https://github.com/apps/fern-api))
+
+**Added**
+
+- feat: add `id_token_encrypted_response_alg`, `id_token_encrypted_response_encs`, `require_id_token_encrypted_response`, `userinfo_encrypted_response_alg`, `userinfo_encrypted_response_encs`, `require_userinfo_encrypted_response`, `userinfo_signed_response_algs`, and `require_userinfo_signed_response` to OIDC connection options (`ConnectionPropertiesOptions` and `UpdateConnectionOptions`), with the matching enum types [\#1456](https://github.com/auth0/node-auth0/pull/1456) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add `encryption_alg` to the connection keys create and rotate requests [\#1456](https://github.com/auth0/node-auth0/pull/1456) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add `organizationTemplates.delete`. The call is idempotent, and the default template and templates assigned to an organization cannot be deleted [\#1456](https://github.com/auth0/node-auth0/pull/1456) ([fern-api[bot]](https://github.com/apps/fern-api))
+- feat: add typed enums for the form node, widget, block, field, and component category types, `FormFieldPaymentConfigChargeTypeEnum`, and `FlowsVaultConnectionAppIdEnum` [\#1456](https://github.com/auth0/node-auth0/pull/1456) ([fern-api[bot]](https://github.com/apps/fern-api))
+
 ## [v7.10.0](https://github.com/auth0/node-auth0/tree/v7.10.0) (2026-12-09)
 
 [Full Changelog](https://github.com/auth0/node-auth0/compare/v7.9.0...v7.10.0)
