@@ -1,3 +1,10 @@
+// jose 6 is ESM-only, so Jest (which loads CommonJS by default) has to transform it. See the transformer for why it
+// is not ts-jest.
+const joseTransform = {
+    "^.+/node_modules/jose/.+\\.js$": "<rootDir>/tests/jest-transform-esm.cjs",
+};
+const joseTransformIgnorePatterns = ["/node_modules/(?!jose/)"];
+
 /** @type {import('jest').Config} */
 export default {
     preset: "ts-jest",
@@ -40,7 +47,9 @@ export default {
                         tsconfig: "<rootDir>/src/management/tests/tsconfig.json",
                     },
                 ],
+                ...joseTransform,
             },
+            transformIgnorePatterns: joseTransformIgnorePatterns,
         },
         {
             displayName: "wire",
@@ -61,7 +70,9 @@ export default {
                         tsconfig: "<rootDir>/src/management/tests/tsconfig.json",
                     },
                 ],
+                ...joseTransform,
             },
+            transformIgnorePatterns: joseTransformIgnorePatterns,
         },
         {
             displayName: "root-tests",
@@ -78,6 +89,7 @@ export default {
                         useESM: true,
                     },
                 ],
+                ...joseTransform,
             },
             transformIgnorePatterns: [
                 "node_modules/(?!(node-fetch|jose/dist|@auth0|@noble|p-queue|p-timeout|eventemitter3|uuid)/)",
