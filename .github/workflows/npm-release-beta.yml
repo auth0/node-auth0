@@ -78,7 +78,7 @@ jobs:
             # Defense in depth: abort if the tag already exists so a re-run
             # can never overwrite a published release.
             - id: tag_exists
-              uses: ./.github/actions/tag-exists
+              uses: auth0/sdk-actions/common/tag-exists@0a700ad53db5b362d58f547c7a73127e7ad85090 # v0.2.0
               with:
                   tag: ${{ steps.get_version.outputs.version }}
                   token: ${{ secrets.github-token }}
@@ -333,7 +333,7 @@ jobs:
                       core.notice(`Created signed release commit ${commit.data.sha} for ${version}`);
 
             # Create the GitHub prerelease on the tag.
-            - uses: ./.github/actions/release-create
+            - uses: auth0/sdk-actions/common/release-create@0a700ad53db5b362d58f547c7a73127e7ad85090 # v0.2.0
               with:
                   token: ${{ secrets.github-token }}
                   name: ${{ steps.get_version.outputs.version }}
