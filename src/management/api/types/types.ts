@@ -22734,6 +22734,7 @@ export interface EventStreamCloudEventContext {
     request?: Management.EventStreamCloudEventContextRequest | undefined;
     tenant: Management.EventStreamCloudEventContextTenant;
     transaction?: Management.EventStreamCloudEventContextTransaction | undefined;
+    origin?: Management.EventStreamCloudEventContextOrigin | undefined;
 }
 
 /**
@@ -22765,6 +22766,25 @@ export interface EventStreamCloudEventContextConnection {
     /** The auth strategy implemented by the connection. */
     strategy: string;
 }
+
+/**
+ * Origin describes the Auth0 or third-party service responsible for triggering
+ * the entity change that produced this event.
+ */
+export interface EventStreamCloudEventContextOrigin {
+    type?: Management.EventStreamCloudEventContextOriginTypeEnum | undefined;
+}
+
+/** The service that triggered the entity change. */
+export const EventStreamCloudEventContextOriginTypeEnum = {
+    MyOrganizationApi: "my-organization-api",
+    AuthenticationApi: "authentication-api",
+    ManagementApi: "management-api",
+    MyAccountApi: "my-account-api",
+    ScimApi: "scim-api",
+} as const;
+export type EventStreamCloudEventContextOriginTypeEnum =
+    (typeof EventStreamCloudEventContextOriginTypeEnum)[keyof typeof EventStreamCloudEventContextOriginTypeEnum];
 
 /**
  * An HTTP request.
@@ -24692,8 +24712,11 @@ export interface EventStreamCloudEventOrgClientAddedObject {
     use_for_member_access?: boolean | undefined;
 }
 
+/**
+ * A reference to a client containing only the client ID.
+ */
 export interface EventStreamCloudEventOrgClientAddedObjectClient {
-    /** The ID of the client. */
+    /** The client identifier. */
     id: string;
 }
 
@@ -24717,8 +24740,11 @@ export interface EventStreamCloudEventOrgClientAddedPreviousObject {
     use_for_member_access?: boolean | undefined;
 }
 
+/**
+ * A reference to a client containing only the client ID.
+ */
 export interface EventStreamCloudEventOrgClientAddedPreviousObjectClient {
-    /** The ID of the client. */
+    /** The client identifier. */
     id: string;
 }
 
@@ -24796,8 +24822,11 @@ export interface EventStreamCloudEventOrgClientRemovedObject {
     client: Management.EventStreamCloudEventOrgClientRemovedObjectClient;
 }
 
+/**
+ * A reference to a client containing only the client ID.
+ */
 export interface EventStreamCloudEventOrgClientRemovedObjectClient {
-    /** The ID of the client. */
+    /** The client identifier. */
     id: string;
 }
 
@@ -24819,8 +24848,11 @@ export interface EventStreamCloudEventOrgClientRemovedPreviousObject {
     client: Management.EventStreamCloudEventOrgClientRemovedPreviousObjectClient;
 }
 
+/**
+ * A reference to a client containing only the client ID.
+ */
 export interface EventStreamCloudEventOrgClientRemovedPreviousObjectClient {
-    /** The ID of the client. */
+    /** The client identifier. */
     id: string;
 }
 
@@ -24900,8 +24932,11 @@ export interface EventStreamCloudEventOrgClientUpdatedObject {
     use_for_member_access?: boolean | undefined;
 }
 
+/**
+ * A reference to a client containing only the client ID.
+ */
 export interface EventStreamCloudEventOrgClientUpdatedObjectClient {
-    /** The ID of the client. */
+    /** The client identifier. */
     id: string;
 }
 
@@ -24925,8 +24960,11 @@ export interface EventStreamCloudEventOrgClientUpdatedPreviousObject {
     use_for_member_access?: boolean | undefined;
 }
 
+/**
+ * A reference to a client containing only the client ID.
+ */
 export interface EventStreamCloudEventOrgClientUpdatedPreviousObjectClient {
-    /** The ID of the client. */
+    /** The client identifier. */
     id: string;
 }
 
@@ -25028,6 +25066,9 @@ export interface EventStreamCloudEventOrgConnectionAddedObject {
         | undefined;
 }
 
+/**
+ * A reference to a connection containing only the connection ID.
+ */
 export interface EventStreamCloudEventOrgConnectionAddedObjectConnection {
     /** The ID of the connection. */
     id: string;
@@ -25141,6 +25182,9 @@ export interface EventStreamCloudEventOrgConnectionAddedPreviousObject {
         | undefined;
 }
 
+/**
+ * A reference to a connection containing only the connection ID.
+ */
 export interface EventStreamCloudEventOrgConnectionAddedPreviousObjectConnection {
     /** The ID of the connection. */
     id: string;
@@ -25286,6 +25330,9 @@ export interface EventStreamCloudEventOrgConnectionRemovedObject {
     connection: Management.EventStreamCloudEventOrgConnectionRemovedObjectConnection;
 }
 
+/**
+ * A reference to a connection containing only the connection ID.
+ */
 export interface EventStreamCloudEventOrgConnectionRemovedObjectConnection {
     /** The ID of the connection. */
     id: string;
@@ -25309,6 +25356,9 @@ export interface EventStreamCloudEventOrgConnectionRemovedPreviousObject {
     connection: Management.EventStreamCloudEventOrgConnectionRemovedPreviousObjectConnection;
 }
 
+/**
+ * A reference to a connection containing only the connection ID.
+ */
 export interface EventStreamCloudEventOrgConnectionRemovedPreviousObjectConnection {
     /** The ID of the connection. */
     id: string;
@@ -25412,6 +25462,9 @@ export interface EventStreamCloudEventOrgConnectionUpdatedObject {
         | undefined;
 }
 
+/**
+ * A reference to a connection containing only the connection ID.
+ */
 export interface EventStreamCloudEventOrgConnectionUpdatedObjectConnection {
     /** The ID of the connection. */
     id: string;
@@ -25525,6 +25578,9 @@ export interface EventStreamCloudEventOrgConnectionUpdatedPreviousObject {
         | undefined;
 }
 
+/**
+ * A reference to a connection containing only the connection ID.
+ */
 export interface EventStreamCloudEventOrgConnectionUpdatedPreviousObjectConnection {
     /** The ID of the connection. */
     id: string;
@@ -26641,7 +26697,43 @@ export interface EventStreamCloudEventOrgMemberRoleAssignedObjectRole {
     id: string;
     /** The name of the role. */
     name: string;
+    type?: Management.EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType | undefined;
+    owner_id?: Management.EventStreamCloudEventOrgMemberRoleAssignedObjectRoleOwnerId | undefined;
 }
+
+/**
+ * The owner of the role: the organization ID for organization roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant roles.
+ */
+export type EventStreamCloudEventOrgMemberRoleAssignedObjectRoleOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventOrgMemberRoleAssignedObjectRoleOwnerId1Enum;
+
+export const EventStreamCloudEventOrgMemberRoleAssignedObjectRoleOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleAssignedObjectRoleOwnerId1Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleAssignedObjectRoleOwnerId1Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleAssignedObjectRoleOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType =
+    | Management.EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType0Enum
+    | Management.EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType1Enum;
+
+export const EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType0Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType0Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType0Enum];
+
+export const EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType1Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType1Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleAssignedObjectRoleType1Enum];
 
 /**
  * The user that is a member of the organization.
@@ -26678,7 +26770,43 @@ export interface EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRole {
     id: string;
     /** The name of the role. */
     name: string;
+    type?: Management.EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType | undefined;
+    owner_id?: Management.EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleOwnerId | undefined;
 }
+
+/**
+ * The owner of the role: the organization ID for organization roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant roles.
+ */
+export type EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleOwnerId1Enum;
+
+export const EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleOwnerId1Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleOwnerId1Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType =
+    | Management.EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType0Enum
+    | Management.EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType1Enum;
+
+export const EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType0Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType0Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType0Enum];
+
+export const EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType1Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType1Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleAssignedPreviousObjectRoleType1Enum];
 
 /**
  * The user that is a member of the organization.
@@ -26771,7 +26899,43 @@ export interface EventStreamCloudEventOrgMemberRoleDeletedObjectRole {
     id: string;
     /** The name of the role. */
     name: string;
+    type?: Management.EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType | undefined;
+    owner_id?: Management.EventStreamCloudEventOrgMemberRoleDeletedObjectRoleOwnerId | undefined;
 }
+
+/**
+ * The owner of the role: the organization ID for organization roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant roles.
+ */
+export type EventStreamCloudEventOrgMemberRoleDeletedObjectRoleOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventOrgMemberRoleDeletedObjectRoleOwnerId1Enum;
+
+export const EventStreamCloudEventOrgMemberRoleDeletedObjectRoleOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleDeletedObjectRoleOwnerId1Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleDeletedObjectRoleOwnerId1Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleDeletedObjectRoleOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType =
+    | Management.EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType0Enum
+    | Management.EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType1Enum;
+
+export const EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType0Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType0Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType0Enum];
+
+export const EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType1Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType1Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType1Enum];
 
 /**
  * The user that is a member of the organization.
@@ -26808,7 +26972,43 @@ export interface EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRole {
     id: string;
     /** The name of the role. */
     name: string;
+    type?: Management.EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType | undefined;
+    owner_id?: Management.EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleOwnerId | undefined;
 }
+
+/**
+ * The owner of the role: the organization ID for organization roles, or `auth0` for
+ * Auth0-managed system roles. Not present for other tenant roles.
+ */
+export type EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleOwnerId =
+    /**
+     * An auth0 organization identifier. */
+    string | Management.EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleOwnerId1Enum;
+
+export const EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleOwnerId1Enum = {
+    Auth0: "auth0",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleOwnerId1Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleOwnerId1Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleOwnerId1Enum];
+
+/**
+ * The scope of the role.
+ */
+export type EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType =
+    | Management.EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType0Enum
+    | Management.EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType1Enum;
+
+export const EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType0Enum = {
+    Tenant: "tenant",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType0Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType0Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType0Enum];
+
+export const EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType1Enum = {
+    Organization: "organization",
+} as const;
+export type EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType1Enum =
+    (typeof EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType1Enum)[keyof typeof EventStreamCloudEventOrgMemberRoleDeletedPreviousObjectRoleType1Enum];
 
 /**
  * The user that is a member of the organization.
@@ -37551,6 +37751,7 @@ export const LogStreamFilterGroupNameEnum = {
     AgentGatewayAuthenticationFail: "agent_gateway.authentication.fail",
     AgentGatewayOperationFail: "agent_gateway.operation.fail",
     AgentGatewayOperationSuccess: "agent_gateway.operation.success",
+    ExperimentNotification: "experiment.notification",
     Other: "other",
 } as const;
 export type LogStreamFilterGroupNameEnum =
@@ -39253,6 +39454,7 @@ export const PromptGroupNameEnum = {
     MfaVoice: "mfa-voice",
     MfaPhone: "mfa-phone",
     MfaWebauthn: "mfa-webauthn",
+    MfaPasskey: "mfa-passkey",
     MfaSms: "mfa-sms",
     MfaEmail: "mfa-email",
     MfaRecoveryCode: "mfa-recovery-code",
@@ -40245,6 +40447,7 @@ export const ScreenGroupNameEnum = {
     ResetPasswordMfaSmsChallenge: "reset-password-mfa-sms-challenge",
     ResetPasswordMfaVoiceChallenge: "reset-password-mfa-voice-challenge",
     ResetPasswordMfaWebauthnPlatformChallenge: "reset-password-mfa-webauthn-platform-challenge",
+    ResetPasswordMfaPasskeyChallenge: "reset-password-mfa-passkey-challenge",
     ResetPasswordMfaWebauthnRoamingChallenge: "reset-password-mfa-webauthn-roaming-challenge",
     CustomForm: "custom-form",
     Consent: "consent",
@@ -40275,6 +40478,9 @@ export const ScreenGroupNameEnum = {
     MfaWebauthnEnrollmentSuccess: "mfa-webauthn-enrollment-success",
     MfaWebauthnError: "mfa-webauthn-error",
     MfaWebauthnNotAvailableError: "mfa-webauthn-not-available-error",
+    MfaPasskeyChallenge: "mfa-passkey-challenge",
+    MfaPasskeyError: "mfa-passkey-error",
+    MfaPasskeyNotAvailableError: "mfa-passkey-not-available-error",
     MfaCountryCodes: "mfa-country-codes",
     MfaSmsEnrollment: "mfa-sms-enrollment",
     MfaSmsChallenge: "mfa-sms-challenge",
