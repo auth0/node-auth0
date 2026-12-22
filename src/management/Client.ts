@@ -6,6 +6,7 @@ import { AnomalyClient } from "./api/resources/anomaly/client/Client.js";
 import { AttackProtectionClient } from "./api/resources/attackProtection/client/Client.js";
 import { BrandingClient } from "./api/resources/branding/client/Client.js";
 import { ClientGrantsClient } from "./api/resources/clientGrants/client/Client.js";
+import { ClientProfilesClient } from "./api/resources/clientProfiles/client/Client.js";
 import { ClientsClient } from "./api/resources/clients/client/Client.js";
 import { ConnectionProfilesClient } from "./api/resources/connectionProfiles/client/Client.js";
 import { ConnectionsClient } from "./api/resources/connections/client/Client.js";
@@ -25,8 +26,11 @@ import { JobsClient } from "./api/resources/jobs/client/Client.js";
 import { KeysClient } from "./api/resources/keys/client/Client.js";
 import { LogsClient } from "./api/resources/logs/client/Client.js";
 import { LogStreamsClient } from "./api/resources/logStreams/client/Client.js";
+import { MetricStreamsClient } from "./api/resources/metricStreams/client/Client.js";
 import { NetworkAclsClient } from "./api/resources/networkAcls/client/Client.js";
 import { OrganizationsClient } from "./api/resources/organizations/client/Client.js";
+import { OrganizationTemplatesClient } from "./api/resources/organizationTemplates/client/Client.js";
+import { PortalsClient } from "./api/resources/portals/client/Client.js";
 import { PromptsClient } from "./api/resources/prompts/client/Client.js";
 import { RateLimitPoliciesClient } from "./api/resources/rateLimitPolicies/client/Client.js";
 import { RefreshTokensClient } from "./api/resources/refreshTokens/client/Client.js";
@@ -46,7 +50,7 @@ import { UserAttributeProfilesClient } from "./api/resources/userAttributeProfil
 import { UserBlocksClient } from "./api/resources/userBlocks/client/Client.js";
 import { UserGrantsClient } from "./api/resources/userGrants/client/Client.js";
 import { UsersClient } from "./api/resources/users/client/Client.js";
-import { VerifiableCredentialsClient } from "./api/resources/verifiableCredentials/client/Client.js";
+import { WorkloadIdentityIssuersClient } from "./api/resources/workloadIdentityIssuers/client/Client.js";
 import type { BaseClientOptions, BaseRequestOptions } from "./BaseClient.js";
 import { normalizeClientOptionsWithAuth, type NormalizedClientOptionsWithAuth } from "./BaseClient.js";
 import * as core from "./core/index.js";
@@ -64,6 +68,7 @@ export class ManagementClient {
     protected _agents: AgentsClient | undefined;
     protected _branding: BrandingClient | undefined;
     protected _clientGrants: ClientGrantsClient | undefined;
+    protected _clientProfiles: ClientProfilesClient | undefined;
     protected _clients: ClientsClient | undefined;
     protected _connectionProfiles: ConnectionProfilesClient | undefined;
     protected _connections: ConnectionsClient | undefined;
@@ -81,8 +86,11 @@ export class ManagementClient {
     protected _jobs: JobsClient | undefined;
     protected _logStreams: LogStreamsClient | undefined;
     protected _logs: LogsClient | undefined;
+    protected _metricStreams: MetricStreamsClient | undefined;
     protected _networkAcls: NetworkAclsClient | undefined;
+    protected _organizationTemplates: OrganizationTemplatesClient | undefined;
     protected _organizations: OrganizationsClient | undefined;
+    protected _portals: PortalsClient | undefined;
     protected _prompts: PromptsClient | undefined;
     protected _rateLimitPolicies: RateLimitPoliciesClient | undefined;
     protected _refreshTokens: RefreshTokensClient | undefined;
@@ -99,6 +107,7 @@ export class ManagementClient {
     protected _userAttributeProfiles: UserAttributeProfilesClient | undefined;
     protected _userBlocks: UserBlocksClient | undefined;
     protected _users: UsersClient | undefined;
+    protected _workloadIdentityIssuers: WorkloadIdentityIssuersClient | undefined;
     protected _anomaly: AnomalyClient | undefined;
     protected _attackProtection: AttackProtectionClient | undefined;
     protected _emails: EmailsClient | undefined;
@@ -106,7 +115,6 @@ export class ManagementClient {
     protected _keys: KeysClient | undefined;
     protected _riskAssessments: RiskAssessmentsClient | undefined;
     protected _tenants: TenantsClient | undefined;
-    protected _verifiableCredentials: VerifiableCredentialsClient | undefined;
 
     constructor(options: ManagementClient.Options) {
         this._options = normalizeClientOptionsWithAuth(options);
@@ -126,6 +134,10 @@ export class ManagementClient {
 
     public get clientGrants(): ClientGrantsClient {
         return (this._clientGrants ??= new ClientGrantsClient(this._options));
+    }
+
+    public get clientProfiles(): ClientProfilesClient {
+        return (this._clientProfiles ??= new ClientProfilesClient(this._options));
     }
 
     public get clients(): ClientsClient {
@@ -196,12 +208,24 @@ export class ManagementClient {
         return (this._logs ??= new LogsClient(this._options));
     }
 
+    public get metricStreams(): MetricStreamsClient {
+        return (this._metricStreams ??= new MetricStreamsClient(this._options));
+    }
+
     public get networkAcls(): NetworkAclsClient {
         return (this._networkAcls ??= new NetworkAclsClient(this._options));
     }
 
+    public get organizationTemplates(): OrganizationTemplatesClient {
+        return (this._organizationTemplates ??= new OrganizationTemplatesClient(this._options));
+    }
+
     public get organizations(): OrganizationsClient {
         return (this._organizations ??= new OrganizationsClient(this._options));
+    }
+
+    public get portals(): PortalsClient {
+        return (this._portals ??= new PortalsClient(this._options));
     }
 
     public get prompts(): PromptsClient {
@@ -268,6 +292,10 @@ export class ManagementClient {
         return (this._users ??= new UsersClient(this._options));
     }
 
+    public get workloadIdentityIssuers(): WorkloadIdentityIssuersClient {
+        return (this._workloadIdentityIssuers ??= new WorkloadIdentityIssuersClient(this._options));
+    }
+
     public get anomaly(): AnomalyClient {
         return (this._anomaly ??= new AnomalyClient(this._options));
     }
@@ -294,10 +322,6 @@ export class ManagementClient {
 
     public get tenants(): TenantsClient {
         return (this._tenants ??= new TenantsClient(this._options));
-    }
-
-    public get verifiableCredentials(): VerifiableCredentialsClient {
-        return (this._verifiableCredentials ??= new VerifiableCredentialsClient(this._options));
     }
 
     /**
