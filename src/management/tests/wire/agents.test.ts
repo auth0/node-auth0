@@ -258,6 +258,19 @@ describe("AgentsClient", () => {
 
         const rawResponseBody = { key: "value" };
 
+        server.mockEndpoint().get("/agents/id").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.agents.read("id");
+        }).rejects.toThrow(Management.BadRequestError);
+    });
+
+    test("read (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { key: "value" };
+
         server.mockEndpoint().get("/agents/id").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
 
         await expect(async () => {
@@ -265,7 +278,7 @@ describe("AgentsClient", () => {
         }).rejects.toThrow(Management.UnauthorizedError);
     });
 
-    test("read (3)", async () => {
+    test("read (4)", async () => {
         const server = mockServerPool.createServer();
         const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
@@ -278,7 +291,7 @@ describe("AgentsClient", () => {
         }).rejects.toThrow(Management.ForbiddenError);
     });
 
-    test("read (4)", async () => {
+    test("read (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
@@ -291,7 +304,7 @@ describe("AgentsClient", () => {
         }).rejects.toThrow(Management.NotFoundError);
     });
 
-    test("read (5)", async () => {
+    test("read (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 

@@ -19,6 +19,8 @@ describe("TemplatesClient", () => {
                     content: {},
                     type: "otp_verify",
                     disabled: true,
+                    created_at: "2024-01-15T09:30:00Z",
+                    updated_at: "2024-01-15T09:30:00Z",
                 },
             ],
         };
@@ -125,6 +127,8 @@ describe("TemplatesClient", () => {
             content: { syntax: "syntax", from: "from", body: { text: "text", voice: "voice" } },
             type: "otp_verify",
             disabled: true,
+            created_at: "2024-01-15T09:30:00Z",
+            updated_at: "2024-01-15T09:30:00Z",
         };
 
         server
@@ -252,6 +256,8 @@ describe("TemplatesClient", () => {
             content: { syntax: "syntax", from: "from", body: { text: "text", voice: "voice" } },
             type: "otp_verify",
             disabled: true,
+            created_at: "2024-01-15T09:30:00Z",
+            updated_at: "2024-01-15T09:30:00Z",
         };
 
         server
@@ -478,6 +484,8 @@ describe("TemplatesClient", () => {
             content: { syntax: "syntax", from: "from", body: { text: "text", voice: "voice" } },
             type: "otp_verify",
             disabled: true,
+            created_at: "2024-01-15T09:30:00Z",
+            updated_at: "2024-01-15T09:30:00Z",
         };
 
         server
@@ -596,15 +604,17 @@ describe("TemplatesClient", () => {
     test("reset (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
-        const rawRequestBody = { key: "value" };
+        const rawRequestBody = {};
         const rawResponseBody = {
-            id: "x",
+            id: "id",
             channel: "channel",
             customizable: true,
-            tenant: "x",
-            content: { syntax: "syntax", from: "x", body: { text: "x", voice: "x" } },
+            tenant: "tenant",
+            content: { syntax: "syntax", from: "from", body: { text: "text", voice: "voice" } },
             type: "otp_verify",
             disabled: true,
+            created_at: "2024-01-15T09:30:00Z",
+            updated_at: "2024-01-15T09:30:00Z",
         };
 
         server
@@ -616,16 +626,14 @@ describe("TemplatesClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.branding.phone.templates.reset("id", {
-            key: "value",
-        });
+        const response = await client.branding.phone.templates.reset("id");
         expect(response).toEqual(rawResponseBody);
     });
 
     test("reset (2)", async () => {
         const server = mockServerPool.createServer();
         const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
-        const rawRequestBody = { key: "value" };
+        const rawRequestBody = {};
         const rawResponseBody = { key: "value" };
 
         server
@@ -638,16 +646,14 @@ describe("TemplatesClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.branding.phone.templates.reset("id", {
-                key: "value",
-            });
+            return await client.branding.phone.templates.reset("id");
         }).rejects.toThrow(Management.BadRequestError);
     });
 
     test("reset (3)", async () => {
         const server = mockServerPool.createServer();
         const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
-        const rawRequestBody = { key: "value" };
+        const rawRequestBody = {};
         const rawResponseBody = { key: "value" };
 
         server
@@ -660,16 +666,14 @@ describe("TemplatesClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.branding.phone.templates.reset("id", {
-                key: "value",
-            });
+            return await client.branding.phone.templates.reset("id");
         }).rejects.toThrow(Management.UnauthorizedError);
     });
 
     test("reset (4)", async () => {
         const server = mockServerPool.createServer();
         const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
-        const rawRequestBody = { key: "value" };
+        const rawRequestBody = {};
         const rawResponseBody = { key: "value" };
 
         server
@@ -682,16 +686,34 @@ describe("TemplatesClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.branding.phone.templates.reset("id", {
-                key: "value",
-            });
+            return await client.branding.phone.templates.reset("id");
         }).rejects.toThrow(Management.ForbiddenError);
     });
 
     test("reset (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
-        const rawRequestBody = { key: "value" };
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .patch("/branding/phone/templates/id/reset")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.branding.phone.templates.reset("id");
+        }).rejects.toThrow(Management.NotFoundError);
+    });
+
+    test("reset (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = {};
         const rawResponseBody = { key: "value" };
 
         server
@@ -704,9 +726,7 @@ describe("TemplatesClient", () => {
             .build();
 
         await expect(async () => {
-            return await client.branding.phone.templates.reset("id", {
-                key: "value",
-            });
+            return await client.branding.phone.templates.reset("id");
         }).rejects.toThrow(Management.TooManyRequestsError);
     });
 

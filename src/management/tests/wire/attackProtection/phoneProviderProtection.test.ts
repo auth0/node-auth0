@@ -131,6 +131,28 @@ describe("PhoneProviderProtectionClient", () => {
             .patch("/attack-protection/phone-provider-protection")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.attackProtection.phoneProviderProtection.patch({
+                type: "exponential",
+            });
+        }).rejects.toThrow(Management.BadRequestError);
+    });
+
+    test("patch (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { type: "exponential" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .patch("/attack-protection/phone-provider-protection")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
@@ -142,7 +164,7 @@ describe("PhoneProviderProtectionClient", () => {
         }).rejects.toThrow(Management.UnauthorizedError);
     });
 
-    test("patch (3)", async () => {
+    test("patch (4)", async () => {
         const server = mockServerPool.createServer();
         const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { type: "exponential" };
@@ -164,7 +186,7 @@ describe("PhoneProviderProtectionClient", () => {
         }).rejects.toThrow(Management.ForbiddenError);
     });
 
-    test("patch (4)", async () => {
+    test("patch (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new ManagementClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { type: "exponential" };
