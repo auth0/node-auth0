@@ -54,3 +54,5 @@ CONTRIBUTING.md
 .fern/replay.lock
 .fern/replay.yml
 .gitattributes
+src/management/errors/ManagementTimeoutError.ts
+src/management/tests/unit/management-timeout-error.test.ts
